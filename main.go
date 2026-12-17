@@ -37,12 +37,28 @@ var (
 	logFill     = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
 )
 
-// msgTicks is how long a placement error stays on screen: 2 s at 60 ticks per second.
-const msgTicks = 120
+// msgFrames is how long a placement error stays on screen: 2 s at 60 frames per second.
+const msgFrames = 120
 
 var walkerColors = map[sim.Kind]color.RGBA{
 	sim.StressUnit:    {0xe8, 0x3a, 0x2e, 0xff},
 	sim.StressCarrier: {0xf5, 0xd0, 0x40, 0xff},
+}
+
+var speedLabels = map[sim.Speed]string{
+	sim.Paused:  "paused",
+	sim.Speed1x: "1x",
+	sim.Speed2x: "2x",
+	sim.Speed4x: "4x",
+}
+
+var speedKeys = []struct {
+	key   ebiten.Key
+	speed sim.Speed
+}{
+	{ebiten.Key1, sim.Speed1x},
+	{ebiten.Key2, sim.Speed2x},
+	{ebiten.Key3, sim.Speed4x},
 }
 
 type game struct {
@@ -50,21 +66,39 @@ type game struct {
 	terrain *ebiten.Image // the map, redrawn only when a tile changes
 	drawn   []sim.Terrain // the tiles in terrain
 	msg     string        // the last placement error
-	msgLeft int           // ticks until msg is hidden
+	msgLeft int           // frames until msg is hidden
+	resume  sim.Speed     // the speed Space goes back to; never Paused
 }
 
 func (g *game) Update() error {
+	g.keys()
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		x, y := ebiten.CursorPosition()
 		if err := g.w.PlaceHut(sim.Point{X: x / tileSize, Y: y / tileSize}); err != nil {
-			g.msg, g.msgLeft = err.Error(), msgTicks
+			g.msg, g.msgLeft = err.Error(), msgFrames
 		}
 	}
 	if g.msgLeft > 0 {
 		g.msgLeft--
 	}
-	g.w.Tick()
+	g.w.Frame()
 	return nil
+}
+
+// keys pauses and resumes with Space and sets the speed with 1, 2 and 3.
+func (g *game) keys() {
+	if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
+		if g.w.Speed == sim.Paused {
+			g.w.Speed = g.resume
+		} else {
+			g.resume, g.w.Speed = g.w.Speed, sim.Paused
+		}
+	}
+	for _, k := range speedKeys {
+		if inpututil.IsKeyJustPressed(k.key) {
+			g.resume, g.w.Speed = k.speed, k.speed
+		}
+	}
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
@@ -115,7 +149,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		x, y := between(wk.Tile, wk.Path, wk.Progress)
 		vector.FillRect(screen, x*tileSize+walkerOff, y*tileSize+walkerOff, walkerSize, walkerSize, walkerColors[wk.Kind], false)
 	}
-	ebitenutil.DebugPrint(screen, fmt.Sprintf("FPS: %.1f\nTPS: %.1f", ebiten.ActualFPS(), ebiten.ActualTPS()))
+	ebitenutil.DebugPrint(screen, fmt.Sprintf("FPS: %.1f\nTPS: %.1f\nSpeed: %s",
+		ebiten.ActualFPS(), ebiten.ActualTPS(), speedLabels[g.w.Speed]))
 	if g.msgLeft > 0 {
 		ebitenutil.DebugPrintAt(screen, g.msg, 4, screen.Bounds().Dy()-20)
 	}
@@ -146,7 +181,7 @@ func main() {
 	}
 	ebiten.SetWindowTitle("Dagome")
 	ebiten.SetWindowSize(w.Map.W*tileSize, w.Map.H*tileSize)
-	if err := ebiten.RunGame(&game{w: w}); err != nil {
+	if err := ebiten.RunGame(&game{w: w, resume: sim.Speed1x}); err != nil {
 		log.Fatal(err)
 	}
 }

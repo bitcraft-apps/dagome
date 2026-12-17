@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -45,6 +46,48 @@ func TestSameSeedSamePositions(t *testing.T) {
 	if a, b := tiles(), tiles(); !slices.Equal(a, b) {
 		t.Error("the same seed gave different walker positions")
 	}
+}
+
+func TestSpeed(t *testing.T) {
+	// the same world every time: seed, walkers and two huts placed the same way
+	run := func(frames int, s Speed) *World {
+		w := NewWorld(seed)
+		w.AddStressWalkers()
+		for y := 0; y < w.Map.H && len(w.Huts) < 2; y++ {
+			for x := 0; x < w.Map.W && len(w.Huts) < 2; x++ {
+				_ = w.PlaceHut(Point{x, y})
+			}
+		}
+		w.Speed = s
+		for range frames {
+			w.Frame()
+		}
+		return w
+	}
+	sameWorld := func(t *testing.T, a, b *World) {
+		t.Helper()
+		if !slices.Equal(a.Map.Tiles, b.Map.Tiles) || !slices.Equal(a.Map.Wood, b.Map.Wood) {
+			t.Error("the map differs")
+		}
+		if !slices.Equal(a.Huts, b.Huts) || !reflect.DeepEqual(a.Workers, b.Workers) {
+			t.Error("the woodcutters differ")
+		}
+		if !reflect.DeepEqual(a.Walkers, b.Walkers) {
+			t.Error("the walkers differ")
+		}
+	}
+
+	t.Run("same world at every speed", func(t *testing.T) {
+		slow, fast := run(600, Speed1x), run(150, Speed4x)
+		if len(slow.Huts) != 2 {
+			t.Fatalf("%d huts, want 2", len(slow.Huts))
+		}
+		sameWorld(t, slow, fast)
+	})
+
+	t.Run("paused frames change nothing", func(t *testing.T) {
+		sameWorld(t, run(0, Paused), run(100, Paused))
+	})
 }
 
 func BenchmarkTick600(b *testing.B) {
