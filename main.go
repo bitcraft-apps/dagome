@@ -17,6 +17,7 @@ import (
 const (
 	tileSize   = 12
 	walkerSize = 4
+	walkerOff  = (tileSize - walkerSize) / 2 // centres the walker in its tile
 )
 
 var colors = map[sim.Terrain]color.RGBA{
@@ -54,8 +55,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 			x += f * float32(wk.Path[0].X-wk.Tile.X)
 			y += f * float32(wk.Path[0].Y-wk.Tile.Y)
 		}
-		off := float32(tileSize-walkerSize) / 2
-		vector.FillRect(screen, x*tileSize+off, y*tileSize+off, walkerSize, walkerSize, walkerColors[wk.Kind], false)
+		vector.FillRect(screen, x*tileSize+walkerOff, y*tileSize+walkerOff, walkerSize, walkerSize, walkerColors[wk.Kind], false)
 	}
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("FPS: %.1f\nTPS: %.1f", ebiten.ActualFPS(), ebiten.ActualTPS()))
 }
