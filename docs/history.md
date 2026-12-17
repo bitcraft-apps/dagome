@@ -1,0 +1,216 @@
+# History register
+
+Dagome is set in the Piast lands of c. 920s–990s. Every mechanic, ware,
+building and chain in the game must be historically defensible for that time.
+This file holds one section for every game element, built or queued, and says
+what is documented, what is inferred and what is invented.
+
+Every pull request that adds or changes a game element updates its section in
+the same commit.
+
+Each section has these fields:
+
+- **In game**: what the element does in the game now, or will do in the queued
+  step.
+- **Historical basis**: what the element stands for in the 10th century.
+- **Evidence**: the kind of source that supports the basis: written sources,
+  archaeology, palaeobotany or analogy with later sources.
+- **Invented or simplified**: every part of the element that has no source or
+  that the game simplifies. Each one is a game decision, not a claim about the
+  past.
+- **Confidence**: one of
+  - *documented*: written sources or excavations show it for the Piast lands in
+    the 10th century;
+  - *inferred*: it follows from nearby evidence (an earlier or later century, a
+    neighbouring region, or indirect finds), but nothing shows it directly;
+  - *invented*: a game rule with no historical source.
+
+The confidence is for the element as a whole. Its invented parts are listed
+even when the element is documented.
+
+## Stronghold
+
+- **In game**: built (STEP-3, STEP-9). A 2×2-tile stronghold (gród) stands near
+  the map centre from the start. It is a landmark only: it holds no stock and
+  no people yet. STEP-12 makes it hold the log stock, STEP-16 burns firewood in
+  it and STEP-18 makes it the granary.
+- **Historical basis**: the early Piast state was held together by a network of
+  fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
+  and Ostrów Lednicki. A stronghold was the seat of the ruler or his official
+  and of the armed retinue (drużyna), and the centre where the surrounding
+  settlements brought their dues.
+- **Evidence**: archaeology of the Greater Poland strongholds, whose
+  dendrochronological dates put the building of the main centres in roughly the
+  920s–940s; the account of Ibrahim ibn Yaqub (c. 965–966), which names Mieszko
+  as ruler of a large realm with a retinue of 3,000 armoured men; Thietmar of
+  Merseburg's chronicle (written 1012–1018) for the strongholds of the late 10th
+  century.
+- **Invented or simplified**: the stronghold stands from the start instead of
+  being built; it is 2×2 tiles, far smaller than a real stronghold with its
+  ramparts; it stands near the map centre; it has no rampart, outer bailey
+  (podgrodzie) or inhabitants.
+- **Confidence**: documented.
+
+## House
+
+- **In game**: built (STEP-4) as a woodcutter hut. The player places it with a
+  left click on any free grass tile, for free. One woodcutter lives in it, cuts
+  the woods around it and puts the logs down at the hut. STEP-11 renames it to
+  a house in an open settlement where a woodcutter household lives.
+- **Historical basis**: most people lived in open, unfortified settlements
+  around the strongholds, in small log houses or partly sunken huts with a
+  hearth or a clay or stone oven. A household lived, farmed and gathered wood
+  from its house; there is no source for a hut that stands alone in a forest
+  and is used only to cut wood.
+- **Evidence**: excavations of open settlements and outer baileys in Greater
+  Poland, with ground-level log (corner-notched) houses and sunken-floored huts
+  of the 10th century.
+- **Invented or simplified**: the lone woodcutter hut with one specialist
+  worker; free placement anywhere on grass; one tile per building; the logs
+  piled at the hut. STEP-11 replaces the hut with a house and moves the house to
+  *inferred*.
+- **Confidence**: invented (until STEP-11).
+
+## Woods
+
+- **In game**: built (STEP-5, STEP-6, STEP-7). The woodcutter walks to the
+  nearest forest tile with wood within 6 tiles (Manhattan) of his hut, chops
+  for 60 ticks, carries one log home and starts again. With no forest in range
+  the hut shows "no trees".
+- **Historical basis**: people felled and gathered wood in the woods near their
+  settlement for building, fencing and fuel. Felling with iron axes is well
+  attested.
+- **Evidence**: iron axes are common finds in 10th-century settlements and
+  graves; the huge amount of timber in stronghold ramparts and houses shows
+  felling on a large scale.
+- **Invented or simplified**: woodcutting as the full-time job of one person;
+  the 6-tile range; 60 ticks per log; one log per trip; free use of any forest
+  (later sources show the ruler's rights over forests, but not how they worked
+  in the 10th century).
+- **Confidence**: inferred.
+
+## Logs
+
+- **In game**: built (STEP-6). One log is the ware that a woodcutter carries
+  home. The hut counts its logs on screen. STEP-12 moves the stock to the
+  stronghold, STEP-13 makes a house cost logs, STEP-14 builds the palisade from
+  logs and STEP-16 burns them as firewood.
+- **Historical basis**: timber was the main building material of the time, for
+  houses, ramparts, palisades, bridges and roads; oak and pine were common.
+- **Evidence**: preserved timbers in stronghold ramparts, houses and bridges
+  (for example the bridges to Ostrów Lednicki), dated by dendrochronology.
+- **Invented or simplified**: one kind of log for every use, with no tree
+  species, size or seasoning; one log as the unit of every cost; split firewood
+  and building timber are the same ware.
+- **Confidence**: documented.
+
+## Forest
+
+- **In game**: built (STEP-1, STEP-2, STEP-5). Forest tiles are made by the map
+  generator. Each one starts with 5 wood; when the last wood is chopped it
+  turns to grass. Forest never grows back.
+- **Historical basis**: the Piast lands were largely wooded, and the land
+  around the new strongholds was cleared for timber, fuel and fields in the
+  10th century.
+- **Evidence**: pollen cores and other palaeobotanical studies from Greater
+  Poland, which show forest clearance around the strongholds in the 10th
+  century.
+- **Invented or simplified**: the 5 wood per tile; a cleared tile becomes grass
+  at once; no regrowth; one kind of forest.
+- **Confidence**: documented.
+
+## Palisade
+
+- **In game**: queued (STEP-14). A 12-tile ring around the stronghold is raised
+  one tile at a time while the stronghold has logs, for 2 logs per tile, and
+  skips water.
+- **Historical basis**: Piast strongholds were defended by earth-and-timber
+  ramparts built from timber boxes or hooked log frames filled with earth and
+  stone, with a wooden breastwork on top. A palisade alone stands for this
+  timber defence.
+- **Evidence**: excavated rampart sections of Gniezno, Poznań, Giecz and other
+  Greater Poland strongholds, with dated timbers.
+- **Invented or simplified**: a single palisade instead of an earth-and-timber
+  rampart; it is built automatically; the 12-tile ring; 2 logs per tile; no
+  work force and no earth or stone.
+- **Confidence**: inferred.
+
+## Gate
+
+- **In game**: queued (STEP-15). With the palisade complete, walkers path
+  around it and pass only through a fixed two-tile gate on the south side.
+- **Historical basis**: strongholds were entered through one or a few gates,
+  often a timber-lined passage through the rampart.
+- **Evidence**: gate passages found in excavated strongholds of the time.
+- **Invented or simplified**: the gate is always on the south side, is two
+  tiles wide and stands in line with the stronghold; it cannot be closed.
+- **Confidence**: documented.
+
+## Granary
+
+- **In game**: queued (STEP-17, STEP-18). The stronghold holds the grain stock.
+  Farmer households carry their harvest to it, and every household eats from
+  it.
+- **Historical basis**: grain was stored in pits and in timber storehouses.
+  Later sources describe the dues in kind that settlements owed to the ruler's
+  strongholds; such dues in the 10th century are inferred from them.
+- **Evidence**: storage pits and finds of burnt grain at settlements and
+  strongholds; 12th–13th-century documents on dues to the ruler, read back to
+  the 10th century.
+- **Invented or simplified**: one shared granary for all households, while
+  households ordinarily kept their own stores; every harvest goes to the
+  stronghold.
+- **Confidence**: inferred.
+
+## Field
+
+- **In game**: queued (STEP-17). A field is placed on free grass, yields grain
+  for 3 harvests and then turns back to grass. A farmer household works the
+  nearest field.
+- **Historical basis**: fields were tilled with an ard (radło) and used for a
+  few years, then left to rest or go back to bush while new land was cleared,
+  sometimes by burning.
+- **Evidence**: ard parts and iron ard shares found in settlements;
+  palaeobotanical studies of crops and weeds; the shifting, extensive farming of
+  the early Middle Ages in the region.
+- **Invented or simplified**: exactly 3 harvests; the harvest rates; fields
+  placed on grass, not cleared from forest; no seasons and no fallow.
+- **Confidence**: inferred.
+
+## Grain
+
+- **In game**: queued (STEP-17). Grain is the ware a field yields and a
+  household eats.
+- **Historical basis**: the main crops were millet, wheat, rye and barley, with
+  oats; rye grew in importance during the period.
+- **Evidence**: charred grain and seeds from settlement and stronghold
+  excavations.
+- **Invented or simplified**: one generic grain for all cereals; no threshing,
+  milling or baking.
+- **Confidence**: documented.
+
+## Firewood
+
+- **In game**: queued (STEP-16). The stronghold's hearth and bread oven burn one
+  log every 60 ticks; at zero logs the hearth stops.
+- **Historical basis**: every house and the stronghold were heated and cooked in
+  with wood, on open hearths and in clay or stone ovens.
+- **Evidence**: hearths and ovens found in houses and strongholds of the time.
+- **Invented or simplified**: the fixed rate of 60 ticks per log; burning all
+  year without seasons; firewood and building logs are the same ware; only the
+  stronghold burns wood.
+- **Confidence**: inferred.
+
+## Eating
+
+- **In game**: queued (STEP-18). Every household takes 1 grain from the
+  stronghold granary on a timer; with no grain it stops working and its house
+  shows "no grain".
+- **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
+  the diet, with meat, fish, milk and gathered food on the side.
+- **Evidence**: plant remains and animal bones from settlements; studies of the
+  diet from skeletons in 10th-century cemeteries.
+- **Invented or simplified**: households eat only grain; they eat from the
+  shared granary; the timer and the 1-grain portion; a hungry household stops
+  at once.
+- **Confidence**: inferred.
