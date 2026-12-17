@@ -21,6 +21,18 @@ const (
 // TicksPerTile is how many ticks a walker needs to move one tile.
 const TicksPerTile = 4
 
+// Speed is how many ticks one frame runs. Speed only changes how many ticks
+// run per frame, so the world is the same at every speed.
+type Speed uint8
+
+// The values are the ticks per frame, so do not use iota here.
+const (
+	Paused  Speed = 0 // no ticks per frame
+	Speed1x Speed = 1
+	Speed2x Speed = 2
+	Speed4x Speed = 4
+)
+
 // Walker walks to a random goal on its A* path, then picks a new goal.
 type Walker struct {
 	Kind     Kind
@@ -37,6 +49,7 @@ type World struct {
 	Huts    []Hut
 	Workers []Worker // one per hut, in the same order
 	Walkers []Walker
+	Speed   Speed // ticks per frame
 	rng     *rand.Rand
 }
 
@@ -96,7 +109,7 @@ func Generate(w, h int, rng *rand.Rand) Map {
 // NewWorld makes a 64×64 world with a gród near the centre and no walkers.
 func NewWorld(seed uint64) *World {
 	rng := rand.New(rand.NewPCG(seed, 0))
-	w := &World{Map: Generate(64, 64, rng), rng: rng}
+	w := &World{Map: Generate(64, 64, rng), rng: rng, Speed: Speed1x}
 	g, ok := PlaceGrod(w.Map, grodSpot)
 	if !ok {
 		panic("sim: no land for the gród")
@@ -154,6 +167,13 @@ func abs(x int) int { return max(x, -x) }
 // maxSearches caps the A* searches in one tick. Walkers that reach their
 // goals in the same tick would otherwise stall a frame; the rest wait a tick.
 const maxSearches = 4
+
+// Frame moves the world forward by one frame: Speed ticks.
+func (w *World) Frame() {
+	for range int(w.Speed) {
+		w.Tick()
+	}
+}
 
 // Tick moves the world forward by one step.
 func (w *World) Tick() {
