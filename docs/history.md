@@ -33,12 +33,12 @@ even when the element is documented.
 - **In game**: built (STEP-3, STEP-9). A 2×2-tile stronghold (gród) stands near
   the map centre from the start. It is a landmark only: it holds no stock and
   no people yet. STEP-12 makes it hold the log stock, STEP-16 burns firewood in
-  it and STEP-18 makes it the granary.
+  it and STEP-17 and STEP-18 make it the granary.
 - **Historical basis**: the early Piast state was held together by a network of
   fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
-  and Ostrów Lednicki. A stronghold was the seat of the ruler or his official
-  and of the armed retinue (drużyna), and the centre where the surrounding
-  settlements brought their dues.
+  and Ostrów Lednicki. The ruler and his armed retinue (drużyna) were based in
+  them. That the surrounding settlements brought their dues to a stronghold is
+  inferred from 12th–13th-century sources (see Granary).
 - **Evidence**: archaeology of the Greater Poland strongholds, whose
   dendrochronological dates put the building of the main centres in roughly the
   920s–940s; the account of Ibrahim ibn Yaqub (c. 965–966), which names Mieszko
@@ -72,10 +72,10 @@ even when the element is documented.
 
 ## Woods
 
-- **In game**: built (STEP-5, STEP-6, STEP-7). The woodcutter walks to the
-  nearest forest tile with wood within 6 tiles (Manhattan) of his hut, chops
-  for 60 ticks, carries one log home and starts again. With no forest in range
-  the hut shows "no trees".
+- **In game**: built (STEP-5, STEP-6, STEP-7). Among the forest tiles with
+  wood within 6 tiles (Manhattan) of his hut, the woodcutter walks to the one
+  nearest to himself, chops for 60 ticks, carries one log home and starts
+  again. With no forest he can reach in range, the hut shows "no trees".
 - **Historical basis**: people felled and gathered wood in the woods near their
   settlement for building, fencing and fuel. Felling with iron axes is well
   attested.
@@ -105,8 +105,8 @@ even when the element is documented.
 
 ## Forest
 
-- **In game**: built (STEP-1, STEP-2, STEP-5). Forest tiles are made by the map
-  generator. Each one starts with 5 wood; when the last wood is chopped it
+- **In game**: built (STEP-1, STEP-2, STEP-5). Forest tiles come from the map
+  generator or the hand-made start map. Each one starts with 5 wood; when the last wood is chopped it
   turns to grass. Forest never grows back.
 - **Historical basis**: the Piast lands were largely wooded, and the land
   around the new strongholds was cleared for timber, fuel and fields in the
@@ -172,7 +172,8 @@ even when the element is documented.
   palaeobotanical studies of crops and weeds; the shifting, extensive farming of
   the early Middle Ages in the region.
 - **Invented or simplified**: exactly 3 harvests; the harvest rates; fields
-  placed on grass, not cleared from forest; no seasons and no fallow.
+  placed on grass, not cleared from forest; no seasons; no fallow cycle and no regrowth to bush, as a worn-out field
+  only turns back to grass.
 - **Confidence**: inferred.
 
 ## Grain
