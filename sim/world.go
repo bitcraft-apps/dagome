@@ -42,15 +42,15 @@ type Walker struct {
 	Goals    int     // goals reached so far
 }
 
-// World is the map, the gród, the huts and everything that moves on it.
+// World is the map, the stronghold, the huts and everything that moves on it.
 type World struct {
-	Map     Map
-	Grod    Grod
-	Huts    []Hut
-	Workers []Worker // one per hut, in the same order
-	Walkers []Walker
-	Speed   Speed // ticks per frame
-	rng     *rand.Rand
+	Map        Map
+	Stronghold Stronghold
+	Huts       []Hut
+	Workers    []Worker // one per hut, in the same order
+	Walkers    []Walker
+	Speed      Speed // ticks per frame
+	rng        *rand.Rand
 }
 
 // Generate makes a w×h map: grass with about 10% water and 20% forest in blobs.
@@ -106,15 +106,15 @@ func Generate(w, h int, rng *rand.Rand) Map {
 	return m
 }
 
-// NewWorld makes a 64×64 world with a gród near the centre and no walkers.
+// NewWorld makes a 64×64 world with a stronghold near the centre and no walkers.
 func NewWorld(seed uint64) *World {
 	rng := rand.New(rand.NewPCG(seed, 0))
 	w := &World{Map: Generate(64, 64, rng), rng: rng, Speed: Speed1x}
-	g, ok := PlaceGrod(w.Map, grodSpot)
+	g, ok := PlaceStronghold(w.Map, strongholdSpot)
 	if !ok {
-		panic("sim: no land for the gród")
+		panic("sim: no land for the stronghold")
 	}
-	w.Grod = g
+	w.Stronghold = g
 	return w
 }
 
