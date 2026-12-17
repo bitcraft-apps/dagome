@@ -103,6 +103,8 @@ func (w *World) findTree(k *Worker) {
 	if p := astar.FindPath(m, k.Tile, k.Target, step, manhattan); p != nil {
 		k.Path = p[1:]
 	} else {
+		// Generate floods cut-off land, so every forest tile can be reached
+		// on a generated map. Only a hand-made map gets here.
 		k.HasTarget = false
 	}
 }
