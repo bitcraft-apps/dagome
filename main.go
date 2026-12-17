@@ -41,13 +41,12 @@ var (
 const msgTicks = 120
 
 var walkerColors = map[sim.Kind]color.RGBA{
-	sim.Unit:    {0xe8, 0x3a, 0x2e, 0xff},
-	sim.Carrier: {0xf5, 0xd0, 0x40, 0xff},
+	sim.StressUnit:    {0xe8, 0x3a, 0x2e, 0xff},
+	sim.StressCarrier: {0xf5, 0xd0, 0x40, 0xff},
 }
 
 type game struct {
 	w       *sim.World
-	stress  bool          // draw the 400 stress-test walkers
 	terrain *ebiten.Image // the map, redrawn only when a tile changes
 	drawn   []sim.Terrain // the tiles in terrain
 	msg     string        // the last placement error
@@ -104,11 +103,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 			ebitenutil.DebugPrintAt(screen, fmt.Sprint(wood), k.Tile.X*tileSize+3, k.Tile.Y*tileSize-16)
 		}
 	}
-	walkers := g.w.Walkers
-	if !g.stress {
-		walkers = nil
-	}
-	for _, wk := range walkers {
+	for _, wk := range g.w.Walkers {
 		x, y := between(wk.Tile, wk.Path, wk.Progress)
 		vector.FillRect(screen, x*tileSize+walkerOff, y*tileSize+walkerOff, walkerSize, walkerSize, walkerColors[wk.Kind], false)
 	}
@@ -138,9 +133,12 @@ func main() {
 	stress := flag.Bool("stress", false, "show the 400 stress-test walkers")
 	flag.Parse()
 	w := sim.NewWorld(1)
+	if *stress {
+		w.AddStressWalkers()
+	}
 	ebiten.SetWindowTitle("Dagome")
 	ebiten.SetWindowSize(w.Map.W*tileSize, w.Map.H*tileSize)
-	if err := ebiten.RunGame(&game{w: w, stress: *stress}); err != nil {
+	if err := ebiten.RunGame(&game{w: w}); err != nil {
 		log.Fatal(err)
 	}
 }
