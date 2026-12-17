@@ -7,8 +7,15 @@ import (
 
 const seed = 1
 
+func TestNewWorldHasNoWalkers(t *testing.T) {
+	if n := len(NewWorld(seed).Walkers); n != 0 {
+		t.Errorf("NewWorld made %d walkers, want 0", n)
+	}
+}
+
 func TestWalkersReachGoals(t *testing.T) {
 	w := NewWorld(seed)
+	w.AddStressWalkers()
 	for range 600 {
 		w.Tick()
 	}
@@ -25,6 +32,7 @@ func TestWalkersReachGoals(t *testing.T) {
 func TestSameSeedSamePositions(t *testing.T) {
 	tiles := func() []Point {
 		w := NewWorld(seed)
+		w.AddStressWalkers()
 		for range 600 {
 			w.Tick()
 		}
@@ -43,6 +51,7 @@ func BenchmarkTick600(b *testing.B) {
 	for b.Loop() {
 		b.StopTimer()
 		w := NewWorld(seed)
+		w.AddStressWalkers()
 		b.StartTimer()
 		for range 600 {
 			w.Tick()

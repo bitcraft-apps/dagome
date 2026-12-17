@@ -14,8 +14,8 @@ type Point struct{ X, Y int }
 type Kind uint8
 
 const (
-	Unit Kind = iota
-	Carrier
+	StressUnit Kind = iota
+	StressCarrier
 )
 
 // TicksPerTile is how many ticks a walker needs to move one tile.
@@ -93,7 +93,7 @@ func Generate(w, h int, rng *rand.Rand) Map {
 	return m
 }
 
-// NewWorld makes a 64×64 world with a gród near the centre and 300 units and 100 carriers on random walkable tiles.
+// NewWorld makes a 64×64 world with a gród near the centre and no walkers.
 func NewWorld(seed uint64) *World {
 	rng := rand.New(rand.NewPCG(seed, 0))
 	w := &World{Map: Generate(64, 64, rng), rng: rng}
@@ -102,17 +102,21 @@ func NewWorld(seed uint64) *World {
 		panic("sim: no land for the gród")
 	}
 	w.Grod = g
+	return w
+}
+
+// AddStressWalkers adds 300 stress units and 100 stress carriers on random walkable tiles.
+func (w *World) AddStressWalkers() {
 	for i := range 400 {
-		k := Unit
+		k := StressUnit
 		if i >= 300 {
-			k = Carrier
+			k = StressCarrier
 		}
 		w.Walkers = append(w.Walkers, Walker{Kind: k, Tile: w.randomWalkable()})
 		// The first goals are set here, not in the first tick, so that
 		// 400 path searches do not all fall into one frame.
-		w.newGoal(&w.Walkers[i])
+		w.newGoal(&w.Walkers[len(w.Walkers)-1])
 	}
-	return w
 }
 
 // Walkable reports whether p is on the map and not water.
