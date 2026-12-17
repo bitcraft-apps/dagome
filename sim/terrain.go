@@ -35,10 +35,24 @@ const StartMap = `
 ......~.........
 `
 
+// TreeWood is how much wood a forest tile has at the start.
+const TreeWood = 5
+
 // Map is a grid of tiles, stored row by row.
 type Map struct {
 	W, H  int
 	Tiles []Terrain
+	Wood  []int // wood left on each tile; 0 on non-forest tiles
+}
+
+// plant gives every forest tile TreeWood wood.
+func (m *Map) plant() {
+	m.Wood = make([]int, len(m.Tiles))
+	for i, t := range m.Tiles {
+		if t == Forest {
+			m.Wood[i] = TreeWood
+		}
+	}
 }
 
 // Parse reads a map from text lines. All lines must have the same length.
@@ -65,5 +79,6 @@ func Parse(s string) (Map, error) {
 			m.Tiles = append(m.Tiles, t)
 		}
 	}
+	m.plant()
 	return m, nil
 }

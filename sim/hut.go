@@ -3,6 +3,8 @@ package sim
 import (
 	"errors"
 	"fmt"
+
+	"github.com/fzipp/astar"
 )
 
 // HutKind tells what a hut does. Woodcutter is the only kind for now.
@@ -37,5 +39,72 @@ func (w *World) PlaceHut(p Point) error {
 		}
 	}
 	w.Huts = append(w.Huts, Hut{Woodcutter, p})
+	w.Workers = append(w.Workers, Worker{Tile: p})
+	w.findTree(&w.Workers[len(w.Workers)-1])
 	return nil
+}
+
+// ChopTicks is how many ticks a woodcutter needs to chop one wood.
+const ChopTicks = 60
+
+// Worker is the woodcutter of a hut. He walks to the nearest forest tile,
+// chops it down to grass, then walks to the next one.
+type Worker struct {
+	Tile      Point
+	Path      []Point // tiles still to walk; Path[0] is the next tile
+	Progress  int     // ticks spent on the way from Tile to Path[0]
+	Target    Point   // the forest tile he walks to or chops
+	HasTarget bool    // false when no forest is left
+	Chop      int     // ticks spent on the current wood
+}
+
+// Chopping reports whether k stands on his target tile and chops it.
+func (k Worker) Chopping() bool {
+	return k.HasTarget && len(k.Path) == 0 && k.Tile == k.Target
+}
+
+// work moves k one tick forward: walk, chop, or look for a forest tile.
+func (w *World) work(k *Worker) {
+	m := w.Map
+	switch i := k.Target.Y*m.W + k.Target.X; {
+	case len(k.Path) > 0:
+		if k.Progress++; k.Progress == TicksPerTile {
+			k.Tile, k.Path, k.Progress = k.Path[0], k.Path[1:], 0
+		}
+	case k.Chopping() && m.Wood[i] > 0: // another woodcutter may have cleared it
+		if k.Chop++; k.Chop < ChopTicks {
+			return
+		}
+		k.Chop = 0
+		if m.Wood[i]--; m.Wood[i] == 0 {
+			m.Tiles[i] = Grass
+			w.findTree(k)
+		}
+	default:
+		w.findTree(k)
+	}
+}
+
+// findTree sets k's target to the nearest forest tile with wood and his path
+// to it. On a tie the lowest Y, then the lowest X wins.
+func (w *World) findTree(k *Worker) {
+	m := w.Map
+	k.HasTarget, k.Path, k.Chop = false, nil, 0
+	best := 0.0
+	for i, wood := range m.Wood {
+		p := Point{i % m.W, i / m.W}
+		if d := manhattan(k.Tile, p); wood > 0 && (!k.HasTarget || d < best) {
+			k.Target, k.HasTarget, best = p, true, d
+		}
+	}
+	if !k.HasTarget {
+		return
+	}
+	if p := astar.FindPath(m, k.Tile, k.Target, step, manhattan); p != nil {
+		k.Path = p[1:]
+	} else {
+		// Generate floods cut-off land, so every forest tile can be reached
+		// on a generated map. Only a hand-made map gets here.
+		k.HasTarget = false
+	}
 }
