@@ -31,3 +31,32 @@ Stack: Go and Ebitengine v2. Run the game with `go run .`.
 - A refactor is its own step.
 - Each step adds or updates a headless test for its "done when".
 - Before each commit, run `go vet ./...` and `go test ./...`. Both must pass.
+- Steps are tracked in Backlog.md (`backlog/`). One task = one step = one commit = one PR.
+- Acceptance criterion #1 of each task is its headless test.
+- Close the task in the same commit as the code:
+  `backlog task edit STEP-n -s Done --check-ac 1 …`.
+- The PR title is `STEP-n: <title>`.
+
+<!-- BACKLOG.MD GUIDELINES START -->
+<!-- backlog.md-instructions-version: 1.57.4 -->
+<CRITICAL_INSTRUCTION>
+
+## Backlog.md Workflow
+
+This project uses Backlog.md for task and project management.
+
+**At the beginning of each conversation in this project, run `backlog instructions overview` before answering or taking action. Re-read it only if you have not read it yet in the current conversation.**
+
+Use the overview to decide whether to search, read, create, or update Backlog tasks.
+
+Before task lifecycle actions, read the matching detailed guide:
+- `backlog instructions task-creation` before creating or splitting tasks
+- `backlog instructions task-execution` before planning, changing status or assignee, adding a plan or implementation notes, or implementing task work
+- `backlog instructions task-finalization` before checking acceptance criteria, writing final summaries, or moving tasks to terminal statuses
+
+Use `backlog <command> --help` before running unfamiliar commands. Help shows options, fields, and examples.
+
+Do not edit Backlog task, draft, document, decision, or milestone markdown files directly. Use the `backlog` CLI so metadata, relationships, and history stay consistent.
+
+</CRITICAL_INSTRUCTION>
+<!-- BACKLOG.MD GUIDELINES END -->
