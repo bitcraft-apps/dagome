@@ -1,0 +1,164 @@
+package sim
+
+import (
+	"iter"
+	"math/rand/v2"
+
+	"github.com/fzipp/astar"
+)
+
+// Point is a tile position on the map.
+type Point struct{ X, Y int }
+
+// Kind tells what a walker is. In this step it only changes its colour.
+type Kind uint8
+
+const (
+	Unit Kind = iota
+	Carrier
+)
+
+// TicksPerTile is how many ticks a walker needs to move one tile.
+const TicksPerTile = 4
+
+// Walker walks to a random goal on its A* path, then picks a new goal.
+type Walker struct {
+	Kind     Kind
+	Tile     Point   // the tile it stands on
+	Path     []Point // tiles still to walk; Path[0] is the next tile
+	Progress int     // ticks spent on the way from Tile to Path[0]
+	Goals    int     // goals reached so far
+}
+
+// World is the map and everything that moves on it.
+type World struct {
+	Map     Map
+	Walkers []Walker
+	rng     *rand.Rand
+}
+
+// Generate makes a w×h map: grass with about 10% water and 20% forest in blobs.
+func Generate(w, h int, rng *rand.Rand) Map {
+	m := Map{W: w, H: h, Tiles: make([]Terrain, w*h)}
+	paint := func(t Terrain, share float64, blobs int) {
+		want, n := int(share*float64(w*h)), 0
+		for b := 0; b < blobs; b++ {
+			x, y := rng.IntN(w), rng.IntN(h)
+			for n < want*(b+1)/blobs {
+				if i := y*w + x; m.Tiles[i] == Grass {
+					m.Tiles[i] = t
+					n++
+				}
+				x = min(max(x+rng.IntN(3)-1, 0), w-1)
+				y = min(max(y+rng.IntN(3)-1, 0), h-1)
+			}
+		}
+	}
+	paint(Water, 0.10, 4)
+	paint(Forest, 0.20, 10)
+
+	// Water can close off small pockets of land. Flood them, so that every
+	// walkable tile can reach every other one.
+	comp := make([]int, w*h) // component id of each tile, 0 = none yet
+	best, bestN := 0, 0
+	for i := range m.Tiles {
+		if comp[i] != 0 || m.Tiles[i] == Water {
+			continue
+		}
+		id, n := i+1, 0
+		comp[i] = id
+		for stack := []Point{{i % w, i / w}}; len(stack) > 0; n++ {
+			p := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			for nb := range m.Neighbours(p) {
+				if j := nb.Y*w + nb.X; comp[j] == 0 {
+					comp[j] = id
+					stack = append(stack, nb)
+				}
+			}
+		}
+		if n > bestN {
+			best, bestN = id, n
+		}
+	}
+	for i := range m.Tiles {
+		if comp[i] != best {
+			m.Tiles[i] = Water
+		}
+	}
+	return m
+}
+
+// NewWorld makes a 64×64 world with 300 units and 100 carriers on random walkable tiles.
+func NewWorld(seed uint64) *World {
+	rng := rand.New(rand.NewPCG(seed, 0))
+	w := &World{Map: Generate(64, 64, rng), rng: rng}
+	for i := range 400 {
+		k := Unit
+		if i >= 300 {
+			k = Carrier
+		}
+		w.Walkers = append(w.Walkers, Walker{Kind: k, Tile: w.randomWalkable()})
+		// The first goals are set here, not in the first tick, so that
+		// 400 path searches do not all fall into one frame.
+		w.newGoal(&w.Walkers[i])
+	}
+	return w
+}
+
+// Walkable reports whether p is on the map and not water.
+func (m Map) Walkable(p Point) bool {
+	return p.X >= 0 && p.Y >= 0 && p.X < m.W && p.Y < m.H && m.Tiles[p.Y*m.W+p.X] != Water
+}
+
+// Neighbours returns the walkable tiles next to p (no diagonals).
+func (m Map) Neighbours(p Point) iter.Seq[Point] {
+	return func(yield func(Point) bool) {
+		for _, d := range [4]Point{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			if n := (Point{p.X + d.X, p.Y + d.Y}); m.Walkable(n) && !yield(n) {
+				return
+			}
+		}
+	}
+}
+
+func (w *World) randomWalkable() Point {
+	for {
+		if p := (Point{w.rng.IntN(w.Map.W), w.rng.IntN(w.Map.H)}); w.Map.Walkable(p) {
+			return p
+		}
+	}
+}
+
+func step(a, b Point) float64 { return 1 }
+
+func manhattan(a, b Point) float64 {
+	return float64(abs(a.X-b.X) + abs(a.Y-b.Y))
+}
+
+func abs(x int) int { return max(x, -x) }
+
+// Tick moves the world forward by one step.
+func (w *World) Tick() {
+	for i := range w.Walkers {
+		wk := &w.Walkers[i]
+		if len(wk.Path) == 0 { // the goal was its own tile
+			w.newGoal(wk)
+			continue
+		}
+		if wk.Progress++; wk.Progress == TicksPerTile {
+			wk.Tile, wk.Path, wk.Progress = wk.Path[0], wk.Path[1:], 0
+			if len(wk.Path) == 0 {
+				wk.Goals++
+				w.newGoal(wk)
+			}
+		}
+	}
+}
+
+// newGoal picks a random walkable goal and asks A* for a path to it.
+func (w *World) newGoal(wk *Walker) {
+	if p := astar.FindPath(w.Map, wk.Tile, w.randomWalkable(), step, manhattan); p != nil {
+		wk.Path = p[1:]
+	}
+}

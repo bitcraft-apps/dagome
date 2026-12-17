@@ -2,16 +2,22 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 
 	"github.com/bitcraft-apps/dagome/sim"
 )
 
-const tileSize = 32
+const (
+	tileSize   = 12
+	walkerSize = 4
+)
 
 var colors = map[sim.Terrain]color.RGBA{
 	sim.Grass:  {0x6a, 0xa8, 0x4f, 0xff},
@@ -19,32 +25,50 @@ var colors = map[sim.Terrain]color.RGBA{
 	sim.Water:  {0x2f, 0x6f, 0xc8, 0xff},
 }
 
-type game struct {
-	m sim.Map
+var walkerColors = map[sim.Kind]color.RGBA{
+	sim.Unit:    {0xe8, 0x3a, 0x2e, 0xff},
+	sim.Carrier: {0xf5, 0xd0, 0x40, 0xff},
 }
 
-func (g *game) Update() error { return nil }
+type game struct {
+	w *sim.World
+}
+
+func (g *game) Update() error {
+	g.w.Tick()
+	return nil
+}
 
 func (g *game) Draw(screen *ebiten.Image) {
-	for i, t := range g.m.Tiles {
-		x, y := i%g.m.W*tileSize, i/g.m.W*tileSize
+	m := g.w.Map
+	for i, t := range m.Tiles {
+		x, y := i%m.W*tileSize, i/m.W*tileSize
 		r := image.Rect(x, y, x+tileSize, y+tileSize)
 		screen.SubImage(r).(*ebiten.Image).Fill(colors[t])
 	}
+	for _, wk := range g.w.Walkers {
+		// Between two tiles, draw the walker part of the way to the next one.
+		x, y := float32(wk.Tile.X), float32(wk.Tile.Y)
+		if len(wk.Path) > 0 {
+			f := float32(wk.Progress) / sim.TicksPerTile
+			x += f * float32(wk.Path[0].X-wk.Tile.X)
+			y += f * float32(wk.Path[0].Y-wk.Tile.Y)
+		}
+		off := float32(tileSize-walkerSize) / 2
+		vector.FillRect(screen, x*tileSize+off, y*tileSize+off, walkerSize, walkerSize, walkerColors[wk.Kind], false)
+	}
+	ebitenutil.DebugPrint(screen, fmt.Sprintf("FPS: %.1f\nTPS: %.1f", ebiten.ActualFPS(), ebiten.ActualTPS()))
 }
 
 func (g *game) Layout(int, int) (int, int) {
-	return g.m.W * tileSize, g.m.H * tileSize
+	return g.w.Map.W * tileSize, g.w.Map.H * tileSize
 }
 
 func main() {
-	m, err := sim.Parse(sim.StartMap)
-	if err != nil {
-		log.Fatal(err)
-	}
+	w := sim.NewWorld(1)
 	ebiten.SetWindowTitle("Dagome")
-	ebiten.SetWindowSize(m.W*tileSize, m.H*tileSize)
-	if err := ebiten.RunGame(&game{m: m}); err != nil {
+	ebiten.SetWindowSize(w.Map.W*tileSize, w.Map.H*tileSize)
+	if err := ebiten.RunGame(&game{w: w}); err != nil {
 		log.Fatal(err)
 	}
 }
