@@ -10,8 +10,13 @@ Stack: Go and Ebitengine v2. Run the game with `go run .`.
 - The core is to watch the economy work. Long-term decisions, not fast clicks.
 - No flag roads. Carriers walk freely over the land.
 - Start with a small economy. Add wares and chains only when the core is fun.
-- Each ware, building and chain has a historical source. Mark invented parts.
-  No anachronisms (for example, no rock-salt mines, no coins before c. 995).
+- Hard requirement: mechanics, wares, buildings and chains must be historically
+  correct for the Piast era (c. 920s–990s). No anachronisms (for example, no
+  rock-salt mines, no coins before c. 995, no water sawmills before the 13th c.).
+  Do not build a mechanic that cannot be historically defended. Every game
+  element has a section in `docs/history.md` saying what is documented, what is
+  inferred and what is invented; invented or simplified parts are marked. Each
+  PR that adds or changes an element updates its section.
 - Use placeholder shapes (coloured squares and circles) until the gameplay is fun.
 - Target: macOS first, Windows later. A 64×64 map with 400 units runs at a steady 60 fps.
 
