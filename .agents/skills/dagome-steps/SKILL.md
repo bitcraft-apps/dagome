@@ -5,10 +5,11 @@ description: Add the next STEP task to Dagome's backlog with the right scope, te
 
 # Dagome steps
 
-`backlog` is not on `PATH`, so run every command of
-`npx -y backlog.md instructions task-creation` as `npx -y backlog.md <command>`.
-That guide holds the general workflow: search for an existing task first, create
-only if none covers the work, then report the IDs.
+`backlog` is not on `PATH`, but the guide printed by
+`npx -y backlog.md instructions task-creation` assumes it is: run each command
+it shows as `npx -y backlog.md <command>`. That guide holds the general
+workflow: search for an existing task first, and create one only if none covers
+the work.
 
 A Dagome step, on top of that guide:
 
@@ -24,7 +25,7 @@ code it; a new task takes no plan, notes or final summary.
 
     npx -y backlog.md task create "Chop a log in 60 ticks" \
       -d "The woodcutter chops instantly, so the economy cannot be watched. A chop now takes 60 ticks and the tile loses one wood when it lands." \
-      --ac "TestWoodcutter: the tile has TreeWood-1 until tick 60 and TreeWood-2 after" \
+      --ac "TestWoodcutter: the tile has TreeWood until tick 60 and TreeWood-1 after" \
       --ac "The woodcutter stands still while chopping" \
       --dep STEP-5
 
