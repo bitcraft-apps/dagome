@@ -90,12 +90,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, grodOutline, false)
 	}
 	for _, k := range g.w.Workers {
-		x, y := float32(k.Tile.X), float32(k.Tile.Y)
-		if len(k.Path) > 0 {
-			f := float32(k.Progress) / sim.TicksPerTile
-			x += f * float32(k.Path[0].X-k.Tile.X)
-			y += f * float32(k.Path[0].Y-k.Tile.Y)
-		}
+		x, y := between(k.Tile, k.Path, k.Progress)
 		vector.FillCircle(screen, (x+0.5)*tileSize, (y+0.5)*tileSize, tileSize/3, cutterFill, true)
 		if k.Chopping() {
 			m := g.w.Map
@@ -108,19 +103,25 @@ func (g *game) Draw(screen *ebiten.Image) {
 		walkers = nil
 	}
 	for _, wk := range walkers {
-		// Between two tiles, draw the walker part of the way to the next one.
-		x, y := float32(wk.Tile.X), float32(wk.Tile.Y)
-		if len(wk.Path) > 0 {
-			f := float32(wk.Progress) / sim.TicksPerTile
-			x += f * float32(wk.Path[0].X-wk.Tile.X)
-			y += f * float32(wk.Path[0].Y-wk.Tile.Y)
-		}
+		x, y := between(wk.Tile, wk.Path, wk.Progress)
 		vector.FillRect(screen, x*tileSize+walkerOff, y*tileSize+walkerOff, walkerSize, walkerSize, walkerColors[wk.Kind], false)
 	}
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("FPS: %.1f\nTPS: %.1f", ebiten.ActualFPS(), ebiten.ActualTPS()))
 	if g.msgLeft > 0 {
 		ebitenutil.DebugPrintAt(screen, g.msg, 4, screen.Bounds().Dy()-20)
 	}
+}
+
+// between returns the position in tiles of something on tile that has
+// walked progress ticks towards path[0]: part of the way to the next tile.
+func between(tile sim.Point, path []sim.Point, progress int) (x, y float32) {
+	x, y = float32(tile.X), float32(tile.Y)
+	if len(path) > 0 {
+		f := float32(progress) / sim.TicksPerTile
+		x += f * float32(path[0].X-tile.X)
+		y += f * float32(path[0].Y-tile.Y)
+	}
+	return x, y
 }
 
 func (g *game) Layout(int, int) (int, int) {
