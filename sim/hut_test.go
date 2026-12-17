@@ -44,3 +44,50 @@ func TestPlaceHut(t *testing.T) {
 		})
 	}
 }
+
+func TestWoodcutter(t *testing.T) {
+	m, err := Parse(`
+........
+........
+........
+.....F..
+........
+........
+........
+F.......
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Grod: Grod{Point{6, 6}}}
+	if err := w.PlaceHut(Point{2, 2}); err != nil {
+		t.Fatal(err)
+	}
+	near, far := Point{5, 3}, Point{0, 7} // 4 and 7 tiles from the hut
+	k := &w.Workers[0]
+	if !k.HasTarget || k.Target != near {
+		t.Fatalf("target = %v (%v), want %v", k.Target, k.HasTarget, near)
+	}
+	tick := func(n int) {
+		for range n {
+			w.Tick()
+		}
+	}
+
+	tick(4*TicksPerTile + 2*ChopTicks) // walk there, chop twice
+	if got := m.Wood[near.Y*m.W+near.X]; got != TreeWood-2 {
+		t.Errorf("wood on %v = %d, want %d", near, got, TreeWood-2)
+	}
+
+	tick((TreeWood - 2) * ChopTicks) // chop the rest
+	if got := m.Tiles[near.Y*m.W+near.X]; got != Grass {
+		t.Errorf("tile %v is %d, want grass", near, got)
+	}
+	if k.Target != far || len(k.Path) == 0 {
+		t.Fatalf("target = %v, path %v; want a path to %v", k.Target, k.Path, far)
+	}
+	tick(9 * TicksPerTile) // 9 tiles from near to far
+	if k.Tile != far || !k.Chopping() {
+		t.Errorf("woodcutter on %v, chopping = %v; want chopping on %v", k.Tile, k.Chopping(), far)
+	}
+}

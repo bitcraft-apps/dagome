@@ -35,6 +35,7 @@ type World struct {
 	Map     Map
 	Grod    Grod
 	Huts    []Hut
+	Workers []Worker // one per hut, in the same order
 	Walkers []Walker
 	rng     *rand.Rand
 }
@@ -88,6 +89,7 @@ func Generate(w, h int, rng *rand.Rand) Map {
 			m.Tiles[i] = Water
 		}
 	}
+	m.plant()
 	return m
 }
 
@@ -168,6 +170,9 @@ func (w *World) Tick() {
 			searches++
 			w.newGoal(wk)
 		}
+	}
+	for i := range w.Workers {
+		w.work(&w.Workers[i])
 	}
 }
 

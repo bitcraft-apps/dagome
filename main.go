@@ -7,6 +7,7 @@ import (
 	"image"
 	"image/color"
 	"log"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
@@ -32,6 +33,7 @@ var (
 	grodFill    = color.RGBA{0x8b, 0x5a, 0x2b, 0xff}
 	grodOutline = color.RGBA{0x2a, 0x1a, 0x0d, 0xff}
 	hutFill     = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
+	cutterFill  = color.RGBA{0xf0, 0xf0, 0xf0, 0xff} // white
 )
 
 // msgTicks is how long a placement error stays on screen: 2 s at 60 ticks per second.
@@ -45,7 +47,8 @@ var walkerColors = map[sim.Kind]color.RGBA{
 type game struct {
 	w       *sim.World
 	stress  bool          // draw the 400 stress-test walkers
-	terrain *ebiten.Image // the map does not change, so it is drawn once
+	terrain *ebiten.Image // the map, redrawn only when a tile changes
+	drawn   []sim.Terrain // the tiles in terrain
 	msg     string        // the last placement error
 	msgLeft int           // ticks until msg is hidden
 }
@@ -65,9 +68,11 @@ func (g *game) Update() error {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
-	if g.terrain == nil {
-		m := g.w.Map
-		g.terrain = ebiten.NewImage(m.W*tileSize, m.H*tileSize)
+	if m := g.w.Map; !slices.Equal(g.drawn, m.Tiles) {
+		g.drawn = slices.Clone(m.Tiles)
+		if g.terrain == nil {
+			g.terrain = ebiten.NewImage(m.W*tileSize, m.H*tileSize)
+		}
 		for i, t := range m.Tiles {
 			x, y := i%m.W*tileSize, i/m.W*tileSize
 			r := image.Rect(x, y, x+tileSize, y+tileSize)
@@ -83,6 +88,20 @@ func (g *game) Draw(screen *ebiten.Image) {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, hutFill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, grodOutline, false)
+	}
+	for _, k := range g.w.Workers {
+		x, y := float32(k.Tile.X), float32(k.Tile.Y)
+		if len(k.Path) > 0 {
+			f := float32(k.Progress) / sim.TicksPerTile
+			x += f * float32(k.Path[0].X-k.Tile.X)
+			y += f * float32(k.Path[0].Y-k.Tile.Y)
+		}
+		vector.FillCircle(screen, (x+0.5)*tileSize, (y+0.5)*tileSize, tileSize/3, cutterFill, true)
+		if k.Chopping() {
+			m := g.w.Map
+			wood := m.Wood[k.Tile.Y*m.W+k.Tile.X]
+			ebitenutil.DebugPrintAt(screen, fmt.Sprint(wood), k.Tile.X*tileSize+3, k.Tile.Y*tileSize-16)
+		}
 	}
 	walkers := g.w.Walkers
 	if !g.stress {
