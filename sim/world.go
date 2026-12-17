@@ -30,9 +30,10 @@ type Walker struct {
 	Goals    int     // goals reached so far
 }
 
-// World is the map and everything that moves on it.
+// World is the map, the gród and everything that moves on it.
 type World struct {
 	Map     Map
+	Grod    Grod
 	Walkers []Walker
 	rng     *rand.Rand
 }
@@ -89,10 +90,15 @@ func Generate(w, h int, rng *rand.Rand) Map {
 	return m
 }
 
-// NewWorld makes a 64×64 world with 300 units and 100 carriers on random walkable tiles.
+// NewWorld makes a 64×64 world with a gród near the centre and 300 units and 100 carriers on random walkable tiles.
 func NewWorld(seed uint64) *World {
 	rng := rand.New(rand.NewPCG(seed, 0))
 	w := &World{Map: Generate(64, 64, rng), rng: rng}
+	g, ok := PlaceGrod(w.Map, grodSpot)
+	if !ok {
+		panic("sim: no land for the gród")
+	}
+	w.Grod = g
 	for i := range 400 {
 		k := Unit
 		if i >= 300 {
