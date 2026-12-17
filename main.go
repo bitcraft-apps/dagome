@@ -2,6 +2,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"image"
 	"image/color"
@@ -26,6 +27,11 @@ var colors = map[sim.Terrain]color.RGBA{
 	sim.Water:  {0x2f, 0x6f, 0xc8, 0xff},
 }
 
+var (
+	grodFill    = color.RGBA{0x8b, 0x5a, 0x2b, 0xff}
+	grodOutline = color.RGBA{0x2a, 0x1a, 0x0d, 0xff}
+)
+
 var walkerColors = map[sim.Kind]color.RGBA{
 	sim.Unit:    {0xe8, 0x3a, 0x2e, 0xff},
 	sim.Carrier: {0xf5, 0xd0, 0x40, 0xff},
@@ -33,6 +39,7 @@ var walkerColors = map[sim.Kind]color.RGBA{
 
 type game struct {
 	w       *sim.World
+	stress  bool          // draw the 400 stress-test walkers
 	terrain *ebiten.Image // the map does not change, so it is drawn once
 }
 
@@ -52,7 +59,15 @@ func (g *game) Draw(screen *ebiten.Image) {
 		}
 	}
 	screen.DrawImage(g.terrain, nil)
-	for _, wk := range g.w.Walkers {
+	gx, gy := float32(g.w.Grod.Tile.X*tileSize), float32(g.w.Grod.Tile.Y*tileSize)
+	const gs = sim.GrodSize * tileSize
+	vector.FillRect(screen, gx, gy, gs, gs, grodFill, false)
+	vector.StrokeRect(screen, gx+0.5, gy+0.5, gs-1, gs-1, 1, grodOutline, false) // 1 px inside the square
+	walkers := g.w.Walkers
+	if !g.stress {
+		walkers = nil
+	}
+	for _, wk := range walkers {
 		// Between two tiles, draw the walker part of the way to the next one.
 		x, y := float32(wk.Tile.X), float32(wk.Tile.Y)
 		if len(wk.Path) > 0 {
@@ -70,10 +85,12 @@ func (g *game) Layout(int, int) (int, int) {
 }
 
 func main() {
+	stress := flag.Bool("stress", false, "show the 400 stress-test walkers")
+	flag.Parse()
 	w := sim.NewWorld(1)
 	ebiten.SetWindowTitle("Dagome")
 	ebiten.SetWindowSize(w.Map.W*tileSize, w.Map.H*tileSize)
-	if err := ebiten.RunGame(&game{w: w}); err != nil {
+	if err := ebiten.RunGame(&game{w: w, stress: *stress}); err != nil {
 		log.Fatal(err)
 	}
 }
