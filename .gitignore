@@ -1,0 +1,7 @@
+# Go
+/dagome
+*.test
+*.out
+
+# macOS
+.DS_Store
