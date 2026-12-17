@@ -21,7 +21,7 @@ type Hut struct {
 }
 
 // PlaceHut adds a woodcutter hut at p. It returns an error and adds nothing
-// if p is outside the map, water, forest, under the gród or under another hut.
+// if p is outside the map, water, forest, under the stronghold or under another hut.
 func (w *World) PlaceHut(p Point) error {
 	m := w.Map
 	switch {
@@ -31,9 +31,9 @@ func (w *World) PlaceHut(p Point) error {
 		return errors.New("cannot build on water")
 	case m.Tiles[p.Y*m.W+p.X] == Forest:
 		return errors.New("cannot build on forest")
-	case p.X >= w.Grod.Tile.X && p.X < w.Grod.Tile.X+GrodSize &&
-		p.Y >= w.Grod.Tile.Y && p.Y < w.Grod.Tile.Y+GrodSize:
-		return errors.New("the gród stands here")
+	case p.X >= w.Stronghold.Tile.X && p.X < w.Stronghold.Tile.X+StrongholdSize &&
+		p.Y >= w.Stronghold.Tile.Y && p.Y < w.Stronghold.Tile.Y+StrongholdSize:
+		return errors.New("the stronghold stands here")
 	}
 	for _, h := range w.Huts {
 		if h.Tile == p {
