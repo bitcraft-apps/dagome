@@ -89,6 +89,14 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, hutFill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, grodOutline, false)
 		ebitenutil.DebugPrintAt(screen, fmt.Sprint(h.Logs), h.Tile.X*tileSize+3, h.Tile.Y*tileSize-16)
+		if h.Stall != "" {
+			// Under the hut, but kept on screen at the map's edges. A debug
+			// character is 6×16 px.
+			b := screen.Bounds()
+			x := min(max(h.Tile.X*tileSize-12, 0), b.Dx()-6*len(h.Stall))
+			y := min((h.Tile.Y+1)*tileSize, b.Dy()-16)
+			ebitenutil.DebugPrintAt(screen, h.Stall, x, y)
+		}
 	}
 	for _, k := range g.w.Workers {
 		x, y := between(k.Tile, k.Path, k.Progress)

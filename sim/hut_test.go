@@ -53,8 +53,8 @@ func TestWoodcutter(t *testing.T) {
 .....F..
 ........
 ........
-........
 F.......
+........
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -63,7 +63,7 @@ F.......
 	if err := w.PlaceHut(Point{2, 2}); err != nil {
 		t.Fatal(err)
 	}
-	near, far := Point{5, 3}, Point{0, 7} // 4 and 7 tiles from the hut
+	near, far := Point{5, 3}, Point{0, 6} // 4 and 6 tiles from the hut
 	k := &w.Workers[0]
 	if !k.HasTarget || k.Target != near {
 		t.Fatalf("target = %v (%v), want %v", k.Target, k.HasTarget, near)
@@ -93,5 +93,49 @@ F.......
 	}
 	if !k.HasTarget || k.Target != far || len(k.Path) == 0 {
 		t.Fatalf("target = %v (%v), path %v; want a path to %v", k.Target, k.HasTarget, k.Path, far)
+	}
+}
+
+func TestWoodcutterRange(t *testing.T) {
+	m, err := Parse(`
+......
+......
+......
+......
+......
+.....F
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Grod: Grod{Point{0, 4}}}
+	hut, far, near := Point{1, 1}, Point{5, 5}, Point{3, 3} // the forest is 8 tiles away
+	if err := w.PlaceHut(hut); err != nil {
+		t.Fatal(err)
+	}
+	k, h := &w.Workers[0], &w.Huts[0]
+	for range 100 {
+		w.Tick()
+	}
+	if k.HasTarget || k.Tile != hut || h.Stall != "no trees" {
+		t.Errorf("target %v (%v), woodcutter on %v, stall %q; want no target, him at the hut, stall %q",
+			k.Target, k.HasTarget, k.Tile, h.Stall, "no trees")
+	}
+	if got := m.Wood[far.Y*m.W+far.X]; got != TreeWood {
+		t.Errorf("wood on %v = %d, want %d", far, got, TreeWood)
+	}
+
+	// Forest in range has wood again: 4 tiles from the hut.
+	i := near.Y*m.W + near.X
+	m.Tiles[i], m.Wood[i] = Forest, TreeWood
+	w.Tick()
+	if h.Stall != "" || !k.HasTarget || k.Target != near {
+		t.Fatalf("stall %q, target %v (%v); want no stall, target %v", h.Stall, k.Target, k.HasTarget, near)
+	}
+	for range 4*TicksPerTile + ChopTicks {
+		w.Tick()
+	}
+	if got := m.Wood[i]; got != TreeWood-1 {
+		t.Errorf("wood on %v = %d, want %d", near, got, TreeWood-1)
 	}
 }
