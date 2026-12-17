@@ -5,51 +5,28 @@ description: Add the next STEP task to Dagome's backlog with the right scope, te
 
 # Dagome steps
 
-A step is one visible change, one commit, one PR, at most ~200 hand-written lines.
-Never create a task for a chain, a plan, or code that already fits in the current step.
+`backlog` is not on `PATH`, so run every command of
+`npx -y backlog.md instructions task-creation` as `npx -y backlog.md <command>`.
+That guide holds the general workflow: search for an existing task first, create
+only if none covers the work, then report the IDs.
 
-## 1. Search first
+A Dagome step, on top of that guide:
 
-The `backlog` command is not on `PATH`; always call it through npx:
+- is one change a player or a test can observe; when it needs two subsystems,
+  create the first half now and the rest later, and the game stays playable
+- has an imperative title, without a `STEP-` prefix and without a trailing period
+- names its headless test as acceptance criterion #1: `TestName: <observable assertion>`
+- depends on the previous step only when it builds on it
+- carries no assignee, labels, priority or due date unless the user gives them
 
-    npx -y backlog.md task list --status "To Do" --plain
-    npx -y backlog.md search "<keywords>" --plain
-
-If a task already covers the work, refine that task instead of adding one.
-Read `npx -y backlog.md instructions task-creation` once per session before writing.
-
-## 2. Scope the step
-
-- Name the one change a player or test can observe.
-- If it needs two subsystems, split it into a step now and the rest later; the
-  current step must stay playable.
-- Respect the hard rules: placeholder shapes, historical sources, no anachronisms,
-  `sim` stays free of ebiten.
-- Pick the previous step as the dependency when the new one builds on it, not by
-  default.
-
-## 3. Write the task
-
-The title is imperative and has no `STEP-` prefix and no trailing period.
-The description says why the step exists and what changes visibly; it is not a
-code plan. Do not pass `--plan`, `--notes` or `--final-summary` at creation.
-
-Acceptance criterion #1 is always a headless test, written as
-`TestName: <observable assertion>`. Further criteria are player-visible facts,
-never "add a function".
+Its description says why the step exists and what changes visibly, never how to
+code it; a new task takes no plan, notes or final summary.
 
     npx -y backlog.md task create "Chop a log in 60 ticks" \
-      -d $'The woodcutter chops instantly, so the economy cannot be watched. \
-    The chop takes 60 ticks and the tile loses one wood when it lands.' \
+      -d "The woodcutter chops instantly, so the economy cannot be watched. A chop now takes 60 ticks and the tile loses one wood when it lands." \
       --ac "TestWoodcutter: the tile has TreeWood-1 until tick 60 and TreeWood-2 after" \
       --ac "The woodcutter stands still while chopping" \
       --dep STEP-5
 
-Omit assignee, labels, priority and due date unless the user gives them.
-Let Backlog assign the ordinal.
-
-## 4. Check the result
-
-Read it back with `npx -y backlog.md task view STEP-<n> --plain` and confirm:
-one visible change, AC #1 names a test, the dependency is right, and the task
-would fit in one commit. Report the new ID and title; do not start work unless asked.
+Before reporting, read the task back with `npx -y backlog.md task view STEP-<n> --plain`
+and check the points above. Report the new ID and title; do not start work unless asked.
