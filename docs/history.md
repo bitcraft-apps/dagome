@@ -67,8 +67,7 @@ even when the element is documented.
   of the 10th century.
 - **Invented or simplified**: the lone woodcutter hut with one specialist
   worker; free placement anywhere on grass; one tile per building; the logs
-  piled at the hut. STEP-11 replaces the hut with a house and moves the house to
-  *inferred*.
+  piled at the hut. STEP-11 moves the house to *inferred*.
 - **Confidence**: invented (until STEP-11).
 
 ## Woods
@@ -152,8 +151,7 @@ even when the element is documented.
   Farmer households carry their harvest to it, and every household eats from
   it.
 - **Historical basis**: grain was stored in pits and in timber storehouses.
-  Later sources describe the dues in kind that settlements owed to the ruler's
-  strongholds; such dues in the 10th century are inferred from them.
+  Settlements probably owed the ruler's strongholds dues in kind.
 - **Evidence**: storage pits and finds of burnt grain at settlements and
   strongholds; 12th–13th-century documents on dues to the ruler, read back to
   the 10th century.
@@ -193,8 +191,8 @@ even when the element is documented.
 
 - **In game**: queued (STEP-16). The stronghold's hearth and bread oven burn one
   log every 60 ticks; at zero logs the hearth stops.
-- **Historical basis**: every house and the stronghold were heated and cooked in
-  with wood, on open hearths and in clay or stone ovens.
+- **Historical basis**: houses and strongholds were heated, and food was
+  cooked, with wood on open hearths and in clay or stone ovens.
 - **Evidence**: hearths and ovens found in houses and strongholds of the time.
 - **Invented or simplified**: the fixed rate of 60 ticks per log; burning all
   year without seasons; firewood and building logs are the same ware; only the
