@@ -32,7 +32,8 @@ var walkerColors = map[sim.Kind]color.RGBA{
 }
 
 type game struct {
-	w *sim.World
+	w       *sim.World
+	terrain *ebiten.Image // the map does not change, so it is drawn once
 }
 
 func (g *game) Update() error {
@@ -41,12 +42,16 @@ func (g *game) Update() error {
 }
 
 func (g *game) Draw(screen *ebiten.Image) {
-	m := g.w.Map
-	for i, t := range m.Tiles {
-		x, y := i%m.W*tileSize, i/m.W*tileSize
-		r := image.Rect(x, y, x+tileSize, y+tileSize)
-		screen.SubImage(r).(*ebiten.Image).Fill(colors[t])
+	if g.terrain == nil {
+		m := g.w.Map
+		g.terrain = ebiten.NewImage(m.W*tileSize, m.H*tileSize)
+		for i, t := range m.Tiles {
+			x, y := i%m.W*tileSize, i/m.W*tileSize
+			r := image.Rect(x, y, x+tileSize, y+tileSize)
+			g.terrain.SubImage(r).(*ebiten.Image).Fill(colors[t])
+		}
 	}
+	screen.DrawImage(g.terrain, nil)
 	for _, wk := range g.w.Walkers {
 		// Between two tiles, draw the walker part of the way to the next one.
 		x, y := float32(wk.Tile.X), float32(wk.Tile.Y)

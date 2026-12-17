@@ -138,20 +138,28 @@ func manhattan(a, b Point) float64 {
 
 func abs(x int) int { return max(x, -x) }
 
+// maxSearches caps the A* searches in one tick. Walkers that reach their
+// goals in the same tick would otherwise stall a frame; the rest wait a tick.
+const maxSearches = 4
+
 // Tick moves the world forward by one step.
 func (w *World) Tick() {
+	searches := 0
 	for i := range w.Walkers {
 		wk := &w.Walkers[i]
-		if len(wk.Path) == 0 { // the goal was its own tile
-			w.newGoal(wk)
-			continue
-		}
-		if wk.Progress++; wk.Progress == TicksPerTile {
-			wk.Tile, wk.Path, wk.Progress = wk.Path[0], wk.Path[1:], 0
-			if len(wk.Path) == 0 {
-				wk.Goals++
-				w.newGoal(wk)
+		if len(wk.Path) > 0 {
+			if wk.Progress++; wk.Progress < TicksPerTile {
+				continue
 			}
+			wk.Tile, wk.Path, wk.Progress = wk.Path[0], wk.Path[1:], 0
+			if len(wk.Path) > 0 {
+				continue
+			}
+			wk.Goals++
+		}
+		if searches < maxSearches { // the goal was reached, or it was its own tile
+			searches++
+			w.newGoal(wk)
 		}
 	}
 }
