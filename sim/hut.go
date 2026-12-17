@@ -16,6 +16,7 @@ const Woodcutter HutKind = iota
 type Hut struct {
 	Kind HutKind
 	Tile Point
+	Logs int // logs the woodcutter has brought home
 }
 
 // PlaceHut adds a woodcutter hut at p. It returns an error and adds nothing
@@ -38,7 +39,7 @@ func (w *World) PlaceHut(p Point) error {
 			return errors.New("a hut stands here")
 		}
 	}
-	w.Huts = append(w.Huts, Hut{Woodcutter, p})
+	w.Huts = append(w.Huts, Hut{Kind: Woodcutter, Tile: p})
 	w.Workers = append(w.Workers, Worker{Tile: p})
 	w.findTree(&w.Workers[len(w.Workers)-1])
 	return nil
@@ -48,7 +49,7 @@ func (w *World) PlaceHut(p Point) error {
 const ChopTicks = 60
 
 // Worker is the woodcutter of a hut. He walks to the nearest forest tile,
-// chops it down to grass, then walks to the next one.
+// chops one wood, carries the log back to his hut and puts it down there.
 type Worker struct {
 	Tile      Point
 	Path      []Point // tiles still to walk; Path[0] is the next tile
@@ -56,20 +57,27 @@ type Worker struct {
 	Target    Point   // the forest tile he walks to or chops
 	HasTarget bool    // false when no forest is left
 	Chop      int     // ticks spent on the current wood
+	Carrying  bool    // he carries a log home
 }
 
 // Chopping reports whether k stands on his target tile and chops it.
 func (k Worker) Chopping() bool {
-	return k.HasTarget && len(k.Path) == 0 && k.Tile == k.Target
+	return !k.Carrying && k.HasTarget && len(k.Path) == 0 && k.Tile == k.Target
 }
 
-// work moves k one tick forward: walk, chop, or look for a forest tile.
-func (w *World) work(k *Worker) {
+// work moves k, the woodcutter of hut h, one tick forward: walk, put a log
+// down, chop, or look for a forest tile.
+func (w *World) work(k *Worker, h *Hut) {
 	m := w.Map
 	switch i := k.Target.Y*m.W + k.Target.X; {
 	case len(k.Path) > 0:
 		if k.Progress++; k.Progress == TicksPerTile {
 			k.Tile, k.Path, k.Progress = k.Path[0], k.Path[1:], 0
+			if k.Carrying && len(k.Path) == 0 { // home: the path ends at the hut
+				h.Logs++
+				k.Carrying = false
+				w.findTree(k)
+			}
 		}
 	case k.Chopping() && m.Wood[i] > 0: // another woodcutter may have cleared it
 		if k.Chop++; k.Chop < ChopTicks {
@@ -78,7 +86,10 @@ func (w *World) work(k *Worker) {
 		k.Chop = 0
 		if m.Wood[i]--; m.Wood[i] == 0 {
 			m.Tiles[i] = Grass
-			w.findTree(k)
+		}
+		// He found a path from the hut to here, so the way back exists.
+		if p := astar.FindPath(m, k.Tile, h.Tile, step, manhattan); p != nil {
+			k.Path, k.Carrying = p[1:], true
 		}
 	default:
 		w.findTree(k)

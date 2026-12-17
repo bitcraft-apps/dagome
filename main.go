@@ -34,6 +34,7 @@ var (
 	grodOutline = color.RGBA{0x2a, 0x1a, 0x0d, 0xff}
 	hutFill     = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
 	cutterFill  = color.RGBA{0xf0, 0xf0, 0xf0, 0xff} // white
+	logFill     = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
 )
 
 // msgTicks is how long a placement error stays on screen: 2 s at 60 ticks per second.
@@ -88,10 +89,15 @@ func (g *game) Draw(screen *ebiten.Image) {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, hutFill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, grodOutline, false)
+		ebitenutil.DebugPrintAt(screen, fmt.Sprint(h.Logs), h.Tile.X*tileSize+3, h.Tile.Y*tileSize-16)
 	}
 	for _, k := range g.w.Workers {
 		x, y := between(k.Tile, k.Path, k.Progress)
-		vector.FillCircle(screen, (x+0.5)*tileSize, (y+0.5)*tileSize, tileSize/3, cutterFill, true)
+		cx, cy := (x+0.5)*tileSize, (y+0.5)*tileSize
+		vector.FillCircle(screen, cx, cy, tileSize/3, cutterFill, true)
+		if k.Carrying {
+			vector.FillCircle(screen, cx, cy, tileSize/6, logFill, true)
+		}
 		if k.Chopping() {
 			m := g.w.Map
 			wood := m.Wood[k.Tile.Y*m.W+k.Tile.X]

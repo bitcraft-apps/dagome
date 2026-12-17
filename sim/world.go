@@ -172,7 +172,7 @@ func (w *World) Tick() {
 		}
 	}
 	for i := range w.Workers {
-		w.work(&w.Workers[i])
+		w.work(&w.Workers[i], &w.Huts[i])
 	}
 }
 
