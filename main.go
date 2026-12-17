@@ -89,6 +89,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, hutFill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, grodOutline, false)
 		ebitenutil.DebugPrintAt(screen, fmt.Sprint(h.Logs), h.Tile.X*tileSize+3, h.Tile.Y*tileSize-16)
+		if h.Stall != "" {
+			ebitenutil.DebugPrintAt(screen, h.Stall, h.Tile.X*tileSize-12, (h.Tile.Y+1)*tileSize)
+		}
 	}
 	for _, k := range g.w.Workers {
 		x, y := between(k.Tile, k.Path, k.Progress)
