@@ -30,11 +30,11 @@ var colors = map[sim.Terrain]color.RGBA{
 }
 
 var (
-	strongholdFill    = color.RGBA{0x8b, 0x5a, 0x2b, 0xff}
-	strongholdOutline = color.RGBA{0x2a, 0x1a, 0x0d, 0xff}
-	hutFill           = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
-	cutterFill        = color.RGBA{0xf0, 0xf0, 0xf0, 0xff} // white
-	logFill           = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
+	strongholdFill = color.RGBA{0x8b, 0x5a, 0x2b, 0xff}
+	outline        = color.RGBA{0x2a, 0x1a, 0x0d, 0xff}
+	hutFill        = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
+	cutterFill     = color.RGBA{0xf0, 0xf0, 0xf0, 0xff} // white
+	logFill        = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
 )
 
 // msgFrames is how long a placement error stays on screen: 2 s at 60 frames per second.
@@ -114,14 +114,14 @@ func (g *game) Draw(screen *ebiten.Image) {
 		}
 	}
 	screen.DrawImage(g.terrain, nil)
-	gx, gy := float32(g.w.Stronghold.Tile.X*tileSize), float32(g.w.Stronghold.Tile.Y*tileSize)
-	const gs = sim.StrongholdSize * tileSize
-	vector.FillRect(screen, gx, gy, gs, gs, strongholdFill, false)
-	vector.StrokeRect(screen, gx+0.5, gy+0.5, gs-1, gs-1, 1, strongholdOutline, false) // 1 px inside the square
+	sx, sy := float32(g.w.Stronghold.Tile.X*tileSize), float32(g.w.Stronghold.Tile.Y*tileSize)
+	const ss = sim.StrongholdSize * tileSize
+	vector.FillRect(screen, sx, sy, ss, ss, strongholdFill, false)
+	vector.StrokeRect(screen, sx+0.5, sy+0.5, ss-1, ss-1, 1, outline, false) // 1 px inside the square
 	for _, h := range g.w.Huts {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, hutFill, false)
-		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, strongholdOutline, false)
+		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, outline, false)
 		ebitenutil.DebugPrintAt(screen, fmt.Sprint(h.Logs), h.Tile.X*tileSize+3, h.Tile.Y*tileSize-16)
 		if h.Stall != "" {
 			// Under the hut, but kept on screen at the map's edges. A debug

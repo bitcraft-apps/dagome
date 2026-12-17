@@ -110,11 +110,11 @@ func Generate(w, h int, rng *rand.Rand) Map {
 func NewWorld(seed uint64) *World {
 	rng := rand.New(rand.NewPCG(seed, 0))
 	w := &World{Map: Generate(64, 64, rng), rng: rng, Speed: Speed1x}
-	g, ok := PlaceStronghold(w.Map, strongholdSpot)
+	s, ok := PlaceStronghold(w.Map, strongholdSpot)
 	if !ok {
 		panic("sim: no land for the stronghold")
 	}
-	w.Stronghold = g
+	w.Stronghold = s
 	return w
 }
 
