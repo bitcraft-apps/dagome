@@ -10,6 +10,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 
 	"github.com/bitcraft-apps/dagome/sim"
@@ -30,7 +31,11 @@ var colors = map[sim.Terrain]color.RGBA{
 var (
 	grodFill    = color.RGBA{0x8b, 0x5a, 0x2b, 0xff}
 	grodOutline = color.RGBA{0x2a, 0x1a, 0x0d, 0xff}
+	hutFill     = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
 )
+
+// msgTicks is how long a placement error stays on screen: 2 s at 60 ticks per second.
+const msgTicks = 120
 
 var walkerColors = map[sim.Kind]color.RGBA{
 	sim.Unit:    {0xe8, 0x3a, 0x2e, 0xff},
@@ -41,9 +46,20 @@ type game struct {
 	w       *sim.World
 	stress  bool          // draw the 400 stress-test walkers
 	terrain *ebiten.Image // the map does not change, so it is drawn once
+	msg     string        // the last placement error
+	msgLeft int           // ticks until msg is hidden
 }
 
 func (g *game) Update() error {
+	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+		x, y := ebiten.CursorPosition()
+		if err := g.w.PlaceHut(sim.Point{X: x / tileSize, Y: y / tileSize}); err != nil {
+			g.msg, g.msgLeft = err.Error(), msgTicks
+		}
+	}
+	if g.msgLeft > 0 {
+		g.msgLeft--
+	}
 	g.w.Tick()
 	return nil
 }
@@ -63,6 +79,11 @@ func (g *game) Draw(screen *ebiten.Image) {
 	const gs = sim.GrodSize * tileSize
 	vector.FillRect(screen, gx, gy, gs, gs, grodFill, false)
 	vector.StrokeRect(screen, gx+0.5, gy+0.5, gs-1, gs-1, 1, grodOutline, false) // 1 px inside the square
+	for _, h := range g.w.Huts {
+		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
+		vector.FillRect(screen, hx, hy, tileSize, tileSize, hutFill, false)
+		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, grodOutline, false)
+	}
 	walkers := g.w.Walkers
 	if !g.stress {
 		walkers = nil
@@ -78,6 +99,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.FillRect(screen, x*tileSize+walkerOff, y*tileSize+walkerOff, walkerSize, walkerSize, walkerColors[wk.Kind], false)
 	}
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("FPS: %.1f\nTPS: %.1f", ebiten.ActualFPS(), ebiten.ActualTPS()))
+	if g.msgLeft > 0 {
+		ebitenutil.DebugPrintAt(screen, g.msg, 4, screen.Bounds().Dy()-20)
+	}
 }
 
 func (g *game) Layout(int, int) (int, int) {

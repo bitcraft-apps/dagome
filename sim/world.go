@@ -30,10 +30,11 @@ type Walker struct {
 	Goals    int     // goals reached so far
 }
 
-// World is the map, the gród and everything that moves on it.
+// World is the map, the gród, the huts and everything that moves on it.
 type World struct {
 	Map     Map
 	Grod    Grod
+	Huts    []Hut
 	Walkers []Walker
 	rng     *rand.Rand
 }
