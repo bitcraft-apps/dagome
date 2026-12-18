@@ -15,7 +15,7 @@ func closingWorld(t *testing.T, s string, p Point) *World {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*(PalisadeCost+1) + 2*HouseCost}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*PalisadeCost + 12*PalisadeTicks/FirewoodTicks + 2*HouseCost}}
 	for range 12*PalisadeTicks - 1 {
 		w.Tick()
 	}
@@ -102,7 +102,7 @@ func TestGate(t *testing.T) {
 	t.Run("generated map", func(t *testing.T) {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		w.Stronghold.Logs = 12*(PalisadeCost+1) + HouseCost
+		w.Stronghold.Logs = 12*PalisadeCost + 12*PalisadeTicks/FirewoodTicks + HouseCost
 		for range 12 * PalisadeTicks {
 			w.Tick()
 		}

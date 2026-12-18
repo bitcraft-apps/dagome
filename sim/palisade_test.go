@@ -17,24 +17,29 @@ func TestPalisade(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// Each 60-tick step spends 2 logs on the palisade and 1 on firewood. The
-		// last tile is raised with just enough logs, and then none is left to burn.
-		const logs = 11*(PalisadeCost+1) + PalisadeCost + HouseCost
+		// Each 60-tick step spends 2 logs on the palisade, and every 120 ticks
+		// 1 more is burnt as firewood. The last tile is raised with just enough
+		// logs, and then none is left to burn.
+		const ringTiles = 12
+		const burns = ringTiles * PalisadeTicks / FirewoodTicks
+		const logs = ringTiles*PalisadeCost + burns + HouseCost
 		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 3}, Logs: logs}}
 		ring := palisadeRing(m, w.Stronghold)
-		if len(ring) != 12 {
-			t.Fatalf("ring has %d tiles, want 12", len(ring))
+		if len(ring) != ringTiles {
+			t.Fatalf("ring has %d tiles, want %d", len(ring), ringTiles)
 		}
 		for i, want := range ring {
 			for range PalisadeTicks - 1 {
 				w.Tick()
 			}
-			if len(w.Palisade) != i || w.Stronghold.Logs != logs-i*(PalisadeCost+1) {
+			done := i * PalisadeTicks
+			if len(w.Palisade) != i || w.Stronghold.Logs != logs-i*PalisadeCost-done/FirewoodTicks {
 				t.Fatalf("before tile %d: %d tiles and %d logs, want %d tiles and %d logs",
-					i, len(w.Palisade), w.Stronghold.Logs, i, logs-i*(PalisadeCost+1))
+					i, len(w.Palisade), w.Stronghold.Logs, i, logs-i*PalisadeCost-done/FirewoodTicks)
 			}
 			w.Tick()
-			left := max(logs-(i+1)*(PalisadeCost+1), HouseCost)
+			done += PalisadeTicks
+			left := logs - (i+1)*PalisadeCost - done/FirewoodTicks
 			if len(w.Palisade) != i+1 || w.Palisade[i] != want || w.Stronghold.Logs != left {
 				t.Fatalf("after tile %d: %v and %d logs, want tile %v and %d logs",
 					i, w.Palisade, w.Stronghold.Logs, want, left)
@@ -63,7 +68,7 @@ func TestPalisade(t *testing.T) {
 		if len(ring) != 11 {
 			t.Fatalf("ring has %d land tiles, want 11", len(ring))
 		}
-		w.Stronghold.Logs = len(ring)*(PalisadeCost+1) + HouseCost // palisade plus firewood
+		w.Stronghold.Logs = len(ring)*PalisadeCost + len(ring)*PalisadeTicks/FirewoodTicks + HouseCost
 		for range len(ring) * PalisadeTicks {
 			w.Tick()
 		}

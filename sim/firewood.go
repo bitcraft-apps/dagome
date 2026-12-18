@@ -1,7 +1,7 @@
 package sim
 
 // FirewoodTicks is how many ticks the stronghold needs to burn one log.
-const FirewoodTicks = 60
+const FirewoodTicks = 120
 
 // burnFirewood burns one log every FirewoodTicks ticks in the stronghold's
 // hearth and bread oven. It stops at HouseCost logs, to leave the price
