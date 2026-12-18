@@ -112,8 +112,8 @@ numbers are for comparing changes, not targets to reach.
 
 ### Agent playtest
 
-An AI agent plays the scenario through text commands, on the same headless tool as
-the balance runs. Two roles stay apart:
+An AI agent plays the scenario through text commands, without graphics. Two roles
+stay apart:
 
 1. **The player** knows only what the screen shows a person: the map, the stocks,
    the stall messages and the possible actions. It does not read the code or this
