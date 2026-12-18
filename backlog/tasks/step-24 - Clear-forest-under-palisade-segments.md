@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@sgraczyk'
 created_date: '2026-12-18T08:29:19Z'
-updated_date: '2026-12-18T09:22:10Z'
+updated_date: '2026-12-18T09:36:51Z'
 labels: []
 dependencies:
   - STEP-14
@@ -38,6 +38,8 @@ A forest tile on the palisade ring currently gets a wall while its trees and woo
 
 <!-- SECTION:NOTES:BEGIN -->
 TestPalisade/clears_forest failed before the change and passes after it. go vet ./... and go test ./... pass. The opaque wall square hid its whole tile, so main.go now draws each segment 1 px inside the tile. Checked in a rendered frame of seed 1 with the ring complete: the three forest ring tiles show grass around the wall.
+
+Merged main with STEP-17 and STEP-29. The tree search moved to nearestTree, so the check for trees under the wall was dropped there. The hearth now stops at 5 logs, so the forest case in TestPalisade expects no firewood burnt.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

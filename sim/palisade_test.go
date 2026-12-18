@@ -18,7 +18,7 @@ func TestPalisade(t *testing.T) {
 			t.Fatal(err)
 		}
 		// Each 60-tick step spends 2 logs on the palisade and 1 on firewood. The
-		// last tile is raised with just enough logs, before that log is burnt.
+		// last tile is raised with just enough logs, and then none is left to burn.
 		const logs = 11*(PalisadeCost+1) + PalisadeCost + HouseCost
 		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 3}, Logs: logs}}
 		ring := palisadeRing(m, w.Stronghold)
@@ -34,9 +34,10 @@ func TestPalisade(t *testing.T) {
 					i, len(w.Palisade), w.Stronghold.Logs, i, logs-i*(PalisadeCost+1))
 			}
 			w.Tick()
-			if len(w.Palisade) != i+1 || w.Palisade[i] != want || w.Stronghold.Logs != logs-(i+1)*(PalisadeCost+1) {
+			left := max(logs-(i+1)*(PalisadeCost+1), HouseCost)
+			if len(w.Palisade) != i+1 || w.Palisade[i] != want || w.Stronghold.Logs != left {
 				t.Fatalf("after tile %d: %v and %d logs, want tile %v and %d logs",
-					i, w.Palisade, w.Stronghold.Logs, want, logs-(i+1)*(PalisadeCost+1))
+					i, w.Palisade, w.Stronghold.Logs, want, left)
 			}
 		}
 	})
@@ -98,9 +99,9 @@ F....
 		if m.Tiles[0] != Grass || m.Wood[0] != 0 {
 			t.Errorf("under the segment: terrain %d with %d wood, want grass with none", m.Tiles[0], m.Wood[0])
 		}
-		// The trees are lost: the stock pays for the segment and 1 firewood.
-		if got := w.Stronghold.Logs; got != logs-PalisadeCost-1 {
-			t.Errorf("%d logs, want %d", got, logs-PalisadeCost-1)
+		// The trees are lost: the stock only pays for the segment.
+		if got := w.Stronghold.Logs; got != logs-PalisadeCost {
+			t.Errorf("%d logs, want %d", got, logs-PalisadeCost)
 		}
 	})
 
@@ -119,10 +120,10 @@ F....
 		for range 5 * PalisadeTicks {
 			w.Tick()
 		}
-		// Only firewood is burnt, 1 log in each 60-tick step.
-		if len(w.Palisade) != 0 || w.Stronghold.Logs != logs-5 {
+		// Only firewood is burnt, down to the price of a house.
+		if len(w.Palisade) != 0 || w.Stronghold.Logs != HouseCost {
 			t.Errorf("%d tiles and %d logs, want no tiles and %d logs",
-				len(w.Palisade), w.Stronghold.Logs, logs-5)
+				len(w.Palisade), w.Stronghold.Logs, HouseCost)
 		}
 	})
 }

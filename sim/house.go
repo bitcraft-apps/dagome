@@ -6,10 +6,13 @@ import (
 	"slices"
 )
 
-// HouseKind tells what a house does. Woodcutter is the only kind for now.
+// HouseKind tells what job the household of a house has.
 type HouseKind uint8
 
-const Woodcutter HouseKind = iota
+const (
+	Woodcutter HouseKind = iota
+	Farmer
+)
 
 // HouseCost is how many logs a new house costs from the stronghold stock.
 const HouseCost = 5
@@ -18,14 +21,29 @@ const HouseCost = 5
 type House struct {
 	Kind  HouseKind
 	Tile  Point
-	Stall string // why the house does no work, such as "no trees"; empty when it works
+	Stall string // why the house does no work: "no trees" or "no field"; empty when it works
 }
 
 // PlaceHouse adds a woodcutter house at p for HouseCost logs. It returns an error
-// and adds nothing if p is outside the map, water, forest, under the stronghold
-// or the palisade ring, under another house, or if the stronghold has fewer than
+// and adds nothing if p is not free grass, or if the stronghold has fewer than
 // HouseCost logs.
 func (w *World) PlaceHouse(p Point) error {
+	if err := w.checkFree(p); err != nil {
+		return err
+	}
+	if w.Stronghold.Logs < HouseCost {
+		return fmt.Errorf("not enough logs: a house costs %d logs", HouseCost)
+	}
+	w.Stronghold.Logs -= HouseCost
+	w.Houses = append(w.Houses, House{Kind: Woodcutter, Tile: p})
+	w.Workers = append(w.Workers, Worker{Tile: p})
+	w.findWork(&w.Workers[len(w.Workers)-1], &w.Houses[len(w.Houses)-1])
+	return nil
+}
+
+// checkFree returns an error if p is not free grass: outside the map, water,
+// forest, under the stronghold or the palisade ring, or under a house or field.
+func (w *World) checkFree(p Point) error {
 	m := w.Map
 	switch {
 	case p.X < 0 || p.Y < 0 || p.X >= m.W || p.Y >= m.H:
@@ -45,14 +63,33 @@ func (w *World) PlaceHouse(p Point) error {
 			return errors.New("a house stands here")
 		}
 	}
-	if w.Stronghold.Logs < HouseCost {
-		return fmt.Errorf("not enough logs: a house costs %d logs", HouseCost)
+	for _, f := range w.Fields {
+		if f.Tile == p {
+			return errors.New("a field lies here")
+		}
 	}
-	w.Stronghold.Logs -= HouseCost
-	w.Houses = append(w.Houses, House{Kind: Woodcutter, Tile: p})
-	w.Workers = append(w.Workers, Worker{Tile: p})
-	w.findTree(&w.Workers[len(w.Workers)-1], &w.Houses[len(w.Houses)-1])
 	return nil
+}
+
+// SwitchJob makes the woodcutter household of the house at p a farmer household,
+// or the other way round. A load on the way to the stronghold still gets there.
+// It reports whether a house stands at p.
+func (w *World) SwitchJob(p Point) bool {
+	i := slices.IndexFunc(w.Houses, func(h House) bool { return h.Tile == p })
+	if i < 0 {
+		return false
+	}
+	h, k := &w.Houses[i], &w.Workers[i]
+	if h.Kind == Woodcutter {
+		h.Kind = Farmer
+	} else {
+		h.Kind = Woodcutter
+	}
+	if k.Carrying == Nothing {
+		k.Progress = 0
+		w.findWork(k, h)
+	}
+	return true
 }
 
 // ChopTicks is how many ticks a woodcutter needs to chop one wood.
@@ -61,73 +98,88 @@ const ChopTicks = 60
 // WorkRange is how far (Manhattan) from his house a woodcutter goes to chop.
 const WorkRange = 6
 
-// Worker is the woodcutter of a house. He walks to the nearest forest tile in range,
-// chops one wood and carries the log to the stronghold.
+// Ware is what a worker carries.
+type Ware uint8
+
+const (
+	Nothing Ware = iota
+	Log
+	Grain
+)
+
+// Worker is the woodcutter or farmer of a house. He walks to the nearest forest
+// tile in range or to the field nearest to the house, chops one wood or brings in
+// one harvest, and carries it to the stronghold.
 type Worker struct {
 	Tile      Point
 	Path      []Point // tiles still to walk; Path[0] is the next tile
 	Progress  int     // ticks spent on the way from Tile to Path[0]
-	Target    Point   // the forest tile he walks to or chops
-	HasTarget bool    // false when no forest is left in range
-	Chop      int     // ticks spent on the current wood
-	Carrying  bool    // he carries a log to the stronghold
+	Target    Point   // the forest tile or field he walks to or works on
+	HasTarget bool    // false when he has no forest in range or no field
+	Work      int     // ticks spent on the current wood or harvest
+	Carrying  Ware    // what he carries to the stronghold
 }
 
-// Chopping reports whether k stands on his target tile and chops it.
-func (k Worker) Chopping() bool {
-	return !k.Carrying && k.HasTarget && len(k.Path) == 0 && k.Tile == k.Target
+// Working reports whether k stands on his target tile and works on it.
+func (k Worker) Working() bool {
+	return k.Carrying == Nothing && k.HasTarget && len(k.Path) == 0 && k.Tile == k.Target
 }
 
-// work moves k, the woodcutter of house h, one tick forward: walk, put a log
-// down at the stronghold, chop, or look for a forest tile.
+// work moves k, the worker of house h, one tick forward: walk, put a load
+// down at the stronghold, chop or farm, or look for work.
 func (w *World) work(k *Worker, h *House) {
 	m := w.Map
 	switch i := k.Target.Y*m.W + k.Target.X; {
 	case len(k.Path) > 0:
 		if k.Progress++; k.Progress == TicksPerTile {
 			k.Tile, k.Path, k.Progress = k.Path[0], k.Path[1:], 0
-			if k.Carrying && len(k.Path) == 0 { // the path ends at the stronghold
-				w.Stronghold.Logs++
-				k.Carrying = false
-				w.findTree(k, h)
+			if k.Carrying != Nothing && len(k.Path) == 0 { // the path ends at the stronghold
+				if k.Carrying == Log {
+					w.Stronghold.Logs++
+				} else {
+					w.Stronghold.Grain += HarvestGrain
+				}
+				k.Carrying = Nothing
+				w.findWork(k, h)
 			}
 		}
-	case k.Chopping() && m.Wood[i] > 0: // another woodcutter may have cleared it
-		if k.Chop++; k.Chop < ChopTicks {
+	case h.Kind == Farmer:
+		w.farm(k, h)
+	case k.Working() && m.Wood[i] > 0: // another woodcutter may have cleared it
+		if k.Work++; k.Work < ChopTicks {
 			return
 		}
-		k.Chop = 0
+		k.Work = 0
 		if m.Wood[i]--; m.Wood[i] == 0 {
 			m.Tiles[i] = Grass
 		}
-		w.haul(k)
+		w.haul(k, Log)
 	default:
-		w.findTree(k, h)
+		w.findWork(k, h)
 	}
 }
 
-// haul sends k to the stronghold with a log. If no way leads there he loses the
-// log: water next to the ring can cut the gate or a wall tile off. The game map
+// haul sends k to the stronghold with a load. If no way leads there he loses it:
+// water next to the ring can cut the gate or a wall tile off. The game map
 // has no such spot.
-func (w *World) haul(k *Worker) {
-	k.Path, k.Carrying = w.path(k.Tile, w.Stronghold.Tile)
+func (w *World) haul(k *Worker, load Ware) {
+	var ok bool
+	if k.Path, ok = w.path(k.Tile, w.Stronghold.Tile); !ok {
+		load = Nothing
+	}
+	k.Carrying = load
 }
 
-// findTree sets k's target to the nearest forest tile with wood within
-// WorkRange of house h and his path to it. On a tie the lowest Y, then the
-// lowest X wins. With no such tile he walks home and h stalls with "no trees".
-func (w *World) findTree(k *Worker, h *House) {
-	m := w.Map
-	k.HasTarget, k.Path, k.Chop, h.Stall = false, nil, 0, ""
-	best := 0.0
-	for y := max(h.Tile.Y-WorkRange, 0); y <= min(h.Tile.Y+WorkRange, m.H-1); y++ {
-		r := WorkRange - abs(y-h.Tile.Y)
-		for x := max(h.Tile.X-r, 0); x <= min(h.Tile.X+r, m.W-1); x++ {
-			p := Point{x, y}
-			if d := manhattan(k.Tile, p); m.Wood[y*m.W+x] > 0 && (!k.HasTarget || d < best) {
-				k.Target, k.HasTarget, best = p, true, d
-			}
-		}
+// findWork sends k to the next forest tile or field for the job of house h. With
+// none he walks home and h stalls with the reason.
+func (w *World) findWork(k *Worker, h *House) {
+	k.Path, k.Work, h.Stall = nil, 0, ""
+	stall := "no trees"
+	if h.Kind == Farmer {
+		stall = "no field"
+		k.Target, k.HasTarget = w.nearestField(h)
+	} else {
+		k.Target, k.HasTarget = w.nearestTree(k, h)
 	}
 	if k.HasTarget {
 		if k.Path, k.HasTarget = w.path(k.Tile, k.Target); k.HasTarget {
@@ -136,8 +188,24 @@ func (w *World) findTree(k *Worker, h *House) {
 		// Generate floods cut-off land, so only a hand-made map, or water
 		// next to the closed palisade, gets here.
 	}
-	h.Stall = "no trees"
+	h.Stall = stall
 	if k.Tile != h.Tile {
 		k.Path, _ = w.path(k.Tile, h.Tile)
 	}
+}
+
+// nearestTree returns the forest tile with wood nearest to k within WorkRange of
+// house h. On a tie the lowest Y, then the lowest X wins.
+func (w *World) nearestTree(k *Worker, h *House) (tree Point, ok bool) {
+	m := w.Map
+	for y := max(h.Tile.Y-WorkRange, 0); y <= min(h.Tile.Y+WorkRange, m.H-1); y++ {
+		r := WorkRange - abs(y-h.Tile.Y)
+		for x := max(h.Tile.X-r, 0); x <= min(h.Tile.X+r, m.W-1); x++ {
+			p := Point{x, y}
+			if m.Wood[y*m.W+x] > 0 && (!ok || manhattan(k.Tile, p) < manhattan(k.Tile, tree)) {
+				tree, ok = p, true
+			}
+		}
+	}
+	return tree, ok
 }

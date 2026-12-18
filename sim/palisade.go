@@ -81,10 +81,10 @@ func (w *World) closePalisade() {
 			continue
 		}
 		k.Progress = 0
-		if k.Carrying {
-			w.haul(k)
+		if k.Carrying != Nothing {
+			w.haul(k, k.Carrying)
 		} else {
-			w.findTree(k, &w.Houses[i])
+			w.findWork(k, &w.Houses[i])
 		}
 	}
 }

@@ -4,9 +4,10 @@ package sim
 const FirewoodTicks = 60
 
 // burnFirewood burns one log every FirewoodTicks ticks in the stronghold's
-// hearth and bread oven. With no logs the hearth stops.
+// hearth and bread oven. It stops at HouseCost logs, to leave the price
+// of a house.
 func (w *World) burnFirewood() {
-	if w.Stronghold.Logs == 0 {
+	if w.Stronghold.Logs <= HouseCost {
 		return
 	}
 	if w.firewoodProgress++; w.firewoodProgress < FirewoodTicks {
