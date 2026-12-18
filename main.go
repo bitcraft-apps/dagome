@@ -34,6 +34,9 @@ var (
 	outline        = color.RGBA{0x2a, 0x1a, 0x0d, 0xff}
 	houseFill      = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
 	cutterFill     = color.RGBA{0xf0, 0xf0, 0xf0, 0xff} // white
+	farmFill       = color.RGBA{0xc8, 0x6a, 0x2a, 0xff} // orange
+	fieldFill      = color.RGBA{0xa0, 0x7c, 0x48, 0xff} // tilled earth
+	grainFill      = color.RGBA{0xf5, 0xc8, 0x28, 0xff} // yellow
 	logFill        = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
 	palisadeFill   = color.RGBA{0x5a, 0x3a, 0x1e, 0xff} // dark brown
 	gateFill       = color.RGBA{0xd9, 0xb3, 0x7a, 0xff} // light tan
@@ -75,8 +78,12 @@ type game struct {
 func (g *game) Update() error {
 	g.keys()
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		x, y := ebiten.CursorPosition()
-		g.place(sim.Point{X: x / tileSize, Y: y / tileSize})
+		if p := cursorTile(); !g.w.SwitchJob(p) {
+			g.show(g.w.PlaceHouse(p))
+		}
+	}
+	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
+		g.show(g.w.PlaceField(cursorTile()))
 	}
 	if g.msgLeft > 0 {
 		g.msgLeft--
@@ -85,9 +92,15 @@ func (g *game) Update() error {
 	return nil
 }
 
-// place puts a house at p. It shows the error of a refusal and hides it on success.
-func (g *game) place(p sim.Point) {
-	if err := g.w.PlaceHouse(p); err != nil {
+func cursorTile() sim.Point {
+	x, y := ebiten.CursorPosition()
+	return sim.Point{X: x / tileSize, Y: y / tileSize}
+}
+
+// show puts a placement error on screen. A nil error, from a placement that
+// succeeded, hides the last one.
+func (g *game) show(err error) {
+	if err != nil {
 		g.msg, g.msgLeft = err.Error(), msgFrames
 	} else {
 		g.msgLeft = 0
@@ -137,10 +150,19 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.FillRect(screen, x, y, tileSize, tileSize, fill, false)
 		vector.StrokeRect(screen, x+0.5, y+0.5, tileSize-1, tileSize-1, 1, outline, false)
 	}
-	ebitenutil.DebugPrintAt(screen, fmt.Sprint(g.w.Stronghold.Logs), int(sx), int(sy)-16)
+	stock := fmt.Sprintf("logs %d\ngrain %d", g.w.Stronghold.Logs, g.w.Stronghold.Grain)
+	ebitenutil.DebugPrintAt(screen, stock, int(sx), int(sy)-32)
+	for _, f := range g.w.Fields {
+		vector.FillRect(screen, float32(f.Tile.X*tileSize), float32(f.Tile.Y*tileSize), tileSize, tileSize, fieldFill, false)
+		ebitenutil.DebugPrintAt(screen, fmt.Sprint(f.Harvests), f.Tile.X*tileSize+3, f.Tile.Y*tileSize-16)
+	}
 	for _, h := range g.w.Houses {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
-		vector.FillRect(screen, hx, hy, tileSize, tileSize, houseFill, false)
+		fill := houseFill
+		if h.Kind == sim.Farmer {
+			fill = farmFill
+		}
+		vector.FillRect(screen, hx, hy, tileSize, tileSize, fill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, outline, false)
 		if h.Stall != "" {
 			// Under the house, but kept on screen at the map's edges. A debug
@@ -151,14 +173,17 @@ func (g *game) Draw(screen *ebiten.Image) {
 			ebitenutil.DebugPrintAt(screen, h.Stall, x, y)
 		}
 	}
-	for _, k := range g.w.Workers {
+	for i, k := range g.w.Workers {
 		x, y := between(k.Tile, k.Path, k.Progress)
 		cx, cy := (x+0.5)*tileSize, (y+0.5)*tileSize
 		vector.FillCircle(screen, cx, cy, tileSize/3, cutterFill, true)
-		if k.Carrying {
+		switch k.Carrying {
+		case sim.Log:
 			vector.FillCircle(screen, cx, cy, tileSize/6, logFill, true)
+		case sim.Grain:
+			vector.FillCircle(screen, cx, cy, tileSize/6, grainFill, true)
 		}
-		if k.Chopping() {
+		if k.Working() && g.w.Houses[i].Kind == sim.Woodcutter {
 			m := g.w.Map
 			wood := m.Wood[k.Tile.Y*m.W+k.Tile.X]
 			ebitenutil.DebugPrintAt(screen, fmt.Sprint(wood), k.Tile.X*tileSize+3, k.Tile.Y*tileSize-16)

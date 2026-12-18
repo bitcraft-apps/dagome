@@ -38,6 +38,7 @@ Stack: Go and Ebitengine v2. Run the game with `go run .`.
 - Before each commit, run `go vet ./...` and `go test ./...`. Both must pass.
 - Steps are tracked in Backlog.md (`backlog/`). One task = one step = one commit = one PR.
   The board of main is published at https://bitcraft-apps.github.io/dagome/backlog/.
+- If `backlog` is not on `PATH`, run `npx -y backlog.md <command>` instead.
 - Acceptance criterion #1 of each task is its headless test.
 - Close the task in the same commit as the code:
   `backlog task edit STEP-n -s Done --check-ac 1 …`.

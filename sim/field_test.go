@@ -1,0 +1,109 @@
+package sim
+
+import "testing"
+
+func TestFieldHarvest(t *testing.T) {
+	m, err := Parse(`
+..........
+..........
+..........
+........F.
+..........
+..........
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: 2 * HouseCost}}
+	w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
+	farm, cutter := Point{4, 4}, Point{8, 5}
+	// Near and far from the house; far is the nearer one from the stronghold.
+	near, far := Point{4, 2}, Point{0, 3}
+	for _, p := range []Point{farm, cutter} {
+		if err := w.PlaceHouse(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, p := range []Point{far, near} {
+		if err := w.PlaceField(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := w.PlaceHouse(near); err == nil {
+		t.Error("placing a house on a field succeeded, want refusal")
+	}
+	if err := w.PlaceField(cutter); err == nil {
+		t.Error("placing a field on a house succeeded, want refusal")
+	}
+	if !w.SwitchJob(farm) || w.SwitchJob(near) {
+		t.Error("SwitchJob must report true on a house and false elsewhere")
+	}
+
+	k := &w.Workers[0]
+	tick := func(n int) {
+		for range n {
+			w.Tick()
+		}
+	}
+	tick(2 * TicksPerTile) // from the house to the near field
+	for i := 1; i <= FieldHarvests; i++ {
+		tick(HarvestTicks)
+		if k.Carrying != Grain {
+			t.Fatalf("harvest %d: farmer carries %v, want grain", i, k.Carrying)
+		}
+		if i < FieldHarvests && (len(w.Fields) != 2 || w.Fields[1].Harvests != FieldHarvests-i) {
+			t.Fatalf("harvest %d: fields %v, want %d harvests left on %v", i, w.Fields, FieldHarvests-i, near)
+		}
+		tick(6 * TicksPerTile) // to the stronghold
+		if want := i * HarvestGrain; w.Stronghold.Grain != want {
+			t.Fatalf("harvest %d: %d grain, want %d", i, w.Stronghold.Grain, want)
+		}
+		if i < FieldHarvests {
+			tick(6 * TicksPerTile) // back to the field
+		}
+	}
+	if len(w.Fields) != 1 || w.Fields[0].Tile != far || k.Target != far {
+		t.Errorf("fields %v, target %v; want only %v left and the farmer on his way there", w.Fields, k.Target, far)
+	}
+	if err := w.checkFree(near); err != nil {
+		t.Errorf("worn-out field: %v, want free grass", err)
+	}
+	if h, c := w.Houses[1], w.Workers[1]; h.Kind != Woodcutter || m.Wood[3*m.W+8] == TreeWood || c.Carrying == Grain {
+		t.Errorf("other house is %v, its worker carries %v; want a woodcutter who chops", h.Kind, c.Carrying)
+	}
+
+	w.Fields = nil
+	tick(100 * TicksPerTile)
+	if h := w.Houses[0]; h.Stall != "no field" || k.Tile != farm {
+		t.Errorf("without a field: stall %q, farmer on %v; want %q, him at home", h.Stall, k.Tile, "no field")
+	}
+}
+
+func TestSwitchJobDeliversLoad(t *testing.T) {
+	m, err := Parse(`
+......
+......
+......
+......
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	house := Point{5, 3}
+	w := &World{Map: m, Stronghold: Stronghold{Logs: HouseCost}}
+	if err := w.PlaceHouse(house); err != nil {
+		t.Fatal(err)
+	}
+	w.Workers[0] = Worker{Tile: Point{0, 2}}
+	w.haul(&w.Workers[0], Log)
+	w.SwitchJob(house)
+	for range 2 * TicksPerTile {
+		w.Tick()
+	}
+	if w.Stronghold.Logs != 1 || w.Stronghold.Grain != 0 {
+		t.Errorf("%d logs and %d grain, want the 1 log he carried", w.Stronghold.Logs, w.Stronghold.Grain)
+	}
+	if h := w.Houses[0]; h.Kind != Farmer || h.Stall != "no field" {
+		t.Errorf("house kind %v, stall %q; want a farmer without a field", h.Kind, h.Stall)
+	}
+}
