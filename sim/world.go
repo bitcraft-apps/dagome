@@ -114,6 +114,7 @@ func NewWorld(seed uint64) *World {
 	if !ok {
 		panic("sim: no land for the stronghold")
 	}
+	s.Logs = StartingLogs
 	w.Stronghold = s
 	return w
 }

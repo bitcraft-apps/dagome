@@ -118,11 +118,11 @@ func (g *game) Draw(screen *ebiten.Image) {
 	const ss = sim.StrongholdSize * tileSize
 	vector.FillRect(screen, sx, sy, ss, ss, strongholdFill, false)
 	vector.StrokeRect(screen, sx+0.5, sy+0.5, ss-1, ss-1, 1, outline, false) // 1 px inside the square
+	ebitenutil.DebugPrintAt(screen, fmt.Sprint(g.w.Stronghold.Logs), int(sx), int(sy)-16)
 	for _, h := range g.w.Houses {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, houseFill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, outline, false)
-		ebitenutil.DebugPrintAt(screen, fmt.Sprint(h.Logs), h.Tile.X*tileSize+3, h.Tile.Y*tileSize-16)
 		if h.Stall != "" {
 			// Under the house, but kept on screen at the map's edges. A debug
 			// character is 6×16 px.

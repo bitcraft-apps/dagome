@@ -26,7 +26,7 @@ func TestPlaceHouse(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			w := &World{Map: m, Stronghold: Stronghold{Point{2, 1}}, Houses: []House{{Kind: Woodcutter, Tile: Point{0, 1}}}}
+			w := &World{Map: m, Stronghold: Stronghold{Tile: Point{2, 1}}, Houses: []House{{Kind: Woodcutter, Tile: Point{0, 1}}}}
 			err := w.PlaceHouse(tt.p)
 			want := 1
 			if tt.ok {
@@ -59,7 +59,7 @@ F.......
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Point{6, 6}}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{6, 6}}}
 	if err := w.PlaceHouse(Point{2, 2}); err != nil {
 		t.Fatal(err)
 	}
@@ -74,25 +74,52 @@ F.......
 		}
 	}
 
-	const trip = 4*TicksPerTile + ChopTicks + 4*TicksPerTile // walk there, chop once, walk back
-	h := &w.Houses[0]
+	const trip = 4*TicksPerTile + ChopTicks + 4*TicksPerTile // walk there, chop once, walk to the stronghold
 	tick(trip)
 	if got := m.Wood[near.Y*m.W+near.X]; got != TreeWood-1 {
 		t.Errorf("wood on %v = %d, want %d", near, got, TreeWood-1)
 	}
-	if h.Logs != 1 || k.Carrying || k.Tile != h.Tile {
-		t.Errorf("house has %d logs, woodcutter on %v carrying = %v; want 1 log, him home empty-handed", h.Logs, k.Tile, k.Carrying)
+	if w.Stronghold.Logs != 1 || k.Carrying || k.Tile != w.Stronghold.Tile {
+		t.Errorf("stronghold has %d logs, woodcutter on %v carrying = %v; want 1 log, him at the stronghold empty-handed", w.Stronghold.Logs, k.Tile, k.Carrying)
 	}
 
-	tick((TreeWood - 1) * trip) // bring home the rest of the tile
-	if h.Logs != TreeWood {
-		t.Errorf("house has %d logs, want %d", h.Logs, TreeWood)
+	tick((TreeWood - 1) * trip) // bring in the rest of the tile
+	if w.Stronghold.Logs != TreeWood {
+		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, TreeWood)
 	}
 	if got := m.Tiles[near.Y*m.W+near.X]; got != Grass {
 		t.Errorf("tile %v is %d, want grass", near, got)
 	}
 	if !k.HasTarget || k.Target != far || len(k.Path) == 0 {
 		t.Fatalf("target = %v (%v), path %v; want a path to %v", k.Target, k.HasTarget, k.Path, far)
+	}
+}
+
+func TestHaulLogs(t *testing.T) {
+	m, err := Parse(`
+.....
+.....
+F....
+.....
+.....
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: StartingLogs}}
+	if err := w.PlaceHouse(Point{0, 4}); err != nil {
+		t.Fatal(err)
+	}
+	k := &w.Workers[0]
+	const trip = 2*TicksPerTile + ChopTicks + 2*TicksPerTile // walk there, chop once, walk to the stronghold
+	for range trip {
+		w.Tick()
+	}
+	if w.Stronghold.Logs != StartingLogs+1 {
+		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, StartingLogs+1)
+	}
+	if k.Carrying || k.Tile != w.Stronghold.Tile {
+		t.Errorf("woodcutter on %v carrying = %v; want him at the stronghold empty-handed", k.Tile, k.Carrying)
 	}
 }
 
@@ -108,7 +135,7 @@ func TestWoodcutterRange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Point{0, 4}}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 4}}}
 	house, far, near := Point{1, 1}, Point{5, 5}, Point{3, 3} // the forest is 8 tiles away
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)
