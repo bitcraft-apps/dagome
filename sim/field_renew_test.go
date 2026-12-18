@@ -100,8 +100,9 @@ func TestFarmerRenewsField(t *testing.T) {
 		if h, k := w.Houses[0], w.Workers[0]; h.Stall != "" || k.Target != field {
 			t.Errorf("stall %q, target %v; want the farmer working %v", h.Stall, k.Target, field)
 		}
-		if w.Stronghold.Grain != grain+HarvestGrain {
-			t.Errorf("%d grain, want %d", w.Stronghold.Grain, grain+HarvestGrain)
+		// The one household eats at most twice in 680 ticks.
+		if w.Stronghold.Grain < grain+HarvestGrain-2 || w.Stronghold.Grain > grain+HarvestGrain {
+			t.Errorf("%d grain, want between %d and %d after the harvest and meals", w.Stronghold.Grain, grain+HarvestGrain-2, grain+HarvestGrain)
 		}
 	})
 

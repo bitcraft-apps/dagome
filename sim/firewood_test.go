@@ -36,7 +36,8 @@ FFFFF.FFFFFF
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{5, 5}, Logs: StartingLogs}}
+	// Enough grain to keep the woodcutter fed through the 100000-tick run.
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{5, 5}, Logs: StartingLogs, Grain: 1000}}
 	if err := w.PlaceHouse(Point{5, 3}); err != nil {
 		t.Fatal(err)
 	}

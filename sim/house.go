@@ -20,9 +20,11 @@ const HouseCost = 5
 
 // House is a building that covers one tile.
 type House struct {
-	Kind  HouseKind
-	Tile  Point
-	Stall string // why the house does no work: "no trees" or "no field"; empty when it works
+	Kind   HouseKind
+	Tile   Point
+	Stall  string // why the house does no work: "no trees", "no field" or "no grain"; empty when it works
+	eat    int    // ticks since the last meal
+	hungry bool   // true when the last meal found the granary empty
 }
 
 // PlaceHouse adds a woodcutter house at p for HouseCost logs. It returns an error
@@ -96,6 +98,9 @@ func (w *World) SwitchJob(p Point) bool {
 		k.Progress = 0
 		w.findWork(k, h)
 	}
+	if h.Kind == Farmer && h.Stall == "no grain" {
+		h.Stall = ""
+	}
 	return true
 }
 
@@ -135,6 +140,13 @@ func (k Worker) Working() bool {
 // work moves k, the worker of house h, one tick forward: walk, put a load
 // down at the stronghold, chop or farm, or look for work.
 func (w *World) work(k *Worker, h *House) {
+	if h.Kind == Woodcutter && h.hungry {
+		h.Stall = "no grain"
+		if k.Carrying == Nothing {
+			return
+		}
+		// A load already on the way still gets to the stronghold.
+	}
 	m := w.Map
 	switch i := k.Target.Y*m.W + k.Target.X; {
 	case len(k.Path) > 0:
@@ -147,7 +159,9 @@ func (w *World) work(k *Worker, h *House) {
 					w.Stronghold.Grain += HarvestGrain
 				}
 				k.Carrying = Nothing
-				w.findWork(k, h)
+				if h.Kind != Woodcutter || !h.hungry {
+					w.findWork(k, h)
+				}
 			}
 		}
 	case h.Kind == Farmer:

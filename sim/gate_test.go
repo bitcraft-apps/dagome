@@ -15,7 +15,7 @@ func closingWorld(t *testing.T, s string, p Point) *World {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*PalisadeCost + 12*PalisadeTicks/FirewoodTicks + 2*HouseCost}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*PalisadeCost + 12*PalisadeTicks/FirewoodTicks + 2*HouseCost, Grain: StartingGrain}}
 	for range 12*PalisadeTicks - 1 {
 		w.Tick()
 	}
