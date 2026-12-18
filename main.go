@@ -76,15 +76,22 @@ func (g *game) Update() error {
 	g.keys()
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		x, y := ebiten.CursorPosition()
-		if err := g.w.PlaceHouse(sim.Point{X: x / tileSize, Y: y / tileSize}); err != nil {
-			g.msg, g.msgLeft = err.Error(), msgFrames
-		}
+		g.place(sim.Point{X: x / tileSize, Y: y / tileSize})
 	}
 	if g.msgLeft > 0 {
 		g.msgLeft--
 	}
 	g.w.Frame()
 	return nil
+}
+
+// place puts a house at p. It shows the error of a refusal and hides it on success.
+func (g *game) place(p sim.Point) {
+	if err := g.w.PlaceHouse(p); err != nil {
+		g.msg, g.msgLeft = err.Error(), msgFrames
+	} else {
+		g.msgLeft = 0
+	}
 }
 
 // keys pauses and resumes with Space and sets the speed with 1, 2 and 3.
