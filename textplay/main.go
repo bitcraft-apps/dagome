@@ -158,7 +158,7 @@ func drawMap(b *strings.Builder, w *sim.World) {
 // tile where a woodcutter chops. The window draws all workers alike, so the lines
 // are sorted, not in the order of the houses, which would tell who lives where.
 // Of workers drawn in exactly the same spot only the last one shows; the wood
-// left stands above the tile, so no worker hides it.
+// left is drawn above the tile, so no worker on the tile hides it.
 func workers(w *sim.World) []string {
 	spots := map[sim.Point]string{} // by the drawn position, in steps of 1/TicksPerTile tile
 	wood := map[sim.Point]int{}
