@@ -118,9 +118,10 @@ even when the element is documented.
 
 ## Forest
 
-- **In game**: built (STEP-1, STEP-2, STEP-5). Forest tiles come from the map
+- **In game**: built (STEP-1, STEP-2, STEP-5, STEP-24). Forest tiles come from the map
   generator or the hand-made start map. Each one starts with 5 wood; when the last wood is chopped it
-  turns to grass. Forest never grows back.
+  turns to grass. A palisade tile raised on forest also clears it to grass (see
+  Palisade). Forest never grows back.
 - **Historical basis**: the Piast lands were largely wooded, and the land
   around the new strongholds was cleared for timber, fuel and fields in the
   10th century.
@@ -133,11 +134,12 @@ even when the element is documented.
 
 ## Palisade
 
-- **In game**: built (STEP-13, STEP-14). A 12-tile ring around the
+- **In game**: built (STEP-13, STEP-14, STEP-24). A 12-tile ring around the
   stronghold's 2×2 tiles is raised automatically, one tile every 60 ticks, for
   2 logs per tile, skipping water tiles. A tile is raised only if 5 logs, the
-  price of a house, stay in the stronghold. The wall appears tile by tile on
-  screen. The complete ring blocks walkers except at the gate (see Gate).
+  price of a house, stay in the stronghold. A tile raised on forest clears it to
+  grass, and its wood is lost. The wall appears tile by tile on screen. The
+  complete ring blocks walkers except at the gate (see Gate).
 - **Historical basis**: Piast strongholds were defended by earth-and-timber
   ramparts built from timber boxes or hooked log frames filled with earth and
   stone, with a wooden breastwork on top. A palisade alone stands for this
@@ -146,16 +148,15 @@ even when the element is documented.
   Greater Poland strongholds, with dated timbers.
 - **Invented or simplified**: a single palisade instead of an earth-and-timber
   rampart; it is built automatically; the 12-tile ring; 2 logs per tile; 60
-  ticks per tile; the 5 logs it leaves in the stronghold; no work force and no
-  earth or stone.
+  ticks per tile; the 5 logs it leaves in the stronghold; trees in its way vanish
+  at once and their wood is not used; no work force and no earth or stone.
 - **Confidence**: inferred.
 
 ## Gate
 
 - **In game**: built (STEP-15). Once the palisade ring is complete, walkers
   path around it and pass only through a fixed two-tile gate on the south side.
-  The gate is raised with the ring, at the same price per tile. Trees under the
-  closed wall are no longer cut.
+  The gate is raised with the ring, at the same price per tile.
 - **Historical basis**: strongholds were entered through one or a few gates,
   often a timber-lined passage through the rampart.
 - **Evidence**: gate passages found in excavated strongholds of the time.

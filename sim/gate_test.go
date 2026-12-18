@@ -76,22 +76,22 @@ func TestGate(t *testing.T) {
 		}
 	})
 
-	t.Run("leaves trees under the wall", func(t *testing.T) {
+	t.Run("woodcutter leaves a tree cleared for the wall", func(t *testing.T) {
 		w := closingWorld(t, `
 ......F
 .......
-..F....
 .......
 .......
 .......
+.....F.
 .......
-`, Point{3, 3}) // the forest at 2,2 is a ring corner
-		if err := w.PlaceHouse(Point{2, 0}); err != nil {
+`, Point{3, 3}) // the forest at 5,5 is the last ring tile
+		if err := w.PlaceHouse(Point{6, 5}); err != nil {
 			t.Fatal(err)
 		}
 		k := &w.Workers[0]
-		if k.Target != (Point{2, 2}) {
-			t.Fatalf("target %v before the ring is complete, want the nearest tree at 2,2", k.Target)
+		if k.Target != (Point{5, 5}) {
+			t.Fatalf("target %v before the ring is complete, want the nearest tree at 5,5", k.Target)
 		}
 		w.Tick()
 		if !k.HasTarget || k.Target != (Point{6, 0}) {

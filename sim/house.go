@@ -114,9 +114,8 @@ func (w *World) haul(k *Worker) {
 }
 
 // findTree sets k's target to the nearest forest tile with wood within
-// WorkRange of house h, not under the closed palisade, and his path to it. On a
-// tie the lowest Y, then the lowest X wins. With no such tile he walks home and
-// h stalls with "no trees".
+// WorkRange of house h and his path to it. On a tie the lowest Y, then the
+// lowest X wins. With no such tile he walks home and h stalls with "no trees".
 func (w *World) findTree(k *Worker, h *House) {
 	m := w.Map
 	k.HasTarget, k.Path, k.Chop, h.Stall = false, nil, 0, ""
@@ -125,7 +124,7 @@ func (w *World) findTree(k *Worker, h *House) {
 		r := WorkRange - abs(y-h.Tile.Y)
 		for x := max(h.Tile.X-r, 0); x <= min(h.Tile.X+r, m.W-1); x++ {
 			p := Point{x, y}
-			if d := manhattan(k.Tile, p); m.Wood[y*m.W+x] > 0 && !w.walled(p) && (!k.HasTarget || d < best) {
+			if d := manhattan(k.Tile, p); m.Wood[y*m.W+x] > 0 && (!k.HasTarget || d < best) {
 				k.Target, k.HasTarget, best = p, true, d
 			}
 		}
