@@ -49,13 +49,13 @@ func TestSameSeedSamePositions(t *testing.T) {
 }
 
 func TestSpeed(t *testing.T) {
-	// the same world every time: seed, walkers and two huts placed the same way
+	// the same world every time: seed, walkers and two houses placed the same way
 	run := func(frames int, s Speed) *World {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		for y := 0; y < w.Map.H && len(w.Huts) < 2; y++ {
-			for x := 0; x < w.Map.W && len(w.Huts) < 2; x++ {
-				_ = w.PlaceHut(Point{x, y})
+		for y := 0; y < w.Map.H && len(w.Houses) < 2; y++ {
+			for x := 0; x < w.Map.W && len(w.Houses) < 2; x++ {
+				_ = w.PlaceHouse(Point{x, y})
 			}
 		}
 		w.Speed = s
@@ -69,7 +69,7 @@ func TestSpeed(t *testing.T) {
 		if !slices.Equal(a.Map.Tiles, b.Map.Tiles) || !slices.Equal(a.Map.Wood, b.Map.Wood) {
 			t.Error("the map differs")
 		}
-		if !slices.Equal(a.Huts, b.Huts) || !reflect.DeepEqual(a.Workers, b.Workers) {
+		if !slices.Equal(a.Houses, b.Houses) || !reflect.DeepEqual(a.Workers, b.Workers) {
 			t.Error("the woodcutters differ")
 		}
 		if !reflect.DeepEqual(a.Walkers, b.Walkers) {
@@ -79,8 +79,8 @@ func TestSpeed(t *testing.T) {
 
 	t.Run("same world at every speed", func(t *testing.T) {
 		slow, fast := run(600, Speed1x), run(150, Speed4x)
-		if len(slow.Huts) != 2 {
-			t.Fatalf("%d huts, want 2", len(slow.Huts))
+		if len(slow.Houses) != 2 {
+			t.Fatalf("%d houses, want 2", len(slow.Houses))
 		}
 		sameWorld(t, slow, fast)
 	})

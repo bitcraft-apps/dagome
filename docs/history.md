@@ -53,10 +53,10 @@ even when the element is documented.
 
 ## House
 
-- **In game**: built (STEP-4) as a woodcutter hut. The player places it with a
-  left click on any free grass tile, for free. One woodcutter lives in it, cuts
-  the woods around it and puts the logs down at the hut. STEP-11 renames it to
-  a house in an open settlement where a woodcutter household lives.
+- **In game**: built (STEP-4, STEP-11) as a house in an open settlement. The
+  player places it with a left click on any free grass tile, for free. A
+  woodcutter household lives in it and works the surrounding woods: one
+  woodcutter cuts the nearby forest and puts the logs down at the house.
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
   hearth or a clay or stone oven. A household lived, farmed and gathered wood
@@ -65,17 +65,19 @@ even when the element is documented.
 - **Evidence**: excavations of open settlements and outer baileys in Greater
   Poland, with ground-level log (corner-notched) houses and sunken-floored huts
   of the 10th century.
-- **Invented or simplified**: the lone woodcutter hut with one specialist
-  worker; free placement anywhere on grass; one tile per building; the logs
-  piled at the hut. STEP-11 moves the house to *inferred*.
-- **Confidence**: invented (until STEP-11).
+- **Invented or simplified**: the house stands alone on the map instead of in
+  an open settlement with other houses; only one household member, a specialist
+  woodcutter, is shown; free placement anywhere on grass; one tile per
+  building; the logs are piled at the house; the house has no yard, farm or
+  other buildings.
+- **Confidence**: inferred.
 
 ## Woods
 
 - **In game**: built (STEP-5, STEP-6, STEP-7). Among the forest tiles with
-  wood within 6 tiles (Manhattan) of his hut, the woodcutter walks to the one
-  nearest to himself, chops for 60 ticks, carries one log home and starts
-  again. With no forest he can reach in range, the hut shows "no trees".
+  wood within 6 tiles (Manhattan) of his house, the woodcutter walks to the
+  one nearest to himself, chops for 60 ticks, carries one log home and starts
+  again. With no forest he can reach in range, the house shows "no trees".
 - **Historical basis**: people felled and gathered wood in the woods near their
   settlement for building, fencing and fuel. Felling with iron axes is well
   attested.
@@ -91,7 +93,7 @@ even when the element is documented.
 ## Logs
 
 - **In game**: built (STEP-6). One log is the ware that a woodcutter carries
-  home. The hut counts its logs on screen. STEP-12 moves the stock to the
+  home. The house counts its logs on screen. STEP-12 moves the stock to the
   stronghold, STEP-13 makes a house cost logs, STEP-14 builds the palisade from
   logs and STEP-16 burns them as firewood.
 - **Historical basis**: timber was the main building material of the time, for

@@ -7,22 +7,22 @@ import (
 	"github.com/fzipp/astar"
 )
 
-// HutKind tells what a hut does. Woodcutter is the only kind for now.
-type HutKind uint8
+// HouseKind tells what a house does. Woodcutter is the only kind for now.
+type HouseKind uint8
 
-const Woodcutter HutKind = iota
+const Woodcutter HouseKind = iota
 
-// Hut is a building that covers one tile.
-type Hut struct {
-	Kind  HutKind
+// House is a building that covers one tile.
+type House struct {
+	Kind  HouseKind
 	Tile  Point
 	Logs  int    // logs the woodcutter has brought home
-	Stall string // why the hut does no work, such as "no trees"; empty when it works
+	Stall string // why the house does no work, such as "no trees"; empty when it works
 }
 
-// PlaceHut adds a woodcutter hut at p. It returns an error and adds nothing
-// if p is outside the map, water, forest, under the stronghold or under another hut.
-func (w *World) PlaceHut(p Point) error {
+// PlaceHouse adds a woodcutter house at p. It returns an error and adds nothing
+// if p is outside the map, water, forest, under the stronghold or under another house.
+func (w *World) PlaceHouse(p Point) error {
 	m := w.Map
 	switch {
 	case p.X < 0 || p.Y < 0 || p.X >= m.W || p.Y >= m.H:
@@ -35,25 +35,25 @@ func (w *World) PlaceHut(p Point) error {
 		p.Y >= w.Stronghold.Tile.Y && p.Y < w.Stronghold.Tile.Y+StrongholdSize:
 		return errors.New("the stronghold stands here")
 	}
-	for _, h := range w.Huts {
+	for _, h := range w.Houses {
 		if h.Tile == p {
-			return errors.New("a hut stands here")
+			return errors.New("a house stands here")
 		}
 	}
-	w.Huts = append(w.Huts, Hut{Kind: Woodcutter, Tile: p})
+	w.Houses = append(w.Houses, House{Kind: Woodcutter, Tile: p})
 	w.Workers = append(w.Workers, Worker{Tile: p})
-	w.findTree(&w.Workers[len(w.Workers)-1], &w.Huts[len(w.Huts)-1])
+	w.findTree(&w.Workers[len(w.Workers)-1], &w.Houses[len(w.Houses)-1])
 	return nil
 }
 
 // ChopTicks is how many ticks a woodcutter needs to chop one wood.
 const ChopTicks = 60
 
-// WorkRange is how far (Manhattan) from his hut a woodcutter goes to chop.
+// WorkRange is how far (Manhattan) from his house a woodcutter goes to chop.
 const WorkRange = 6
 
-// Worker is the woodcutter of a hut. He walks to the nearest forest tile in range,
-// chops one wood, carries the log back to his hut and puts it down there.
+// Worker is the woodcutter of a house. He walks to the nearest forest tile in range,
+// chops one wood, carries the log back to his house and puts it down there.
 type Worker struct {
 	Tile      Point
 	Path      []Point // tiles still to walk; Path[0] is the next tile
@@ -69,15 +69,15 @@ func (k Worker) Chopping() bool {
 	return !k.Carrying && k.HasTarget && len(k.Path) == 0 && k.Tile == k.Target
 }
 
-// work moves k, the woodcutter of hut h, one tick forward: walk, put a log
+// work moves k, the woodcutter of house h, one tick forward: walk, put a log
 // down, chop, or look for a forest tile.
-func (w *World) work(k *Worker, h *Hut) {
+func (w *World) work(k *Worker, h *House) {
 	m := w.Map
 	switch i := k.Target.Y*m.W + k.Target.X; {
 	case len(k.Path) > 0:
 		if k.Progress++; k.Progress == TicksPerTile {
 			k.Tile, k.Path, k.Progress = k.Path[0], k.Path[1:], 0
-			if k.Carrying && len(k.Path) == 0 { // home: the path ends at the hut
+			if k.Carrying && len(k.Path) == 0 { // home: the path ends at the house
 				h.Logs++
 				k.Carrying = false
 				w.findTree(k, h)
@@ -91,7 +91,7 @@ func (w *World) work(k *Worker, h *Hut) {
 		if m.Wood[i]--; m.Wood[i] == 0 {
 			m.Tiles[i] = Grass
 		}
-		// He found a path from the hut to here, so the way back exists.
+		// He found a path from the house to here, so the way back exists.
 		if p := astar.FindPath(m, k.Tile, h.Tile, step, manhattan); p != nil {
 			k.Path, k.Carrying = p[1:], true
 		}
@@ -101,9 +101,9 @@ func (w *World) work(k *Worker, h *Hut) {
 }
 
 // findTree sets k's target to the nearest forest tile with wood within
-// WorkRange of hut h and his path to it. On a tie the lowest Y, then the
+// WorkRange of house h and his path to it. On a tie the lowest Y, then the
 // lowest X wins. With no such tile he walks home and h stalls with "no trees".
-func (w *World) findTree(k *Worker, h *Hut) {
+func (w *World) findTree(k *Worker, h *House) {
 	m := w.Map
 	k.HasTarget, k.Path, k.Chop, h.Stall = false, nil, 0, ""
 	best := 0.0
