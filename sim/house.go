@@ -16,7 +16,6 @@ const Woodcutter HouseKind = iota
 type House struct {
 	Kind  HouseKind
 	Tile  Point
-	Logs  int    // logs the woodcutter has brought home
 	Stall string // why the house does no work, such as "no trees"; empty when it works
 }
 
@@ -53,7 +52,7 @@ const ChopTicks = 60
 const WorkRange = 6
 
 // Worker is the woodcutter of a house. He walks to the nearest forest tile in range,
-// chops one wood, carries the log back to his house and puts it down there.
+// chops one wood and carries the log to the stronghold.
 type Worker struct {
 	Tile      Point
 	Path      []Point // tiles still to walk; Path[0] is the next tile
@@ -61,7 +60,7 @@ type Worker struct {
 	Target    Point   // the forest tile he walks to or chops
 	HasTarget bool    // false when no forest is left in range
 	Chop      int     // ticks spent on the current wood
-	Carrying  bool    // he carries a log home
+	Carrying  bool    // he carries a log to the stronghold
 }
 
 // Chopping reports whether k stands on his target tile and chops it.
@@ -70,15 +69,15 @@ func (k Worker) Chopping() bool {
 }
 
 // work moves k, the woodcutter of house h, one tick forward: walk, put a log
-// down, chop, or look for a forest tile.
+// down at the stronghold, chop, or look for a forest tile.
 func (w *World) work(k *Worker, h *House) {
 	m := w.Map
 	switch i := k.Target.Y*m.W + k.Target.X; {
 	case len(k.Path) > 0:
 		if k.Progress++; k.Progress == TicksPerTile {
 			k.Tile, k.Path, k.Progress = k.Path[0], k.Path[1:], 0
-			if k.Carrying && len(k.Path) == 0 { // home: the path ends at the house
-				h.Logs++
+			if k.Carrying && len(k.Path) == 0 { // the path ends at the stronghold
+				w.Stronghold.Logs++
 				k.Carrying = false
 				w.findTree(k, h)
 			}
@@ -91,8 +90,8 @@ func (w *World) work(k *Worker, h *House) {
 		if m.Wood[i]--; m.Wood[i] == 0 {
 			m.Tiles[i] = Grass
 		}
-		// He found a path from the house to here, so the way back exists.
-		if p := astar.FindPath(m, k.Tile, h.Tile, step, manhattan); p != nil {
+		// He found a path from the house to here, so the way to the stronghold exists.
+		if p := astar.FindPath(m, k.Tile, w.Stronghold.Tile, step, manhattan); p != nil {
 			k.Path, k.Carrying = p[1:], true
 		}
 	default:

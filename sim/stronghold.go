@@ -3,9 +3,15 @@ package sim
 // StrongholdSize is the side of the stronghold in tiles.
 const StrongholdSize = 2
 
-// Stronghold is the landmark near the map centre. Tile is its top-left tile;
-// it covers StrongholdSize×StrongholdSize tiles.
-type Stronghold struct{ Tile Point }
+// StartingLogs is how many logs the stronghold holds when the world starts.
+const StartingLogs = 10
+
+// Stronghold is the seat near the map centre and the store of the log stock.
+// Tile is its top-left tile; it covers StrongholdSize×StrongholdSize tiles.
+type Stronghold struct {
+	Tile Point
+	Logs int // the one log stock of the world
+}
 
 // strongholdSpot is where the stronghold should stand on a 64×64 map: near the centre.
 var strongholdSpot = Point{31, 31}
@@ -19,7 +25,7 @@ func PlaceStronghold(m Map, want Point) (s Stronghold, ok bool) {
 			for x := want.X - r; x <= want.X+r; x++ {
 				onRing := abs(x-want.X) == r || abs(y-want.Y) == r
 				if p := (Point{x, y}); onRing && strongholdFits(m, p) {
-					return Stronghold{p}, true
+					return Stronghold{Tile: p}, true
 				}
 			}
 		}
