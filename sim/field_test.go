@@ -62,8 +62,9 @@ func TestFieldHarvest(t *testing.T) {
 			tick(6 * TicksPerTile) // back to the field
 		}
 	}
-	if len(w.Fields) != 1 || w.Fields[0].Tile != far || k.Target != far {
-		t.Errorf("fields %v, target %v; want only %v left and the farmer on his way there", w.Fields, k.Target, far)
+	newField := Field{Tile: Point{4, 3}, Harvests: FieldHarvests} // nearest free grass to the house
+	if len(w.Fields) != 2 || w.Fields[0].Tile != far || w.Fields[1] != newField || k.Target != newField.Tile {
+		t.Errorf("fields %v, target %v; want %v left and the renewed %v the farmer is heading to", w.Fields, k.Target, far, newField)
 	}
 	if err := w.checkFree(near); err != nil {
 		t.Errorf("worn-out field: %v, want free grass", err)

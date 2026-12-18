@@ -39,9 +39,31 @@ func (w *World) farm(k *Worker, h *House) {
 	}
 	k.Work = 0
 	if w.Fields[i].Harvests--; w.Fields[i].Harvests == 0 {
+		worn := w.Fields[i].Tile
 		w.Fields = slices.Delete(w.Fields, i, i+1)
+		w.renewField(h, worn)
 	}
 	w.haul(k, Grain)
+}
+
+// renewField tills a new field for the farmer household h on the free grass
+// tile nearest to its house, other than the tile just worn out.
+func (w *World) renewField(h *House, worn Point) {
+	best, ok := Point{}, false
+	for y := range w.Map.H {
+		for x := range w.Map.W {
+			p := Point{x, y}
+			if p == worn || w.checkFree(p) != nil {
+				continue
+			}
+			if !ok || manhattan(h.Tile, p) < manhattan(h.Tile, best) {
+				best, ok = p, true
+			}
+		}
+	}
+	if ok {
+		_ = w.PlaceField(best)
+	}
 }
 
 // fieldTaken reports whether a farmer household other than k has claimed the
