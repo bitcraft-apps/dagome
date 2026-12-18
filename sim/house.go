@@ -3,6 +3,7 @@ package sim
 import (
 	"errors"
 	"fmt"
+	"iter"
 	"slices"
 )
 
@@ -25,14 +26,20 @@ type House struct {
 }
 
 // PlaceHouse adds a woodcutter house at p for HouseCost logs. It returns an error
-// and adds nothing if p is not free grass, or if the stronghold has fewer than
-// HouseCost logs.
+// and adds nothing if p is not free grass, if the stronghold has fewer than
+// HouseCost logs, or if p has less reachable wood in range than HouseCost while
+// no woodcutter household on the map has enough in range.
 func (w *World) PlaceHouse(p Point) error {
 	if err := w.checkFree(p); err != nil {
 		return err
 	}
 	if w.Stronghold.Logs < HouseCost {
 		return fmt.Errorf("not enough logs: a house costs %d logs", HouseCost)
+	}
+	if w.woodInRange(p) < HouseCost && !slices.ContainsFunc(w.Houses, func(h House) bool {
+		return h.Kind == Woodcutter && w.woodInRange(h.Tile) >= HouseCost
+	}) {
+		return fmt.Errorf("not enough wood: a house needs %d wood in range", HouseCost)
 	}
 	w.Stronghold.Logs -= HouseCost
 	w.Houses = append(w.Houses, House{Kind: Woodcutter, Tile: p})
@@ -194,17 +201,42 @@ func (w *World) findWork(k *Worker, h *House) {
 	}
 }
 
+// tilesInRange returns the map tiles within WorkRange of p, row by row.
+func (m Map) tilesInRange(p Point) iter.Seq[Point] {
+	return func(yield func(Point) bool) {
+		for y := max(p.Y-WorkRange, 0); y <= min(p.Y+WorkRange, m.H-1); y++ {
+			r := WorkRange - abs(y-p.Y)
+			for x := max(p.X-r, 0); x <= min(p.X+r, m.W-1); x++ {
+				if !yield(Point{x, y}) {
+					return
+				}
+			}
+		}
+	}
+}
+
+// woodInRange returns how much wood stands on tiles within WorkRange of p that
+// a walker can reach from p.
+func (w *World) woodInRange(p Point) int {
+	m := w.Map
+	total := 0
+	for q := range m.tilesInRange(p) {
+		if wood := m.Wood[q.Y*m.W+q.X]; wood > 0 {
+			if _, ok := w.path(p, q); ok {
+				total += wood
+			}
+		}
+	}
+	return total
+}
+
 // nearestTree returns the forest tile with wood nearest to k within WorkRange of
 // house h. On a tie the lowest Y, then the lowest X wins.
 func (w *World) nearestTree(k *Worker, h *House) (tree Point, ok bool) {
 	m := w.Map
-	for y := max(h.Tile.Y-WorkRange, 0); y <= min(h.Tile.Y+WorkRange, m.H-1); y++ {
-		r := WorkRange - abs(y-h.Tile.Y)
-		for x := max(h.Tile.X-r, 0); x <= min(h.Tile.X+r, m.W-1); x++ {
-			p := Point{x, y}
-			if m.Wood[y*m.W+x] > 0 && (!ok || manhattan(k.Tile, p) < manhattan(k.Tile, tree)) {
-				tree, ok = p, true
-			}
+	for p := range m.tilesInRange(h.Tile) {
+		if m.Wood[p.Y*m.W+p.X] > 0 && (!ok || manhattan(k.Tile, p) < manhattan(k.Tile, tree)) {
+			tree, ok = p, true
 		}
 	}
 	return tree, ok

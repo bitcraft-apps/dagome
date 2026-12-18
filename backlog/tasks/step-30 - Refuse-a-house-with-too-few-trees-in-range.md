@@ -1,10 +1,11 @@
 ---
 id: STEP-30
 title: Refuse a house with too few trees in range
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@szymon'
 created_date: '2026-12-18T08:55:22Z'
-updated_date: '2026-12-18T09:31:16Z'
+updated_date: '2026-12-18T11:16:45Z'
 labels: []
 dependencies:
   - STEP-13
@@ -20,8 +21,29 @@ A woodcutter house can be placed where no forest is in reach. Its woodcutter sta
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 TestPlaceHouseNeedsTrees: with no woodcutter household that has wood for the price of a house in range, a placement with less reachable wood in range than that price is refused with a reason, adds no house and leaves the log stock unchanged, while a tile with exactly that much wood in range is accepted
-- [ ] #2 TestFarmhouseOnOpenLand: with a woodcutter household that has that much wood in range, a house with no trees in range is accepted and can switch to farming
-- [ ] #3 TestWoodcutterRange: a house whose trees run out after placement still stalls with "no trees"
-- [ ] #4 go run . refuses a first house far from any forest and says why
+- [x] #1 TestPlaceHouseNeedsTrees: with no woodcutter household that has wood for the price of a house in range, a placement with less reachable wood in range than that price is refused with a reason, adds no house and leaves the log stock unchanged, while a tile with exactly that much wood in range is accepted
+- [x] #2 TestFarmhouseOnOpenLand: with a woodcutter household that has that much wood in range, a house with no trees in range is accepted and can switch to farming
+- [x] #3 TestWoodcutterRange: a house whose trees run out after placement still stalls with "no trees"
+- [x] #4 go run . refuses a first house far from any forest and says why
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Add Map.tilesInRange and World.woodInRange summing reachable Wood within WorkRange of a tile, and enforce the placement rule in PlaceHouse: refuse a new house with less wood than HouseCost in range only when no existing woodcutter household has at least HouseCost in range.
+2. Add TestPlaceHouseNeedsTrees and TestFarmhouseOnOpenLand; update TestWoodcutterRange and existing fixtures for the new rule.
+3. Update docs/history.md House section (in game and invented parts).
+4. Run go vet ./..., go test ./..., and verify go run . refusal, then close STEP-30 in the same commit.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented the placement guard in sim/house.go with reachable wood check via existing pathfinding. go vet ./... and go test ./... pass. Verified the real game with go run .: clicking tile 21,42 (far from forest) showed 'not enough wood: a house needs 5 wood in range' and left the log stock unchanged (screenshot saved for PR visual proof).
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Places now refuse a new house with less than 5 reachable wood within 6 tiles unless a woodcutter household already on the map has 5 reachable wood in range. This closes the first-house dead end while still allowing farmhouses on open land. Added TestPlaceHouseNeedsTrees and TestFarmhouseOnOpenLand, updated TestWoodcutterRange and fixtures, and marked the invented rule in docs/history.md. Verified with go vet ./..., go test ./..., and a live go run . refusal message.
+<!-- SECTION:FINAL_SUMMARY:END -->

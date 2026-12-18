@@ -9,7 +9,7 @@ import (
 func TestPlaceMessage(t *testing.T) {
 	m, err := sim.Parse(`
 ~...
-....
+.F..
 `)
 	if err != nil {
 		t.Fatal(err)
