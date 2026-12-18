@@ -5,16 +5,17 @@ import (
 	"testing"
 )
 
-// closingWorld returns a world on the land map s with a stronghold at p. The
-// next tick raises the last tile of its palisade ring.
+// closingWorld returns a world on the land map s with a stronghold at p. Its
+// logs pay for the palisade ring, the firewood burnt meanwhile and one house, and
+// leave the HouseCost logs that the palisade keeps. The next tick raises the last
+// tile of the ring.
 func closingWorld(t *testing.T, s string, p Point) *World {
 	t.Helper()
 	m, err := Parse(s)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Enough logs for every palisade tile and the firewood burnt meanwhile.
-	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12 * (PalisadeCost + 1)}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*(PalisadeCost+1) + 2*HouseCost}}
 	for range 12*PalisadeTicks - 1 {
 		w.Tick()
 	}
@@ -54,7 +55,7 @@ func TestGate(t *testing.T) {
 		// The ring surrounds the stronghold, so a log that gets there without
 		// a step on the wall came through the gate.
 		deliveries := 0
-		for range 1000 {
+		for i := range 1000 {
 			carrying := k.Carrying
 			w.Tick()
 			if carrying && !k.Carrying {
@@ -65,6 +66,9 @@ func TestGate(t *testing.T) {
 			}
 			if onWall(w, k.Tile) {
 				t.Fatalf("woodcutter on wall tile %v", k.Tile)
+			}
+			if i == 100 && deliveries != 1 {
+				t.Errorf("%d logs delivered after closing, want the 1 he carried", deliveries)
 			}
 		}
 		if deliveries < 3 {
@@ -98,7 +102,7 @@ func TestGate(t *testing.T) {
 	t.Run("generated map", func(t *testing.T) {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		w.Stronghold.Logs = 12 * (PalisadeCost + 1)
+		w.Stronghold.Logs = 12*(PalisadeCost+1) + HouseCost
 		for range 12 * PalisadeTicks {
 			w.Tick()
 		}

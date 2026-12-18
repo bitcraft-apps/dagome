@@ -58,6 +58,7 @@ func TestSpeed(t *testing.T) {
 				_ = w.PlaceHouse(Point{x, y})
 			}
 		}
+		w.Stronghold.Logs = StartingLogs // the houses took them, and the palisade needs some
 		w.Speed = s
 		for range frames {
 			w.Frame()
@@ -87,6 +88,9 @@ func TestSpeed(t *testing.T) {
 		slow, fast := run(600, Speed1x), run(150, Speed4x)
 		if len(slow.Houses) != 2 {
 			t.Fatalf("%d houses, want 2", len(slow.Houses))
+		}
+		if len(slow.Palisade) == 0 {
+			t.Fatal("no palisade tile was raised, so the palisade is not compared")
 		}
 		sameWorld(t, slow, fast)
 	})

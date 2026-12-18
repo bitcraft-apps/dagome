@@ -27,7 +27,7 @@ func TestPlaceHouse(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			w := &World{Map: m, Stronghold: Stronghold{Tile: Point{2, 1}}, Houses: []House{{Kind: Woodcutter, Tile: Point{0, 1}}}}
+			w := &World{Map: m, Stronghold: Stronghold{Tile: Point{2, 1}, Logs: StartingLogs}, Houses: []House{{Kind: Woodcutter, Tile: Point{0, 1}}}}
 			err := w.PlaceHouse(tt.p)
 			want := 1
 			if tt.ok {
@@ -46,6 +46,30 @@ func TestPlaceHouse(t *testing.T) {
 	}
 }
 
+func TestHouseCost(t *testing.T) {
+	m, err := Parse(`
+....
+....
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{2, 0}, Logs: StartingLogs}}
+	if err := w.PlaceHouse(Point{0, 0}); err != nil {
+		t.Fatal(err)
+	}
+	if w.Stronghold.Logs != StartingLogs-HouseCost {
+		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, StartingLogs-HouseCost)
+	}
+	w.Stronghold.Logs = HouseCost - 1
+	if err := w.PlaceHouse(Point{0, 1}); err == nil {
+		t.Error("placing a house with too few logs succeeded, want refusal")
+	}
+	if len(w.Houses) != 1 || w.Stronghold.Logs != HouseCost-1 {
+		t.Errorf("%d houses and %d logs after refusal, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, HouseCost-1)
+	}
+}
+
 func TestWoodcutter(t *testing.T) {
 	m, err := Parse(`
 ........
@@ -60,7 +84,7 @@ F.......
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{6, 6}}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{6, 6}, Logs: HouseCost}}
 	w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
 	if err := w.PlaceHouse(Point{2, 2}); err != nil {
 		t.Fatal(err)
@@ -120,8 +144,8 @@ F....
 		w.Tick()
 	}
 	// One log is burnt as firewood at tick 60, and the hauled log replaces it.
-	if w.Stronghold.Logs != StartingLogs {
-		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, StartingLogs)
+	if w.Stronghold.Logs != StartingLogs-HouseCost {
+		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, StartingLogs-HouseCost)
 	}
 	if k.Carrying || k.Tile != w.Stronghold.Tile {
 		t.Errorf("woodcutter on %v carrying = %v; want him at the stronghold empty-handed", k.Tile, k.Carrying)
@@ -140,7 +164,7 @@ func TestWoodcutterRange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 4}}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 4}, Logs: HouseCost}}
 	house, far, near := Point{1, 1}, Point{5, 5}, Point{3, 3} // the forest is 8 tiles away
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)

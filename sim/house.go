@@ -11,6 +11,9 @@ type HouseKind uint8
 
 const Woodcutter HouseKind = iota
 
+// HouseCost is how many logs a new house costs from the stronghold stock.
+const HouseCost = 5
+
 // House is a building that covers one tile.
 type House struct {
 	Kind  HouseKind
@@ -18,9 +21,10 @@ type House struct {
 	Stall string // why the house does no work, such as "no trees"; empty when it works
 }
 
-// PlaceHouse adds a woodcutter house at p. It returns an error and adds nothing
-// if p is outside the map, water, forest, under the stronghold or the palisade
-// ring, or under another house.
+// PlaceHouse adds a woodcutter house at p for HouseCost logs. It returns an error
+// and adds nothing if p is outside the map, water, forest, under the stronghold
+// or the palisade ring, under another house, or if the stronghold has fewer than
+// HouseCost logs.
 func (w *World) PlaceHouse(p Point) error {
 	m := w.Map
 	switch {
@@ -41,6 +45,10 @@ func (w *World) PlaceHouse(p Point) error {
 			return errors.New("a house stands here")
 		}
 	}
+	if w.Stronghold.Logs < HouseCost {
+		return fmt.Errorf("not enough logs: a house costs %d logs", HouseCost)
+	}
+	w.Stronghold.Logs -= HouseCost
 	w.Houses = append(w.Houses, House{Kind: Woodcutter, Tile: p})
 	w.Workers = append(w.Workers, Worker{Tile: p})
 	w.findTree(&w.Workers[len(w.Workers)-1], &w.Houses[len(w.Houses)-1])
