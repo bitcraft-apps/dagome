@@ -30,10 +30,11 @@ even when the element is documented.
 
 ## Stronghold
 
-- **In game**: built (STEP-3, STEP-9, STEP-12). A 2×2-tile stronghold (gród)
-  stands near the map centre from the start with 10 logs. It is the one log
-  stock: woodcutters carry each log to it. It holds no people yet. STEP-16
-  burns firewood in it and STEP-17 and STEP-18 make it the granary.
+- **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13). A 2×2-tile
+  stronghold (gród) stands near the map centre from the start with 10 logs. It
+  is the one log stock: woodcutters carry each log to it and new houses are
+  paid from it. It holds no people yet. STEP-16 burns firewood in it and
+  STEP-17 and STEP-18 make it the granary.
 - **Historical basis**: the early Piast state was held together by a network of
   fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
   and Ostrów Lednicki. The ruler and his armed retinue (drużyna) were based in
@@ -54,10 +55,12 @@ even when the element is documented.
 
 ## House
 
-- **In game**: built (STEP-4, STEP-11, STEP-12) as a house in an open
-  settlement. The player places it with a left click on any free grass tile,
-  for free. A woodcutter household lives in it and works the surrounding woods:
-  one woodcutter cuts the nearby forest and hauls each log to the stronghold.
+- **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13) as a house in an
+  open settlement. The player places it with a left click on any free grass
+  tile for 5 logs from the stronghold stock; with fewer than 5 logs the
+  placement is refused and the screen says why. A woodcutter household lives
+  in it and works the surrounding woods: one woodcutter cuts the nearby forest
+  and hauls each log to the stronghold.
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
   hearth or a clay or stone oven. A household lived, farmed and gathered wood
@@ -68,9 +71,10 @@ even when the element is documented.
   of the 10th century.
 - **Invented or simplified**: the house stands alone on the map instead of in
   an open settlement with other houses; only one household member, a specialist
-  woodcutter, is shown; free placement anywhere on grass; one tile per
-  building; the logs are hauled to the stronghold instead of being kept at the
-  house; the house has no yard, farm or other buildings.
+  woodcutter, is shown; placement anywhere on grass; the 5-log price and the
+  refusal while fewer than 5 logs are in stock; one tile per building; the logs
+  are hauled to the stronghold instead of being kept at the house; the house
+  has no yard, farm or other buildings.
 - **Confidence**: inferred.
 
 ## Woods
@@ -94,10 +98,11 @@ even when the element is documented.
 
 ## Logs
 
-- **In game**: built (STEP-6, STEP-12). One log is the ware that a woodcutter
-  carries to the stronghold. The stronghold starts with 10 logs and shows its
-  stock on screen. STEP-13 makes a house cost logs, STEP-14 builds the palisade
-  from logs and STEP-16 burns them as firewood.
+- **In game**: built (STEP-6, STEP-12, STEP-13). One log is the ware that a
+  woodcutter carries to the stronghold. The stronghold starts with 10 logs and
+  shows its stock on screen. A house costs 5 logs from the stock; with fewer
+  than 5 logs its placement is refused. STEP-14 builds the palisade from logs
+  and STEP-16 burns them as firewood.
 - **Historical basis**: timber was the main building material of the time, for
   houses, ramparts, palisades, bridges and roads; oak and pine were common.
 - **Evidence**: preserved timbers in stronghold ramparts, houses and bridges
