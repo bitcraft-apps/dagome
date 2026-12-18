@@ -1,0 +1,155 @@
+# Game design
+
+This file says what makes Dagome fun, what the MVP holds and how a change is
+judged as part of the whole game. `docs/history.md` says what is historically
+correct. A gameplay change must fit both.
+
+## Core fun
+
+The player sees that something is stuck, finds out why, changes one thing and
+watches the economy flow again.
+
+A feature that weakens this does not go in, even when it works and is
+historically correct.
+
+## Game shape
+
+The base game is an open-ended sandbox. A scenario puts a goal on top of it, and
+the player can keep building after the goal is met. Enemies, if they ever come,
+are another mode and not part of the MVP.
+
+## MVP: "Found the gród"
+
+A peaceful scenario. The player wins when, at the same time:
+
+- the palisade ring is complete
+- a target number of households has been fed for a set time
+- the hearth has burnt for that same time
+
+The two numbers are open. Set them from balance runs and a playtest, not by
+guessing.
+
+**In scope:** wood, fields, eating, the palisade, the goal, and clear signs of
+what is stuck and why.
+
+**Later:** everything else, for example more wares and chains, forest regrowth,
+fallow fields, seasons, dues to the ruler, raids and enemies. One more chain may
+move into scope only when a playtest shows that the MVP has too few interesting
+choices.
+
+Bug fixes, refactors and tools are not features, so the scope does not limit them.
+
+## Design rules
+
+Each rule ends with its source (see Sources) or with *Dagome*, which marks our
+own decision.
+
+1. **Start from the feeling, not the feature.** Say what the player should notice,
+   decide or feel, then choose the rule that causes it. [MDA] [Fullerton]
+2. **Every mechanic adds a decision.** The best answer depends on the situation
+   and costs something else. If one choice is always best, or any choice is as
+   good as another, change the rule or make the choice automatic. [Meier]
+   [Schreiber]
+3. **No dead ends.** From every state a player can reach, some action must lead
+   back to growth. Spending that creates income locks up for good when the player
+   has less than the first purchase costs and nothing else brings income in.
+   [Dormans 2011a] for the lock, *Dagome* for the ban.
+4. **Know the loops.** For each change, name the loop that makes growth faster and
+   what slows it down. A loop can also speed up a collapse. One loop on its own
+   tends to have one best strategy. [Dormans 2011b]
+5. **A shortage is visible before it hurts, and says why.** The player can see the
+   stock, what drains it and what is stuck. Nothing important happens out of
+   sight. [Meier] [Colossal Order]
+6. **Small whole numbers.** No fractions, big numbers or abstract ratings on
+   screen. [Eremite]
+7. **Fix the cause, not the symptom.** A balance problem seen in play is a
+   symptom. Find the rule or number behind it before adding an exception.
+   [Schreiber]
+8. **Tune one number at a time** and compare the balance runs before and after.
+   *Dagome*
+9. **Cut what is not fun.** Work already spent on a feature is no reason to keep
+   it. [Meier]
+
+## Checks
+
+| Check | When | Answers |
+|---|---|---|
+| Design review (`dagome-steps` skill) | before a gameplay task is created | Does it belong, and what does it do to the whole game? |
+| Balance runs (planned, not built yet) | on every pull request | Can the scenario be finished, how long does it take, where does it stall? |
+| Playtest by the owner | after each milestone | Is it fun? |
+
+Only the playtest can answer the last question. Passing the first two is not
+proof of fun.
+
+### Design review
+
+Answer each question in a sentence. One "no", or one answer nobody can give, means
+the task is changed or goes to Later.
+
+1. Is it in the MVP scope?
+2. Which decision does it add or make more interesting, and what does each choice
+   cost?
+3. Which bottleneck can it cause? How does the player see it, learn the reason and
+   fix it?
+4. With every stock at 0 and every worker stalled, can the player still recover?
+5. Which existing rates and stocks does it touch, and what happens to them
+   together? Work it out with the real numbers from `sim`.
+
+### Balance runs
+
+Scripted players play the scenario without graphics on many generated maps, as
+[Dormans 2011a] does to compare strategies. At least:
+
+- one who plays sensibly
+- one who waits a long time before the first house
+- one who builds only woodcutters
+- one who builds as fast as the stock allows
+
+The report shows the share of maps finished, the time to finish, the longest time
+with nothing to do, and every dead end. A dead end fails the check. The other
+numbers are for comparing changes, not targets to reach.
+
+### Playtest
+
+Play for 15–20 minutes without looking at the code, then answer:
+
+1. What was the best moment?
+2. When were you bored, or waiting with nothing to decide?
+3. What got stuck? Could you tell why from the screen alone?
+4. Was there a choice you had to think about?
+5. Did you want to keep playing at the end?
+
+Write the answers down before talking about fixes. No task that adds a feature
+starts until the milestone's playtest is recorded in the table below. Fixes may
+go on.
+
+## Milestones
+
+| Milestone | Steps | Playtest |
+|---|---|---|
+| 1. Food and wood work | STEP-28, STEP-30, STEP-31, STEP-18 | not yet |
+
+The next milestone is chosen after the playtest.
+
+## Sources
+
+- **[MDA]** R. Hunicke, M. LeBlanc, R. Zubek,
+  [MDA: A Formal Approach to Game Design and Game Research](https://users.cs.northwestern.edu/~hunicke/MDA.pdf), 2004.
+- **[Dormans 2011a]** J. Dormans,
+  [Simulating Mechanics to Study Emergence in Games](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf), 2011.
+- **[Dormans 2011b]** J. Dormans,
+  [Integrating Emergence and Progression](https://dl.digra.org/index.php/dl/article/download/593/593), 2011.
+- **[Schreiber]** I. Schreiber,
+  [Game Balance Concepts, Level 1](https://gamebalanceconcepts.wordpress.com/2010/07/07/level-1-intro-to-game-balance/), 2010.
+- **[Meier]** S. Meier, "Interesting Decisions", GDC 2012, read through
+  [Game Developer's report](https://gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions).
+- **[Fullerton]** T. Fullerton, *Game Design Workshop*, 5th edition, read through
+  [a published excerpt](https://gamedeveloper.com/design/book-excerpt-game-design-workshop).
+- **[Eremite]** M. Ogłoziński on *Against the Storm*, GDC 2024, read through
+  [Game Developer's report](https://www.gamedeveloper.com/production/here-s-how-the-small-team-behind-against-the-storm-kept-project-scope-in-check).
+- **[Colossal Order]** *Cities: Skylines II*,
+  [Dev Diary: Economy 2.0 Part 1](https://www.paradoxinteractive.com/games/cities-skylines-ii/news/dev-diary-economy-part-one), 2024.
+
+The 15–20 minute session comes from
+[TU Munich's playtesting slides](https://www.cs.cit.tum.de/fileadmin/w00cfj/cg/Teaching/WS1819/ComputerGamesLaboratory/playtesting.pdf),
+which draw on Fullerton's book.
