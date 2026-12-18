@@ -52,7 +52,7 @@ func TestPlaceHouse(t *testing.T) {
 
 func TestHouseCost(t *testing.T) {
 	m, err := Parse(`
-....
+.F..
 ....
 `)
 	if err != nil {
@@ -73,6 +73,65 @@ func TestHouseCost(t *testing.T) {
 	}
 	if len(w.Houses) != 1 || w.Stronghold.Logs != HouseCost-1 {
 		t.Errorf("%d houses and %d logs after refusal, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, HouseCost-1)
+	}
+}
+
+func TestPlaceHouseNeedsTrees(t *testing.T) {
+	m, err := Parse(`
+F.........
+..........
+..........
+..........
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 2}, Logs: StartingLogs}}
+	far, near := Point{9, 0}, Point{6, 0} // 9 and 6 tiles from the forest
+	err = w.PlaceHouse(far)
+	if err == nil {
+		t.Fatalf("placing a house with no trees in range succeeded, want refusal")
+	}
+	if want := fmt.Sprintf("a house needs %d wood in range", HouseCost); !strings.Contains(err.Error(), want) {
+		t.Errorf("refusal error = %q, want it to contain %q", err, want)
+	}
+	if len(w.Houses) != 0 || w.Stronghold.Logs != StartingLogs {
+		t.Errorf("%d houses and %d logs after refusal, want 0 houses and %d logs", len(w.Houses), w.Stronghold.Logs, StartingLogs)
+	}
+	if err := w.PlaceHouse(near); err != nil {
+		t.Fatalf("placing a house with exactly %d wood in range: %v", HouseCost, err)
+	}
+	if len(w.Houses) != 1 || w.Stronghold.Logs != StartingLogs-HouseCost {
+		t.Errorf("%d houses and %d logs after placement, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, StartingLogs-HouseCost)
+	}
+}
+
+func TestFarmhouseOnOpenLand(t *testing.T) {
+	m, err := Parse(`
+F.........
+..........
+..........
+..........
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 2}, Logs: StartingLogs}}
+	woodcutter, open := Point{1, 0}, Point{9, 0}
+	if err := w.PlaceHouse(woodcutter); err != nil {
+		t.Fatal(err)
+	}
+	if wood := w.woodInRange(open); wood != 0 {
+		t.Fatalf("%d wood in range of %v, want none", wood, open)
+	}
+	if err := w.PlaceHouse(open); err != nil {
+		t.Fatalf("placing a house on open land while a woodcutter has wood in range: %v", err)
+	}
+	if len(w.Houses) != 2 || w.Stronghold.Logs != StartingLogs-2*HouseCost {
+		t.Errorf("%d houses and %d logs, want 2 houses and %d logs", len(w.Houses), w.Stronghold.Logs, StartingLogs-2*HouseCost)
+	}
+	if !w.SwitchJob(open) || w.Houses[1].Kind != Farmer {
+		t.Errorf("switching the open-land house to farming failed: houses %v", w.Houses)
 	}
 }
 
@@ -192,7 +251,7 @@ func TestWoodcutterRange(t *testing.T) {
 ......
 ......
 ......
-......
+...F..
 ......
 .....F
 `)
@@ -200,12 +259,12 @@ func TestWoodcutterRange(t *testing.T) {
 		t.Fatal(err)
 	}
 	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 4}, Logs: HouseCost}}
-	house, far, near := Point{1, 1}, Point{5, 5}, Point{3, 3} // the forest is 8 tiles away
+	house, far, near := Point{1, 1}, Point{5, 5}, Point{3, 3} // far is 8 tiles away, near is 4
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)
 	}
 	k, h := &w.Workers[0], &w.Houses[0]
-	for range 100 {
+	for range 1000 {
 		w.Tick()
 	}
 	if k.HasTarget || k.Tile != house || h.Stall != "no trees" {
