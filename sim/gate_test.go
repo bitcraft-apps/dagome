@@ -5,8 +5,9 @@ import (
 	"testing"
 )
 
-// closingWorld returns a world on the land map s with a stronghold at p and logs
-// for one house. The next tick raises the last tile of its palisade ring.
+// closingWorld returns a world on the land map s with a stronghold at p. Its
+// logs pay for the palisade ring and one house, and leave the HouseCost logs that
+// the palisade keeps. The next tick raises the last tile of the ring.
 func closingWorld(t *testing.T, s string, p Point) *World {
 	t.Helper()
 	m, err := Parse(s)
