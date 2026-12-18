@@ -44,10 +44,25 @@ func (w *World) farm(k *Worker, h *House) {
 	w.haul(k, Grain)
 }
 
-// nearestField returns the field nearest to house h. On a tie the one placed
-// first wins.
-func (w *World) nearestField(h *House) (p Point, ok bool) {
+// fieldTaken reports whether a farmer household other than k has claimed the
+// field at p.
+func (w *World) fieldTaken(k *Worker, p Point) bool {
+	for i := range w.Workers {
+		o := &w.Workers[i]
+		if o != k && w.Houses[i].Kind == Farmer && o.HasTarget && o.Target == p {
+			return true
+		}
+	}
+	return false
+}
+
+// nearestField returns the field nearest to house h that no other farmer
+// household has claimed. On a tie the one placed first wins.
+func (w *World) nearestField(h *House, k *Worker) (p Point, ok bool) {
 	for _, f := range w.Fields {
+		if w.fieldTaken(k, f.Tile) {
+			continue
+		}
 		if !ok || manhattan(h.Tile, f.Tile) < manhattan(h.Tile, p) {
 			p, ok = f.Tile, true
 		}

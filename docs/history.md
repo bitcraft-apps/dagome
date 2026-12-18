@@ -195,14 +195,16 @@ even when the element is documented.
 
 ## Field
 
-- **In game**: built (STEP-17). The player places a field with a right click on
-  any free grass tile outside the stronghold and its palisade ring, at no cost.
-  The farmer of a household works the field nearest to his house for 600 ticks
-  per harvest and carries each harvest to the stronghold. The number over the
-  field is the harvests left; after 3 harvests it turns back to grass. With no
-  field the farmer's house shows "no field". Queued (STEP-34): when a field wears
-  out, the household tills a new one by itself on the free grass tile nearest to
-  its house, other than the tile just worn out.
+- **In game**: built (STEP-17, STEP-31). The player places a field with a right
+  click on any free grass tile outside the stronghold and its palisade ring, at
+  no cost. A field has one farmer at a time. The farmer of a household works the
+  nearest free field to his house for 600 ticks per harvest and carries each
+  harvest to the stronghold; a field becomes free when its household switches to
+  woodcutting. The number over the field is the harvests left; after 3 harvests
+  it turns back to grass. With no free field the farmer's house shows "no
+  field". Queued (STEP-34): when a field wears out, the household tills a new one
+  by itself on the free grass tile nearest to its house, other than the tile just
+  worn out.
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
   few years, then left to rest or go back to bush while new land was cleared,
   sometimes by burning.
@@ -211,11 +213,11 @@ even when the element is documented.
   the early Middle Ages in the region.
 - **Invented or simplified**: exactly 3 harvests; 600 ticks of work and 5 grain
   per harvest; one tile per field; a free field with no seed grain or draught
-  animals; a farmer works it at any distance from the house; any number of
-  farmers can share a field, each bringing in his own harvest; fields placed on
-  grass, not cleared from forest; no seasons; no fallow cycle and no regrowth to
-  bush, as a worn-out field only turns back to grass. In STEP-34 also: the
-  household picks the new tile, and tills it at once with no work.
+  animals; a farmer works it at any distance from the house; one farmer per field
+  at a time, so other farmers go to the next nearest free field or stall; fields
+  placed on grass, not cleared from forest; no seasons; no fallow cycle and no
+  regrowth to bush, as a worn-out field only turns back to grass. In STEP-34
+  also: the household picks the new tile, and tills it at once with no work.
 - **Confidence**: inferred.
 
 ## Grain

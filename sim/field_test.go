@@ -79,6 +79,92 @@ func TestFieldHarvest(t *testing.T) {
 	}
 }
 
+func TestFarmersSpreadOverFields(t *testing.T) {
+	newWorld := func(t *testing.T) *World {
+		t.Helper()
+		m, err := Parse(`
+....F.....
+..........
+..........
+..........
+..........
+..........
+..........
+..........
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 5}, Logs: StartingLogs}}
+		w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
+		for _, p := range []Point{{4, 4}, {5, 4}} {
+			if err := w.PlaceHouse(p); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return w
+	}
+	near, far := Point{4, 2}, Point{0, 3} // both houses are nearer to near
+	tick := func(w *World, n int) {
+		for range n {
+			w.Tick()
+		}
+	}
+
+	t.Run("two fields", func(t *testing.T) {
+		w := newWorld(t)
+		for _, p := range []Point{near, far} {
+			if err := w.PlaceField(p); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{5, 4}) {
+			t.Fatal("switching both houses to farming failed")
+		}
+		tick(w, 6*TicksPerTile)
+		a, b := w.Workers[0], w.Workers[1]
+		if !a.Working() || !b.Working() || a.Target == b.Target {
+			t.Errorf("workers target %v and %v, working %v and %v; want two different fields worked",
+				a.Target, b.Target, a.Working(), b.Working())
+		}
+		if (a.Target != near || b.Target != far) && (a.Target != far || b.Target != near) {
+			t.Errorf("workers target %v and %v, want %v and %v", a.Target, b.Target, near, far)
+		}
+	})
+
+	t.Run("one field", func(t *testing.T) {
+		w := newWorld(t)
+		if err := w.PlaceField(near); err != nil {
+			t.Fatal(err)
+		}
+		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{5, 4}) {
+			t.Fatal("switching both houses to farming failed")
+		}
+		tick(w, 6*TicksPerTile)
+		first, second := w.Workers[0], w.Workers[1]
+		if !first.Working() || first.Target != near {
+			t.Errorf("first worker targets %v, working %v; want %v", first.Target, first.Working(), near)
+		}
+		if h := w.Houses[1]; second.HasTarget || second.Tile != h.Tile || h.Stall != "no field" {
+			t.Errorf("second house: stall %q, worker at %v targeting %v (%v); want %q, him at home",
+				h.Stall, second.Tile, second.Target, second.HasTarget, "no field")
+		}
+
+		// Switching the first household to woodcutting frees the field.
+		if !w.SwitchJob(Point{4, 4}) {
+			t.Fatal("switching the first house to woodcutting failed")
+		}
+		w.Tick()
+		if h, k := w.Houses[0], w.Workers[0]; h.Kind != Woodcutter || k.Target == near {
+			t.Errorf("first house kind %v, worker targets %v; want a woodcutter who left %v", h.Kind, k.Target, near)
+		}
+		if h, k := w.Houses[1], w.Workers[1]; !k.HasTarget || k.Target != near || h.Stall != "" {
+			t.Errorf("second house: stall %q, worker targets %v (%v); want it to take the freed field %v",
+				h.Stall, k.Target, k.HasTarget, near)
+		}
+	})
+}
+
 func TestSwitchJobDeliversLoad(t *testing.T) {
 	m, err := Parse(`
 .....F
