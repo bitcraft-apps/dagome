@@ -115,8 +115,8 @@ const (
 )
 
 // Worker is the woodcutter or farmer of a house. He walks to the nearest forest
-// tile in range or to the field nearest to the house, chops one wood or brings in
-// one harvest, and carries it to the stronghold.
+// tile in range or to the nearest free field, chops one wood or brings in one
+// harvest, and carries it to the stronghold.
 type Worker struct {
 	Tile      Point
 	Path      []Point // tiles still to walk; Path[0] is the next tile
@@ -184,7 +184,7 @@ func (w *World) findWork(k *Worker, h *House) {
 	stall := "no trees"
 	if h.Kind == Farmer {
 		stall = "no field"
-		k.Target, k.HasTarget = w.nearestField(h)
+		k.Target, k.HasTarget = w.nearestField(h, k)
 	} else {
 		k.Target, k.HasTarget = w.nearestTree(k, h)
 	}
