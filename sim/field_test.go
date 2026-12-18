@@ -16,7 +16,9 @@ func TestFieldHarvest(t *testing.T) {
 	}
 	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: 2 * HouseCost}}
 	w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
-	farm, cutter, near, far := Point{4, 4}, Point{8, 5}, Point{4, 2}, Point{9, 0}
+	farm, cutter := Point{4, 4}, Point{8, 5}
+	// Near and far from the house; far is the nearer one from the stronghold.
+	near, far := Point{4, 2}, Point{0, 3}
 	for _, p := range []Point{farm, cutter} {
 		if err := w.PlaceHouse(p); err != nil {
 			t.Fatal(err)

@@ -198,7 +198,8 @@ even when the element is documented.
   the early Middle Ages in the region.
 - **Invented or simplified**: exactly 3 harvests; 600 ticks of work and 5 grain
   per harvest; one tile per field; a free field with no seed grain or draught
-  animals; one person works it at any distance from the house; fields placed on
+  animals; a farmer works it at any distance from the house; any number of
+  farmers can share a field, each bringing in his own harvest; fields placed on
   grass, not cleared from forest; no seasons; no fallow cycle and no regrowth to
   bush, as a worn-out field only turns back to grass.
 - **Confidence**: inferred.
