@@ -1,5 +1,12 @@
 package sim
 
+import (
+	"iter"
+	"slices"
+
+	"github.com/fzipp/astar"
+)
+
 // PalisadeCost is how many logs one palisade tile costs.
 const PalisadeCost = 2
 
@@ -38,4 +45,67 @@ func (w *World) buildPalisade() {
 	w.palisadeProgress = 0
 	w.Stronghold.Logs -= PalisadeCost
 	w.Palisade = append(w.Palisade, ring[len(w.Palisade)])
+	if len(w.Palisade) == len(ring) {
+		w.closePalisade()
+	}
+}
+
+// Gate returns the two ring tiles south of the stronghold s. Walkers pass the
+// closed palisade only there.
+func (s Stronghold) Gate() []Point {
+	y := s.Tile.Y + StrongholdSize
+	return []Point{{s.Tile.X, y}, {s.Tile.X + 1, y}}
+}
+
+// closePalisade makes the complete ring block walkers, except at the gate, and
+// sends everyone who stands on the wall or is about to cross it another way.
+func (w *World) closePalisade() {
+	gate := w.Stronghold.Gate()
+	for _, p := range w.Palisade {
+		if !slices.Contains(gate, p) {
+			w.wall = append(w.wall, p)
+		}
+	}
+	for i := range w.Walkers {
+		if wk := &w.Walkers[i]; w.walled(wk.Tile) || slices.ContainsFunc(wk.Path, w.walled) {
+			wk.Path, wk.Progress = nil, 0 // Tick gives him a new goal
+		}
+	}
+	for i := range w.Workers {
+		k := &w.Workers[i]
+		if !w.walled(k.Tile) && !slices.ContainsFunc(k.Path, w.walled) {
+			continue
+		}
+		k.Progress = 0
+		if k.Carrying {
+			w.haul(k)
+		} else {
+			w.findTree(k, &w.Houses[i])
+		}
+	}
+}
+
+// walled reports whether the closed palisade blocks p.
+func (w *World) walled(p Point) bool { return slices.Contains(w.wall, p) }
+
+// Neighbours returns the tiles a walker can step to from p: the walkable tiles
+// next to it that the palisade does not block.
+func (w *World) Neighbours(p Point) iter.Seq[Point] {
+	return func(yield func(Point) bool) {
+		for n := range w.Map.Neighbours(p) {
+			if !w.walled(n) && !yield(n) {
+				return
+			}
+		}
+	}
+}
+
+// path returns the tiles to walk from one tile to another, without the first.
+// ok is false if no way leads there.
+func (w *World) path(from, to Point) (path []Point, ok bool) {
+	p := astar.FindPath(w, from, to, step, manhattan)
+	if p == nil {
+		return nil, false
+	}
+	return p[1:], true
 }

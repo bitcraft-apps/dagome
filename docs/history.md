@@ -131,7 +131,8 @@ even when the element is documented.
 - **In game**: built (STEP-14). A 12-tile ring around the stronghold's 2×2
   tiles is raised automatically, one tile every 60 ticks, spending 2 logs per
   tile while the stronghold has logs and skipping water tiles. The wall appears
-  tile by tile on screen.
+  tile by tile on screen. The complete ring blocks walkers except at the gate
+  (see Gate).
 - **Historical basis**: Piast strongholds were defended by earth-and-timber
   ramparts built from timber boxes or hooked log frames filled with earth and
   stone, with a wooden breastwork on top. A palisade alone stands for this
@@ -145,13 +146,16 @@ even when the element is documented.
 
 ## Gate
 
-- **In game**: queued (STEP-15). With the palisade complete, walkers path
-  around it and pass only through a fixed two-tile gate on the south side.
+- **In game**: built (STEP-15). Once the palisade ring is complete, walkers
+  path around it and pass only through a fixed two-tile gate on the south side.
+  The gate is raised with the ring, at the same price per tile. Trees under the
+  closed wall are no longer cut.
 - **Historical basis**: strongholds were entered through one or a few gates,
   often a timber-lined passage through the rampart.
 - **Evidence**: gate passages found in excavated strongholds of the time.
 - **Invented or simplified**: the gate is always on the south side, is two
-  tiles wide and stands in line with the stronghold; it cannot be closed.
+  tiles wide and stands in line with the stronghold; it cannot be closed; the
+  palisade blocks nobody until its last tile stands.
 - **Confidence**: documented.
 
 ## Granary
