@@ -62,6 +62,9 @@ FFFFFFFF
 	}
 
 	// A hungry woodcutter household finishes a load already on the way, then stops working.
+	if k := w.Workers[0]; k.Carrying == Nothing {
+		t.Fatal("the woodcutter carries no load when hunger starts, so finishing a load is not tested")
+	}
 	for range 1000 {
 		if w.Workers[0].Carrying == Nothing {
 			break
