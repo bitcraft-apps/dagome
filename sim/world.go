@@ -42,12 +42,12 @@ type Walker struct {
 	Goals    int     // goals reached so far
 }
 
-// World is the map, the stronghold, the huts and everything that moves on it.
+// World is the map, the stronghold, the houses and everything that moves on it.
 type World struct {
 	Map        Map
 	Stronghold Stronghold
-	Huts       []Hut
-	Workers    []Worker // one per hut, in the same order
+	Houses     []House
+	Workers    []Worker // one per house, in the same order
 	Walkers    []Walker
 	Speed      Speed // ticks per frame
 	rng        *rand.Rand
@@ -196,7 +196,7 @@ func (w *World) Tick() {
 		}
 	}
 	for i := range w.Workers {
-		w.work(&w.Workers[i], &w.Huts[i])
+		w.work(&w.Workers[i], &w.Houses[i])
 	}
 }
 

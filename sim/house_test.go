@@ -2,7 +2,7 @@ package sim
 
 import "testing"
 
-func TestPlaceHut(t *testing.T) {
+func TestPlaceHouse(t *testing.T) {
 	m, err := Parse(`
 .F~.
 ....
@@ -20,26 +20,26 @@ func TestPlaceHut(t *testing.T) {
 		{"forest", Point{1, 0}, false},
 		{"water", Point{2, 0}, false},
 		{"stronghold", Point{3, 2}, false},
-		{"hut", Point{0, 1}, false},
+		{"house", Point{0, 1}, false},
 		{"outside left", Point{-1, 0}, false},
 		{"outside bottom", Point{0, 3}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			w := &World{Map: m, Stronghold: Stronghold{Point{2, 1}}, Huts: []Hut{{Kind: Woodcutter, Tile: Point{0, 1}}}}
-			err := w.PlaceHut(tt.p)
+			w := &World{Map: m, Stronghold: Stronghold{Point{2, 1}}, Houses: []House{{Kind: Woodcutter, Tile: Point{0, 1}}}}
+			err := w.PlaceHouse(tt.p)
 			want := 1
 			if tt.ok {
 				want = 2
 			}
 			if (err == nil) != tt.ok {
-				t.Errorf("PlaceHut(%v) error = %v, want ok = %v", tt.p, err, tt.ok)
+				t.Errorf("PlaceHouse(%v) error = %v, want ok = %v", tt.p, err, tt.ok)
 			}
-			if len(w.Huts) != want {
-				t.Fatalf("%d huts, want %d", len(w.Huts), want)
+			if len(w.Houses) != want {
+				t.Fatalf("%d houses, want %d", len(w.Houses), want)
 			}
-			if tt.ok && w.Huts[1] != (Hut{Kind: Woodcutter, Tile: tt.p}) {
-				t.Errorf("new hut is %v, want a woodcutter at %v", w.Huts[1], tt.p)
+			if tt.ok && w.Houses[1] != (House{Kind: Woodcutter, Tile: tt.p}) {
+				t.Errorf("new house is %v, want a woodcutter at %v", w.Houses[1], tt.p)
 			}
 		})
 	}
@@ -60,10 +60,10 @@ F.......
 		t.Fatal(err)
 	}
 	w := &World{Map: m, Stronghold: Stronghold{Point{6, 6}}}
-	if err := w.PlaceHut(Point{2, 2}); err != nil {
+	if err := w.PlaceHouse(Point{2, 2}); err != nil {
 		t.Fatal(err)
 	}
-	near, far := Point{5, 3}, Point{0, 6} // 4 and 6 tiles from the hut
+	near, far := Point{5, 3}, Point{0, 6} // 4 and 6 tiles from the house
 	k := &w.Workers[0]
 	if !k.HasTarget || k.Target != near {
 		t.Fatalf("target = %v (%v), want %v", k.Target, k.HasTarget, near)
@@ -75,18 +75,18 @@ F.......
 	}
 
 	const trip = 4*TicksPerTile + ChopTicks + 4*TicksPerTile // walk there, chop once, walk back
-	h := &w.Huts[0]
+	h := &w.Houses[0]
 	tick(trip)
 	if got := m.Wood[near.Y*m.W+near.X]; got != TreeWood-1 {
 		t.Errorf("wood on %v = %d, want %d", near, got, TreeWood-1)
 	}
 	if h.Logs != 1 || k.Carrying || k.Tile != h.Tile {
-		t.Errorf("hut has %d logs, woodcutter on %v carrying = %v; want 1 log, him home empty-handed", h.Logs, k.Tile, k.Carrying)
+		t.Errorf("house has %d logs, woodcutter on %v carrying = %v; want 1 log, him home empty-handed", h.Logs, k.Tile, k.Carrying)
 	}
 
 	tick((TreeWood - 1) * trip) // bring home the rest of the tile
 	if h.Logs != TreeWood {
-		t.Errorf("hut has %d logs, want %d", h.Logs, TreeWood)
+		t.Errorf("house has %d logs, want %d", h.Logs, TreeWood)
 	}
 	if got := m.Tiles[near.Y*m.W+near.X]; got != Grass {
 		t.Errorf("tile %v is %d, want grass", near, got)
@@ -109,23 +109,23 @@ func TestWoodcutterRange(t *testing.T) {
 		t.Fatal(err)
 	}
 	w := &World{Map: m, Stronghold: Stronghold{Point{0, 4}}}
-	hut, far, near := Point{1, 1}, Point{5, 5}, Point{3, 3} // the forest is 8 tiles away
-	if err := w.PlaceHut(hut); err != nil {
+	house, far, near := Point{1, 1}, Point{5, 5}, Point{3, 3} // the forest is 8 tiles away
+	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)
 	}
-	k, h := &w.Workers[0], &w.Huts[0]
+	k, h := &w.Workers[0], &w.Houses[0]
 	for range 100 {
 		w.Tick()
 	}
-	if k.HasTarget || k.Tile != hut || h.Stall != "no trees" {
-		t.Errorf("target %v (%v), woodcutter on %v, stall %q; want no target, him at the hut, stall %q",
+	if k.HasTarget || k.Tile != house || h.Stall != "no trees" {
+		t.Errorf("target %v (%v), woodcutter on %v, stall %q; want no target, him at the house, stall %q",
 			k.Target, k.HasTarget, k.Tile, h.Stall, "no trees")
 	}
 	if got := m.Wood[far.Y*m.W+far.X]; got != TreeWood {
 		t.Errorf("wood on %v = %d, want %d", far, got, TreeWood)
 	}
 
-	// Forest in range has wood again: 4 tiles from the hut.
+	// Forest in range has wood again: 4 tiles from the house.
 	i := near.Y*m.W + near.X
 	m.Tiles[i], m.Wood[i] = Forest, TreeWood
 	w.Tick()

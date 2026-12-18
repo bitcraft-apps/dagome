@@ -32,7 +32,7 @@ var colors = map[sim.Terrain]color.RGBA{
 var (
 	strongholdFill = color.RGBA{0x8b, 0x5a, 0x2b, 0xff}
 	outline        = color.RGBA{0x2a, 0x1a, 0x0d, 0xff}
-	hutFill        = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
+	houseFill      = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
 	cutterFill     = color.RGBA{0xf0, 0xf0, 0xf0, 0xff} // white
 	logFill        = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
 )
@@ -74,7 +74,7 @@ func (g *game) Update() error {
 	g.keys()
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		x, y := ebiten.CursorPosition()
-		if err := g.w.PlaceHut(sim.Point{X: x / tileSize, Y: y / tileSize}); err != nil {
+		if err := g.w.PlaceHouse(sim.Point{X: x / tileSize, Y: y / tileSize}); err != nil {
 			g.msg, g.msgLeft = err.Error(), msgFrames
 		}
 	}
@@ -118,13 +118,13 @@ func (g *game) Draw(screen *ebiten.Image) {
 	const ss = sim.StrongholdSize * tileSize
 	vector.FillRect(screen, sx, sy, ss, ss, strongholdFill, false)
 	vector.StrokeRect(screen, sx+0.5, sy+0.5, ss-1, ss-1, 1, outline, false) // 1 px inside the square
-	for _, h := range g.w.Huts {
+	for _, h := range g.w.Houses {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
-		vector.FillRect(screen, hx, hy, tileSize, tileSize, hutFill, false)
+		vector.FillRect(screen, hx, hy, tileSize, tileSize, houseFill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, outline, false)
 		ebitenutil.DebugPrintAt(screen, fmt.Sprint(h.Logs), h.Tile.X*tileSize+3, h.Tile.Y*tileSize-16)
 		if h.Stall != "" {
-			// Under the hut, but kept on screen at the map's edges. A debug
+			// Under the house, but kept on screen at the map's edges. A debug
 			// character is 6×16 px.
 			b := screen.Bounds()
 			x := min(max(h.Tile.X*tileSize-12, 0), b.Dx()-6*len(h.Stall))
