@@ -76,7 +76,7 @@ own decision.
 |---|---|---|
 | Design review (`dagome-steps` skill) | before a gameplay task is created | Does it belong, and what does it do to the whole game? |
 | Balance runs (planned, not built yet) | on every pull request | Can the scenario be finished, how long does it take, where does it stall? |
-| Agent playtest (planned, not built yet) | after each milestone, before the owner plays | What is broken, unclear or pointless when somebody plays? |
+| Agent playtest | after each milestone, before the owner plays | What is broken, unclear or pointless when somebody plays? |
 | Playtest by the owner | after each milestone | Is it fun? |
 
 Only the owner's playtest can answer the last question. Passing the others is not
@@ -112,8 +112,10 @@ numbers are for comparing changes, not targets to reach.
 
 ### Agent playtest
 
-An AI agent plays the scenario through text commands, without graphics. Two roles
-stay apart:
+An AI agent plays the scenario through text commands, without graphics. `go run
+./textplay` reads one command per line and answers with what the window would show.
+The same commands give the same game, so the agent can send its whole list again
+with one more command at the end. Two roles stay apart:
 
 1. **The player** knows only what the screen shows a person: the map, the stocks,
    the stall messages and the possible actions. It does not read the code or this
