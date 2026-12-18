@@ -1,0 +1,144 @@
+package sim
+
+import "testing"
+
+func TestFarmerRenewsField(t *testing.T) {
+	t.Run("keeps harvesting", func(t *testing.T) {
+		m, err := Parse(`
+................
+................
+................
+................
+..........F.....
+................
+................
+................
+................
+................
+................
+................
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		house := Point{4, 4}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: HouseCost}}
+		w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
+		if err := w.PlaceHouse(house); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PlaceField(Point{6, 4}); err != nil {
+			t.Fatal(err)
+		}
+		if !w.SwitchJob(house) {
+			t.Fatal("switching the house to farming failed")
+		}
+
+		renewals := 0
+		prevTile, prevHarvests := w.Fields[0].Tile, w.Fields[0].Harvests
+		for range 20000 {
+			w.Tick()
+			if len(w.Fields) != 1 {
+				t.Fatalf("%d fields, want 1: %v", len(w.Fields), w.Fields)
+			}
+			f := w.Fields[0]
+			if prevHarvests == 1 && f.Harvests == FieldHarvests {
+				renewals++
+				if f.Tile == prevTile {
+					t.Fatalf("renewal %d tilled the worn-out tile %v again", renewals, prevTile)
+				}
+			}
+			prevTile, prevHarvests = f.Tile, f.Harvests
+		}
+		if renewals < 10 {
+			t.Errorf("%d renewals in 20000 ticks, want at least 10", renewals)
+		}
+		if w.Stronghold.Grain < 100 {
+			t.Errorf("%d grain in 20000 ticks, want at least 100", w.Stronghold.Grain)
+		}
+	})
+
+	t.Run("no free tile", func(t *testing.T) {
+		m, err := Parse(`
+....
+....
+..F~
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		house, field := Point{3, 0}, Point{3, 1}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: HouseCost}}
+		w.Palisade = palisadeRing(m, w.Stronghold)
+		if err := w.PlaceHouse(house); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PlaceField(field); err != nil {
+			t.Fatal(err)
+		}
+		if !w.SwitchJob(house) {
+			t.Fatal("switching the house to farming failed")
+		}
+		tick := func(n int) {
+			for range n {
+				w.Tick()
+			}
+		}
+		tick(FieldHarvests*HarvestTicks + 100*TicksPerTile)
+		if h := w.Houses[0]; h.Stall != "no field" {
+			t.Fatalf("after wearing out the only field: stall %q, want %q", h.Stall, "no field")
+		}
+		if len(w.Fields) != 0 {
+			t.Fatalf("fields %v, want none", w.Fields)
+		}
+
+		if err := w.PlaceField(field); err != nil {
+			t.Fatalf("placing a field again: %v", err)
+		}
+		grain := w.Stronghold.Grain
+		tick(HarvestTicks + 20*TicksPerTile)
+		if h, k := w.Houses[0], w.Workers[0]; h.Stall != "" || k.Target != field {
+			t.Errorf("stall %q, target %v; want the farmer working %v", h.Stall, k.Target, field)
+		}
+		if w.Stronghold.Grain != grain+HarvestGrain {
+			t.Errorf("%d grain, want %d", w.Stronghold.Grain, grain+HarvestGrain)
+		}
+	})
+
+	t.Run("woodcutter", func(t *testing.T) {
+		m, err := Parse(`
+........
+........
+........
+........
+....F...
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		house, field := Point{5, 4}, Point{5, 3}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: HouseCost}}
+		w.Palisade = palisadeRing(m, w.Stronghold)
+		if err := w.PlaceHouse(house); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PlaceField(field); err != nil {
+			t.Fatal(err)
+		}
+		if !w.SwitchJob(house) {
+			t.Fatal("switching the house to farming failed")
+		}
+		for range 2*HarvestTicks + 20*TicksPerTile {
+			w.Tick()
+		}
+		if !w.SwitchJob(house) {
+			t.Fatal("switching the house to woodcutting failed")
+		}
+		for range 20000 {
+			w.Tick()
+		}
+		if len(w.Fields) != 1 || w.Fields[0].Tile != field {
+			t.Errorf("fields %v, want only the original %v", w.Fields, field)
+		}
+	})
+}
