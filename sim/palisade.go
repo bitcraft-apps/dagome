@@ -28,6 +28,15 @@ func palisadeRing(m Map, s Stronghold) []Point {
 	return ring
 }
 
+// palisadeRing returns the palisade ring of w. It is computed only once: the
+// stronghold never moves, and water never changes.
+func (w *World) palisadeRing() []Point {
+	if w.ring == nil {
+		w.ring = palisadeRing(w.Map, w.Stronghold)
+	}
+	return w.ring
+}
+
 // buildPalisade raises the next segment of the ring around the stronghold,
 // one tile at a time, while the stronghold has logs for it and keeps HouseCost
 // logs to pay for a house. Water ring tiles are skipped.
@@ -35,7 +44,7 @@ func (w *World) buildPalisade() {
 	if w.Stronghold.Logs < PalisadeCost+HouseCost {
 		return
 	}
-	ring := palisadeRing(w.Map, w.Stronghold)
+	ring := w.palisadeRing()
 	if len(w.Palisade) >= len(ring) {
 		return
 	}

@@ -37,7 +37,7 @@ func (w *World) PlaceHouse(p Point) error {
 	case p.X >= w.Stronghold.Tile.X && p.X < w.Stronghold.Tile.X+StrongholdSize &&
 		p.Y >= w.Stronghold.Tile.Y && p.Y < w.Stronghold.Tile.Y+StrongholdSize:
 		return errors.New("the stronghold stands here")
-	case slices.Contains(palisadeRing(m, w.Stronghold), p):
+	case slices.Contains(w.palisadeRing(), p):
 		return errors.New("the palisade ring goes here")
 	}
 	for _, h := range w.Houses {
