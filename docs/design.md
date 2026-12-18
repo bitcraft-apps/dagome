@@ -76,9 +76,10 @@ own decision.
 |---|---|---|
 | Design review (`dagome-steps` skill) | before a gameplay task is created | Does it belong, and what does it do to the whole game? |
 | Balance runs (planned, not built yet) | on every pull request | Can the scenario be finished, how long does it take, where does it stall? |
+| Agent playtest (planned, not built yet) | after each milestone, before the owner plays | What is broken, unclear or pointless when somebody plays? |
 | Playtest by the owner | after each milestone | Is it fun? |
 
-Only the playtest can answer the last question. Passing the first two is not
+Only the owner's playtest can answer the last question. Passing the others is not
 proof of fun.
 
 ### Design review
@@ -109,7 +110,24 @@ The report shows the share of maps finished, the time to finish, the longest tim
 with nothing to do, and every dead end. A dead end fails the check. The other
 numbers are for comparing changes, not targets to reach.
 
-### Playtest
+### Agent playtest
+
+An AI agent plays the scenario through text commands, on the same headless tool as
+the balance runs. Two roles stay apart:
+
+1. **The player** knows only what the screen shows a person: the map, the stocks,
+   the stall messages and the possible actions. It does not read the code or this
+   file. It logs what it tried, what it expected and what confused it.
+2. **The reviewer** compares that log with the design rules and reports the worst
+   problems first. Each one names the tick and what happened, the rule it breaks
+   and a suggested fix.
+
+It looks for dead ends, missing or unclear information, one strategy that always
+wins, and long stretches with nothing to decide. It does not judge fun, pace or
+looks, and its report never counts as the owner's playtest. The owner decides which
+findings become tasks.
+
+### Owner's playtest
 
 Play for 15–20 minutes without looking at the code, then answer:
 
