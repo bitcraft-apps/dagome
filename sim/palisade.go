@@ -29,10 +29,11 @@ func palisadeRing(m Map, s Stronghold) []Point {
 }
 
 // buildPalisade raises the next segment of the ring around the stronghold,
-// one tile at a time, while the stronghold has logs for it. Water ring tiles
+// one tile at a time, while the stronghold has logs for it and keeps HouseCost
+// logs, so that the player can always pay for the first house. Water ring tiles
 // are skipped.
 func (w *World) buildPalisade() {
-	if w.Stronghold.Logs < PalisadeCost {
+	if w.Stronghold.Logs < PalisadeCost+HouseCost {
 		return
 	}
 	ring := palisadeRing(w.Map, w.Stronghold)

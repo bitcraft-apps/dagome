@@ -63,10 +63,24 @@ func TestHouseCost(t *testing.T) {
 	}
 	w.Stronghold.Logs = HouseCost - 1
 	if err := w.PlaceHouse(Point{0, 1}); err == nil {
-		t.Error("placing a house with fewer than 5 logs succeeded, want refusal")
+		t.Error("placing a house with too few logs succeeded, want refusal")
 	}
 	if len(w.Houses) != 1 || w.Stronghold.Logs != HouseCost-1 {
 		t.Errorf("%d houses and %d logs after refusal, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, HouseCost-1)
+	}
+}
+
+// Without a house no logs come in, so the palisade must leave enough for one.
+func TestPalisadeLeavesLogsForAHouse(t *testing.T) {
+	w := NewWorld(seed)
+	for range 12 * PalisadeTicks {
+		w.Tick()
+	}
+	if len(w.Palisade) == 0 {
+		t.Error("no palisade tile was raised from the starting logs")
+	}
+	if err := w.PlaceHouse(Point{33, 28}); err != nil {
+		t.Errorf("the first house was refused: %v", err)
 	}
 }
 

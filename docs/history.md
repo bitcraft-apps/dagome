@@ -131,11 +131,11 @@ even when the element is documented.
 
 ## Palisade
 
-- **In game**: built (STEP-14). A 12-tile ring around the stronghold's 2×2
-  tiles is raised automatically, one tile every 60 ticks, spending 2 logs per
-  tile while the stronghold has logs and skipping water tiles. The wall appears
-  tile by tile on screen. The complete ring blocks walkers except at the gate
-  (see Gate).
+- **In game**: built (STEP-13, STEP-14). A 12-tile ring around the
+  stronghold's 2×2 tiles is raised automatically, one tile every 60 ticks, for
+  2 logs per tile, skipping water tiles. A tile is raised only if 5 logs, the
+  price of a house, stay in the stronghold. The wall appears tile by tile on
+  screen. The complete ring blocks walkers except at the gate (see Gate).
 - **Historical basis**: Piast strongholds were defended by earth-and-timber
   ramparts built from timber boxes or hooked log frames filled with earth and
   stone, with a wooden breastwork on top. A palisade alone stands for this
@@ -144,7 +144,8 @@ even when the element is documented.
   Greater Poland strongholds, with dated timbers.
 - **Invented or simplified**: a single palisade instead of an earth-and-timber
   rampart; it is built automatically; the 12-tile ring; 2 logs per tile; 60
-  ticks per tile; no work force and no earth or stone.
+  ticks per tile; the 5 logs it leaves in the stronghold; no work force and no
+  earth or stone.
 - **Confidence**: inferred.
 
 ## Gate
