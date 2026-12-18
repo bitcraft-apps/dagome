@@ -99,10 +99,13 @@ func cursorTile() sim.Point {
 	return sim.Point{X: x / tileSize, Y: y / tileSize}
 }
 
-// show puts a placement error on screen, if there is one.
+// show puts a placement error on screen. A nil error, from a placement that
+// succeeded, hides the last one.
 func (g *game) show(err error) {
 	if err != nil {
 		g.msg, g.msgLeft = err.Error(), msgFrames
+	} else {
+		g.msgLeft = 0
 	}
 }
 
