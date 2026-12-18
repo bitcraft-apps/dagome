@@ -21,6 +21,8 @@ const (
 	tileSize   = 12
 	walkerSize = 4
 	walkerOff  = (tileSize - walkerSize) / 2 // centres the walker in its tile
+	wallOff    = 1                           // shows the ground around a palisade segment
+	wallSize   = tileSize - 2*wallOff
 )
 
 var colors = map[sim.Terrain]color.RGBA{
@@ -139,13 +141,13 @@ func (g *game) Draw(screen *ebiten.Image) {
 	vector.StrokeRect(screen, sx+0.5, sy+0.5, ss-1, ss-1, 1, outline, false) // 1 px inside the square
 	gate := g.w.Stronghold.Gate()
 	for _, p := range g.w.Palisade {
-		x, y := float32(p.X*tileSize), float32(p.Y*tileSize)
+		x, y := float32(p.X*tileSize+wallOff), float32(p.Y*tileSize+wallOff)
 		fill := palisadeFill
 		if slices.Contains(gate, p) {
 			fill = gateFill
 		}
-		vector.FillRect(screen, x, y, tileSize, tileSize, fill, false)
-		vector.StrokeRect(screen, x+0.5, y+0.5, tileSize-1, tileSize-1, 1, outline, false)
+		vector.FillRect(screen, x, y, wallSize, wallSize, fill, false)
+		vector.StrokeRect(screen, x+0.5, y+0.5, wallSize-1, wallSize-1, 1, outline, false)
 	}
 	stock := fmt.Sprintf("logs %d\ngrain %d", g.w.Stronghold.Logs, g.w.Stronghold.Grain)
 	ebitenutil.DebugPrintAt(screen, stock, int(sx), int(sy)-32)

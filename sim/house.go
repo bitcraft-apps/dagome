@@ -195,15 +195,14 @@ func (w *World) findWork(k *Worker, h *House) {
 }
 
 // nearestTree returns the forest tile with wood nearest to k within WorkRange of
-// house h and not under the closed palisade. On a tie the lowest Y, then the
-// lowest X wins.
+// house h. On a tie the lowest Y, then the lowest X wins.
 func (w *World) nearestTree(k *Worker, h *House) (tree Point, ok bool) {
 	m := w.Map
 	for y := max(h.Tile.Y-WorkRange, 0); y <= min(h.Tile.Y+WorkRange, m.H-1); y++ {
 		r := WorkRange - abs(y-h.Tile.Y)
 		for x := max(h.Tile.X-r, 0); x <= min(h.Tile.X+r, m.W-1); x++ {
 			p := Point{x, y}
-			if m.Wood[y*m.W+x] > 0 && !w.walled(p) && (!ok || manhattan(k.Tile, p) < manhattan(k.Tile, tree)) {
+			if m.Wood[y*m.W+x] > 0 && (!ok || manhattan(k.Tile, p) < manhattan(k.Tile, tree)) {
 				tree, ok = p, true
 			}
 		}

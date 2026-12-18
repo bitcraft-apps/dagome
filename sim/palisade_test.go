@@ -74,6 +74,37 @@ func TestPalisade(t *testing.T) {
 		}
 	})
 
+	t.Run("clears forest", func(t *testing.T) {
+		m, err := Parse(`
+F....
+.....
+.....
+.....
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		const logs = PalisadeCost + HouseCost
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{1, 1}, Logs: logs}}
+		for range PalisadeTicks - 1 {
+			w.Tick()
+		}
+		if m.Tiles[0] != Forest || m.Wood[0] != TreeWood {
+			t.Fatalf("before the segment: terrain %d with %d wood, want forest with %d", m.Tiles[0], m.Wood[0], TreeWood)
+		}
+		w.Tick()
+		if len(w.Palisade) != 1 || w.Palisade[0] != (Point{0, 0}) {
+			t.Fatalf("palisade %v, want the forest tile 0,0", w.Palisade)
+		}
+		if m.Tiles[0] != Grass || m.Wood[0] != 0 {
+			t.Errorf("under the segment: terrain %d with %d wood, want grass with none", m.Tiles[0], m.Wood[0])
+		}
+		// The trees are lost: the stock only pays for the segment.
+		if got := w.Stronghold.Logs; got != logs-PalisadeCost {
+			t.Errorf("%d logs, want %d", got, logs-PalisadeCost)
+		}
+	})
+
 	t.Run("waits without enough logs", func(t *testing.T) {
 		m, err := Parse(`
 ....
