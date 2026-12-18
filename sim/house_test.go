@@ -126,6 +126,36 @@ F.......
 	if !k.HasTarget || k.Target != far || len(k.Path) == 0 {
 		t.Fatalf("target = %v (%v), path %v; want a path to %v", k.Target, k.HasTarget, k.Path, far)
 	}
+
+	t.Run("generated world", func(t *testing.T) {
+		w := NewWorld(seed)
+		var house Point
+		found := false
+		for y := w.Stronghold.Tile.Y - WorkRange; y <= w.Stronghold.Tile.Y+StrongholdSize+WorkRange && !found; y++ {
+			for x := w.Stronghold.Tile.X - WorkRange; x <= w.Stronghold.Tile.X+StrongholdSize+WorkRange && !found; x++ {
+				p := Point{x, y}
+				if w.checkFree(p) != nil {
+					continue
+				}
+				if _, ok := w.nearestTree(&Worker{Tile: p}, &House{Tile: p}); ok {
+					house, found = p, true
+				}
+			}
+		}
+		if !found {
+			t.Fatal("no free grass beside a tree near the stronghold")
+		}
+		if err := w.PlaceHouse(house); err != nil {
+			t.Fatal(err)
+		}
+		left := w.Stronghold.Logs
+		for range 1000 {
+			w.Tick()
+		}
+		if w.Stronghold.Logs <= left {
+			t.Errorf("stronghold has %d logs after 1000 ticks, want more than %d", w.Stronghold.Logs, left)
+		}
+	})
 }
 
 func TestHaulLogs(t *testing.T) {

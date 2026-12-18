@@ -50,9 +50,10 @@ even when the element is documented.
   century.
 - **Invented or simplified**: the stronghold stands from the start instead of
   being built; it is 2×2 tiles, far smaller than a real stronghold with its
-  ramparts; it stands near the map centre; it starts with 10 logs; its store is
-  the one pool for every household's logs (see Logs); it has no earth-and-timber
-  rampart, outer bailey (podgrodzie) or inhabitants.
+  ramparts; it stands near the map centre on four grass tiles, never on forest;
+  it starts with 10 logs; its store is the one pool for every household's logs
+  (see Logs); it has no earth-and-timber rampart, outer bailey (podgrodzie) or
+  inhabitants.
 - **Confidence**: documented.
 
 ## House

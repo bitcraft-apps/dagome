@@ -17,7 +17,7 @@ type Stronghold struct {
 // strongholdSpot is where the stronghold should stand on a 64×64 map: near the centre.
 var strongholdSpot = Point{31, 31}
 
-// PlaceStronghold puts the stronghold at want if all its tiles are walkable. If not, it
+// PlaceStronghold puts the stronghold at want if all its tiles are grass. If not, it
 // searches rings around want, nearest first, each ring row by row, and takes
 // the first spot that fits. ok is false if no spot on the map fits.
 func PlaceStronghold(m Map, want Point) (s Stronghold, ok bool) {
@@ -37,7 +37,8 @@ func PlaceStronghold(m Map, want Point) (s Stronghold, ok bool) {
 func strongholdFits(m Map, p Point) bool {
 	for dy := range StrongholdSize {
 		for dx := range StrongholdSize {
-			if !m.Walkable(Point{p.X + dx, p.Y + dy}) {
+			q := Point{p.X + dx, p.Y + dy}
+			if !m.Walkable(q) || m.Tiles[q.Y*m.W+q.X] != Grass {
 				return false
 			}
 		}
