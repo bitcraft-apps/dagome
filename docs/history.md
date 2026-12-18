@@ -31,11 +31,12 @@ even when the element is documented.
 ## Stronghold
 
 - **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13, STEP-14, STEP-16,
-  STEP-17). A 2×2-tile stronghold (gród) stands near the map centre from the
-  start with 10 logs. It is the one log stock: woodcutters carry each log to it,
-  it pays for new houses and the palisade ring (see Palisade), and its hearth
-  and bread oven burn one log every 60 ticks as firewood (see Firewood). It is
-  also the granary (see Granary). It holds no people yet.
+  STEP-17, STEP-29). A 2×2-tile stronghold (gród) stands near the map centre from
+  the start with 10 logs. It is the one log stock: woodcutters carry each log to
+  it, it pays for new houses and the palisade ring (see Palisade), and its hearth
+  and bread oven burn one log every 60 ticks as firewood until only 5 logs are
+  left (see Firewood). It is also the granary (see Granary). It holds no people
+  yet.
 - **Historical basis**: the early Piast state was held together by a network of
   fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
   and Ostrów Lednicki. The ruler and his armed retinue (drużyna) were based in
@@ -103,11 +104,11 @@ even when the element is documented.
 
 ## Logs
 
-- **In game**: built (STEP-6, STEP-12, STEP-13, STEP-14, STEP-16). One log is
-  the ware that a woodcutter carries to the stronghold. The stronghold starts
-  with 10 logs and shows its stock on screen. A house costs 5 logs from it, the
-  palisade 2 logs per tile, and the stronghold burns 1 log every 60 ticks as
-  firewood.
+- **In game**: built (STEP-6, STEP-12, STEP-13, STEP-14, STEP-16, STEP-29).
+  One log is the ware that a woodcutter carries to the stronghold. The
+  stronghold starts with 10 logs and shows its stock on screen. A house costs 5
+  logs from it, the palisade 2 logs per tile, and the stronghold burns 1 log
+  every 60 ticks as firewood until only 5 logs are left.
 - **Historical basis**: timber was the main building material of the time, for
   houses, ramparts, palisades, bridges and roads; oak and pine were common.
 - **Evidence**: preserved timbers in stronghold ramparts, houses and bridges
@@ -218,14 +219,16 @@ even when the element is documented.
 
 ## Firewood
 
-- **In game**: built (STEP-16). The stronghold's hearth and bread oven burn one
-  log every 60 ticks; at zero logs the hearth stops.
+- **In game**: built (STEP-16, STEP-29). The stronghold's hearth and bread oven
+  burn one log every 60 ticks; the hearth goes out when only 5 logs, the price
+  of a house, are left.
 - **Historical basis**: houses and strongholds were heated, and food was
   cooked, with wood on open hearths and in clay or stone ovens.
 - **Evidence**: hearths and ovens found in houses and strongholds of the time.
-- **Invented or simplified**: the fixed rate of 60 ticks per log; burning all
-  year without seasons; firewood and building logs are the same ware; only the
-  stronghold burns wood.
+- **Invented or simplified**: the fixed rate of 60 ticks per log; the 5 logs it
+  leaves for a house, although nobody would let the fire go out to save building
+  timber; burning all year without seasons; firewood and building logs are the
+  same ware; only the stronghold burns wood.
 - **Confidence**: inferred.
 
 ## Eating

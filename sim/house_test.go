@@ -1,6 +1,10 @@
 package sim
 
-import "testing"
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
 
 func TestPlaceHouse(t *testing.T) {
 	m, err := Parse(`
@@ -64,6 +68,8 @@ func TestHouseCost(t *testing.T) {
 	w.Stronghold.Logs = HouseCost - 1
 	if err := w.PlaceHouse(Point{0, 1}); err == nil {
 		t.Error("placing a house with too few logs succeeded, want refusal")
+	} else if want := fmt.Sprintf("house costs %d logs", HouseCost); !strings.Contains(err.Error(), want) {
+		t.Errorf("refusal error = %q, want it to contain %q", err, want)
 	}
 	if len(w.Houses) != 1 || w.Stronghold.Logs != HouseCost-1 {
 		t.Errorf("%d houses and %d logs after refusal, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, HouseCost-1)
@@ -110,9 +116,9 @@ F.......
 	}
 
 	tick((TreeWood - 1) * trip) // bring in the rest of the tile
-	// Four of the five logs are burnt as firewood while he works.
-	if w.Stronghold.Logs != 1 {
-		t.Errorf("stronghold has %d logs, want 1", w.Stronghold.Logs)
+	// None is burnt as firewood: the hearth keeps the price of a house.
+	if w.Stronghold.Logs != TreeWood {
+		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, TreeWood)
 	}
 	if got := m.Tiles[near.Y*m.W+near.X]; got != Grass {
 		t.Errorf("tile %v is %d, want grass", near, got)
@@ -143,9 +149,8 @@ F....
 	for range trip {
 		w.Tick()
 	}
-	// One log is burnt as firewood at tick 60, and the hauled log replaces it.
-	if w.Stronghold.Logs != StartingLogs-HouseCost {
-		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, StartingLogs-HouseCost)
+	if want := StartingLogs - HouseCost + 1; w.Stronghold.Logs != want {
+		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, want)
 	}
 	if k.Carrying != Nothing || k.Tile != w.Stronghold.Tile {
 		t.Errorf("woodcutter on %v carrying = %v; want him at the stronghold empty-handed", k.Tile, k.Carrying)
