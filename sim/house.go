@@ -99,7 +99,8 @@ func (w *World) work(k *Worker, h *House) {
 }
 
 // haul sends k to the stronghold with a log. If no way leads there he loses the
-// log; only a map with water at the gate gets there.
+// log: water next to the ring can cut the gate or a wall tile off. The game map
+// has no such spot.
 func (w *World) haul(k *Worker) {
 	k.Path, k.Carrying = w.path(k.Tile, w.Stronghold.Tile)
 }
@@ -125,8 +126,8 @@ func (w *World) findTree(k *Worker, h *House) {
 		if k.Path, k.HasTarget = w.path(k.Tile, k.Target); k.HasTarget {
 			return
 		}
-		// Generate floods cut-off land, so every forest tile can be reached
-		// on a generated map. Only a hand-made map gets here.
+		// Generate floods cut-off land, so only a hand-made map, or water
+		// next to the closed palisade, gets here.
 	}
 	h.Stall = "no trees"
 	if k.Tile != h.Tile {
