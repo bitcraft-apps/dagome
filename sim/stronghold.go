@@ -6,11 +6,12 @@ const StrongholdSize = 2
 // StartingLogs is how many logs the stronghold holds when the world starts.
 const StartingLogs = 10
 
-// Stronghold is the seat near the map centre and the store of the log stock.
+// Stronghold is the seat near the map centre and the store of logs and grain.
 // Tile is its top-left tile; it covers StrongholdSize×StrongholdSize tiles.
 type Stronghold struct {
-	Tile Point
-	Logs int // the one log stock of the world
+	Tile  Point
+	Logs  int // the one log stock of the world
+	Grain int // the one grain stock of the world
 }
 
 // strongholdSpot is where the stronghold should stand on a 64×64 map: near the centre.

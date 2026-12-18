@@ -51,14 +51,14 @@ func TestGate(t *testing.T) {
 		}
 		// He is about to carry a log across the wall when it closes.
 		k := &w.Workers[0]
-		*k = Worker{Tile: Point{4, 2}, Path: []Point{{4, 3}, {4, 4}}, Carrying: true}
+		*k = Worker{Tile: Point{4, 2}, Path: []Point{{4, 3}, {4, 4}}, Carrying: Log}
 		// The ring surrounds the stronghold, so a log that gets there without
 		// a step on the wall came through the gate.
 		deliveries := 0
 		for i := range 1000 {
-			carrying := k.Carrying
+			carrying := k.Carrying == Log
 			w.Tick()
-			if carrying && !k.Carrying {
+			if carrying && k.Carrying == Nothing {
 				deliveries++
 				if k.Tile != w.Stronghold.Tile {
 					t.Fatalf("log put down at %v, want the stronghold", k.Tile)

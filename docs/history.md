@@ -31,12 +31,12 @@ even when the element is documented.
 ## Stronghold
 
 - **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13, STEP-14, STEP-16,
-  STEP-29). A 2×2-tile stronghold (gród) stands near the map centre from the
-  start with 10 logs. It is the one log stock: woodcutters carry each log to it,
-  it pays for new houses and the palisade ring (see Palisade), and its hearth
+  STEP-17, STEP-29). A 2×2-tile stronghold (gród) stands near the map centre from
+  the start with 10 logs. It is the one log stock: woodcutters carry each log to
+  it, it pays for new houses and the palisade ring (see Palisade), and its hearth
   and bread oven burn one log every 60 ticks as firewood until only 5 logs are
-  left (see Firewood). It holds no people yet. STEP-17 and STEP-18 make it the
-  granary.
+  left (see Firewood). It is also the granary (see Granary). It holds no people
+  yet.
 - **Historical basis**: the early Piast state was held together by a network of
   fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
   and Ostrów Lednicki. The ruler and his armed retinue (drużyna) were based in
@@ -57,13 +57,14 @@ even when the element is documented.
 
 ## House
 
-- **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13) as a house in an
-  open settlement. The player places it with a left click on any free grass
+- **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13, STEP-17) as a house in
+  an open settlement. The player places it with a left click on any free grass
   tile outside the stronghold and its palisade ring, for 5 logs from the
   stronghold stock; with fewer than 5 logs the placement is refused and the
-  screen says why. A woodcutter household lives in it and works the surrounding
-  woods: one woodcutter cuts the nearby forest and hauls each log to the
-  stronghold.
+  screen says why. One household lives in it, with a job that the player sets: a
+  new household cuts wood, and a left click on its house switches it between
+  woodcutter and farmer. One worker cuts the nearby forest (see Woods) or works
+  a field (see Field) and hauls each load to the stronghold.
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
   hearth or a clay or stone oven. A household lived, farmed and gathered wood
@@ -72,12 +73,14 @@ even when the element is documented.
 - **Evidence**: excavations of open settlements and outer baileys in Greater
   Poland, with ground-level log (corner-notched) houses and sunken-floored huts
   of the 10th century.
-- **Invented or simplified**: the house stands alone on the map instead of in
-  an open settlement with other houses; only one household member, a specialist
-  woodcutter, is shown; placement anywhere on grass outside the stronghold and
-  its palisade ring; the 5-log price and the refusal while fewer than 5 logs are
-  in stock; one tile per building; the logs are hauled to the stronghold instead
-  of being kept at the house; the house has no yard, farm or other buildings.
+- **Invented or simplified**: the house stands alone on the map instead of in an
+  open settlement with other houses; only one household member is shown; the
+  household does one job at a time, while a real one farmed and cut wood side by
+  side; the player gives it the job, and it changes at once; placement anywhere
+  on grass outside the stronghold and its palisade ring; the 5-log price and the
+  refusal while fewer than 5 logs are in stock; one tile per building; the logs
+  are hauled to the stronghold instead of being kept at the house; the house has
+  no yard, farm or other buildings.
 - **Confidence**: inferred.
 
 ## Woods
@@ -167,45 +170,51 @@ even when the element is documented.
 
 ## Granary
 
-- **In game**: queued (STEP-17, STEP-18). The stronghold holds the grain stock.
-  Farmer households carry their harvest to it, and every household eats from
-  it.
+- **In game**: the store is built (STEP-17), eating from it is queued (STEP-18).
+  The stronghold holds the grain stock and shows it on screen. Farmer households
+  carry every harvest to it. In STEP-18 every household will eat from it.
 - **Historical basis**: grain was stored in pits and in timber storehouses.
   Settlements probably owed the ruler's strongholds dues in kind.
 - **Evidence**: storage pits and finds of burnt grain at settlements and
   strongholds; 12th–13th-century documents on dues to the ruler, read back to
   the 10th century.
 - **Invented or simplified**: one shared granary for all households, while
-  households ordinarily kept their own stores; every harvest goes to the
-  stronghold.
+  households ordinarily kept their own stores; every harvest goes whole to the
+  stronghold; the store has no size limit and no losses.
 - **Confidence**: inferred.
 
 ## Field
 
-- **In game**: queued (STEP-17). A field is placed on free grass, yields grain
-  for 3 harvests and then turns back to grass. A farmer household works the
-  nearest field.
+- **In game**: built (STEP-17). The player places a field with a right click on
+  any free grass tile outside the stronghold and its palisade ring, at no cost.
+  The farmer of a household works the field nearest to his house for 600 ticks
+  per harvest and carries each harvest to the stronghold. The number over the
+  field is the harvests left; after 3 harvests it turns back to grass. With no
+  field the farmer's house shows "no field".
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
   few years, then left to rest or go back to bush while new land was cleared,
   sometimes by burning.
 - **Evidence**: ard parts and iron ard shares found in settlements;
   palaeobotanical studies of crops and weeds; the shifting, extensive farming of
   the early Middle Ages in the region.
-- **Invented or simplified**: exactly 3 harvests; the harvest rates; fields
-  placed on grass, not cleared from forest; no seasons; no fallow cycle and no regrowth to bush, as a worn-out field
-  only turns back to grass.
+- **Invented or simplified**: exactly 3 harvests; 600 ticks of work and 5 grain
+  per harvest; one tile per field; a free field with no seed grain or draught
+  animals; a farmer works it at any distance from the house; any number of
+  farmers can share a field, each bringing in his own harvest; fields placed on
+  grass, not cleared from forest; no seasons; no fallow cycle and no regrowth to
+  bush, as a worn-out field only turns back to grass.
 - **Confidence**: inferred.
 
 ## Grain
 
-- **In game**: queued (STEP-17). Grain is the ware a field yields and a
-  household eats.
+- **In game**: built (STEP-17). Grain is the ware a field yields. A farmer
+  carries one harvest, 5 grain, per trip. Households will eat it in STEP-18.
 - **Historical basis**: the main crops were millet, wheat, rye and barley, with
   oats; rye grew in importance during the period.
 - **Evidence**: charred grain and seeds from settlement and stronghold
   excavations.
-- **Invented or simplified**: one generic grain for all cereals; no threshing,
-  milling or baking.
+- **Invented or simplified**: one generic grain for all cereals; 5 grain per
+  harvest in one load; no threshing, milling or baking.
 - **Confidence**: documented.
 
 ## Firewood
