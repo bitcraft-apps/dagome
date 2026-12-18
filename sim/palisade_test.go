@@ -17,8 +17,9 @@ func TestPalisade(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// Each 60-tick step spends 2 logs on the palisade and 1 on firewood.
-		const logs = 12*(PalisadeCost+1) + HouseCost
+		// Each 60-tick step spends 2 logs on the palisade and 1 on firewood. The
+		// last tile is raised with just enough logs, before that log is burnt.
+		const logs = 11*(PalisadeCost+1) + PalisadeCost + HouseCost
 		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 3}, Logs: logs}}
 		ring := palisadeRing(m, w.Stronghold)
 		if len(ring) != 12 {
