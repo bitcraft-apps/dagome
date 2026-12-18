@@ -75,6 +75,9 @@ func TestSpeed(t *testing.T) {
 		if !reflect.DeepEqual(a.Walkers, b.Walkers) {
 			t.Error("the walkers differ")
 		}
+		if !slices.Equal(a.Palisade, b.Palisade) || a.palisadeProgress != b.palisadeProgress {
+			t.Error("the palisade differs")
+		}
 	}
 
 	t.Run("same world at every speed", func(t *testing.T) {

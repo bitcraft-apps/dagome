@@ -35,6 +35,7 @@ var (
 	houseFill      = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
 	cutterFill     = color.RGBA{0xf0, 0xf0, 0xf0, 0xff} // white
 	logFill        = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
+	palisadeFill   = color.RGBA{0x5a, 0x3a, 0x1e, 0xff} // dark brown
 )
 
 // msgFrames is how long a placement error stays on screen: 2 s at 60 frames per second.
@@ -118,6 +119,11 @@ func (g *game) Draw(screen *ebiten.Image) {
 	const ss = sim.StrongholdSize * tileSize
 	vector.FillRect(screen, sx, sy, ss, ss, strongholdFill, false)
 	vector.StrokeRect(screen, sx+0.5, sy+0.5, ss-1, ss-1, 1, outline, false) // 1 px inside the square
+	for _, p := range g.w.Palisade {
+		x, y := float32(p.X*tileSize), float32(p.Y*tileSize)
+		vector.FillRect(screen, x, y, tileSize, tileSize, palisadeFill, false)
+		vector.StrokeRect(screen, x+0.5, y+0.5, tileSize-1, tileSize-1, 1, outline, false)
+	}
 	ebitenutil.DebugPrintAt(screen, fmt.Sprint(g.w.Stronghold.Logs), int(sx), int(sy)-16)
 	for _, h := range g.w.Houses {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)

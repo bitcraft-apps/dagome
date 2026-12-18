@@ -3,6 +3,7 @@ package sim
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/fzipp/astar"
 )
@@ -20,7 +21,8 @@ type House struct {
 }
 
 // PlaceHouse adds a woodcutter house at p. It returns an error and adds nothing
-// if p is outside the map, water, forest, under the stronghold or under another house.
+// if p is outside the map, water, forest, under the stronghold or the palisade
+// ring, or under another house.
 func (w *World) PlaceHouse(p Point) error {
 	m := w.Map
 	switch {
@@ -33,6 +35,8 @@ func (w *World) PlaceHouse(p Point) error {
 	case p.X >= w.Stronghold.Tile.X && p.X < w.Stronghold.Tile.X+StrongholdSize &&
 		p.Y >= w.Stronghold.Tile.Y && p.Y < w.Stronghold.Tile.Y+StrongholdSize:
 		return errors.New("the stronghold stands here")
+	case slices.Contains(palisadeRing(m, w.Stronghold), p):
+		return errors.New("the palisade ring goes here")
 	}
 	for _, h := range w.Houses {
 		if h.Tile == p {
