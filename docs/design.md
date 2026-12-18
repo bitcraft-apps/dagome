@@ -145,7 +145,7 @@ go on.
 
 | Milestone | Steps | Playtest |
 |---|---|---|
-| 1. Food and wood work | STEP-28, STEP-30, STEP-31, STEP-18 | not yet |
+| 1. Food and wood work | STEP-28, STEP-30, STEP-31, STEP-34, STEP-18 | not yet |
 
 The next milestone is chosen after the playtest.
 

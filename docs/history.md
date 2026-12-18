@@ -191,7 +191,9 @@ even when the element is documented.
   The farmer of a household works the field nearest to his house for 600 ticks
   per harvest and carries each harvest to the stronghold. The number over the
   field is the harvests left; after 3 harvests it turns back to grass. With no
-  field the farmer's house shows "no field".
+  field the farmer's house shows "no field". Queued (STEP-34): when a field wears
+  out, the household tills a new one by itself on the free grass tile nearest to
+  its house, other than the tile just worn out.
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
   few years, then left to rest or go back to bush while new land was cleared,
   sometimes by burning.
@@ -203,7 +205,8 @@ even when the element is documented.
   animals; a farmer works it at any distance from the house; any number of
   farmers can share a field, each bringing in his own harvest; fields placed on
   grass, not cleared from forest; no seasons; no fallow cycle and no regrowth to
-  bush, as a worn-out field only turns back to grass.
+  bush, as a worn-out field only turns back to grass. In STEP-34 also: the
+  household picks the new tile, and tills it at once with no work.
 - **Confidence**: inferred.
 
 ## Grain
@@ -235,7 +238,7 @@ even when the element is documented.
 ## Eating
 
 - **In game**: queued (STEP-18). Every household takes 1 grain from the
-  stronghold granary every 400 ticks. With no grain a woodcutter household stops
+  stronghold granary every 450 ticks. With no grain a woodcutter household stops
   working until it can eat again and its house shows "no grain"; a farmer
   household keeps working. The stronghold starts with 10 grain.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
@@ -243,7 +246,7 @@ even when the element is documented.
 - **Evidence**: plant remains and animal bones from settlements; studies of the
   diet from skeletons in 10th-century cemeteries.
 - **Invented or simplified**: households eat only grain; they eat from the
-  shared granary; the 400 ticks and the 1-grain portion; the 10 grain at the
+  shared granary; the 450 ticks and the 1-grain portion; the 10 grain at the
   start; a hungry woodcutter household stops at once, while a hungry farmer
   household works on at full speed, so that the player can always end a shortage.
 - **Confidence**: inferred.
