@@ -1,0 +1,56 @@
+package sim
+
+import "slices"
+
+// FieldHarvests is how many harvests a field yields before it turns back to grass.
+const FieldHarvests = 3
+
+// HarvestTicks is how many ticks a farmer works a field for one harvest.
+const HarvestTicks = 600
+
+// HarvestGrain is how much grain one harvest brings to the stronghold.
+const HarvestGrain = 5
+
+// Field is a tilled tile. The terrain under it stays grass.
+type Field struct {
+	Tile     Point
+	Harvests int // harvests left
+}
+
+// PlaceField adds a field at p. It returns an error and adds nothing if p is not free grass.
+func (w *World) PlaceField(p Point) error {
+	if err := w.checkFree(p); err != nil {
+		return err
+	}
+	w.Fields = append(w.Fields, Field{Tile: p, Harvests: FieldHarvests})
+	return nil
+}
+
+// farm moves k, the farmer of house h, one tick forward at the end of his path:
+// work the field he stands on and carry the harvest away, or look for a field.
+func (w *World) farm(k *Worker, h *House) {
+	i := slices.IndexFunc(w.Fields, func(f Field) bool { return f.Tile == k.Target })
+	if !k.Working() || i < 0 { // another farmer may have worn it out
+		w.findWork(k, h)
+		return
+	}
+	if k.Work++; k.Work < HarvestTicks {
+		return
+	}
+	k.Work = 0
+	if w.Fields[i].Harvests--; w.Fields[i].Harvests == 0 {
+		w.Fields = slices.Delete(w.Fields, i, i+1)
+	}
+	w.haul(k, Grain)
+}
+
+// nearestField returns the field nearest to house h. On a tie the one placed
+// first wins.
+func (w *World) nearestField(h *House) (p Point, ok bool) {
+	for _, f := range w.Fields {
+		if !ok || manhattan(h.Tile, f.Tile) < manhattan(h.Tile, p) {
+			p, ok = f.Tile, true
+		}
+	}
+	return p, ok
+}

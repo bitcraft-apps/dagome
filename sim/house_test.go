@@ -105,7 +105,7 @@ F.......
 	if got := m.Wood[near.Y*m.W+near.X]; got != TreeWood-1 {
 		t.Errorf("wood on %v = %d, want %d", near, got, TreeWood-1)
 	}
-	if w.Stronghold.Logs != 1 || k.Carrying || k.Tile != w.Stronghold.Tile {
+	if w.Stronghold.Logs != 1 || k.Carrying != Nothing || k.Tile != w.Stronghold.Tile {
 		t.Errorf("stronghold has %d logs, woodcutter on %v carrying = %v; want 1 log, him at the stronghold empty-handed", w.Stronghold.Logs, k.Tile, k.Carrying)
 	}
 
@@ -147,7 +147,7 @@ F....
 	if w.Stronghold.Logs != StartingLogs-HouseCost {
 		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, StartingLogs-HouseCost)
 	}
-	if k.Carrying || k.Tile != w.Stronghold.Tile {
+	if k.Carrying != Nothing || k.Tile != w.Stronghold.Tile {
 		t.Errorf("woodcutter on %v carrying = %v; want him at the stronghold empty-handed", k.Tile, k.Carrying)
 	}
 }

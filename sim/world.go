@@ -40,12 +40,13 @@ type Walker struct {
 	Goals    int     // goals reached so far
 }
 
-// World is the map, the stronghold, the houses and everything that moves on it.
+// World is the map, the stronghold, the houses, the fields and everything that moves on it.
 type World struct {
 	Map              Map
 	Stronghold       Stronghold
 	Houses           []House
 	Workers          []Worker // one per house, in the same order
+	Fields           []Field
 	Walkers          []Walker
 	Speed            Speed   // ticks per frame
 	Palisade         []Point // built palisade tiles around the stronghold
