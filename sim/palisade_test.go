@@ -17,7 +17,8 @@ func TestPalisade(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		const logs = 12 * PalisadeCost
+		// Each 60-tick step spends 2 logs on the palisade and 1 on firewood.
+		const logs = 12 * (PalisadeCost + 1)
 		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 3}, Logs: logs}}
 		ring := palisadeRing(m, w.Stronghold)
 		if len(ring) != 12 {
@@ -27,14 +28,14 @@ func TestPalisade(t *testing.T) {
 			for range PalisadeTicks - 1 {
 				w.Tick()
 			}
-			if len(w.Palisade) != i || w.Stronghold.Logs != logs-i*PalisadeCost {
+			if len(w.Palisade) != i || w.Stronghold.Logs != logs-i*(PalisadeCost+1) {
 				t.Fatalf("before tile %d: %d tiles and %d logs, want %d tiles and %d logs",
-					i, len(w.Palisade), w.Stronghold.Logs, i, logs-i*PalisadeCost)
+					i, len(w.Palisade), w.Stronghold.Logs, i, logs-i*(PalisadeCost+1))
 			}
 			w.Tick()
-			if len(w.Palisade) != i+1 || w.Palisade[i] != want || w.Stronghold.Logs != logs-(i+1)*PalisadeCost {
+			if len(w.Palisade) != i+1 || w.Palisade[i] != want || w.Stronghold.Logs != logs-(i+1)*(PalisadeCost+1) {
 				t.Fatalf("after tile %d: %v and %d logs, want tile %v and %d logs",
-					i, w.Palisade, w.Stronghold.Logs, want, logs-(i+1)*PalisadeCost)
+					i, w.Palisade, w.Stronghold.Logs, want, logs-(i+1)*(PalisadeCost+1))
 			}
 		}
 	})
@@ -56,7 +57,7 @@ func TestPalisade(t *testing.T) {
 		if len(ring) != 11 {
 			t.Fatalf("ring has %d land tiles, want 11", len(ring))
 		}
-		w.Stronghold.Logs = len(ring) * PalisadeCost
+		w.Stronghold.Logs = len(ring) * (PalisadeCost + 1) // palisade plus firewood
 		for range len(ring) * PalisadeTicks {
 			w.Tick()
 		}
@@ -85,9 +86,10 @@ func TestPalisade(t *testing.T) {
 		for range 5 * PalisadeTicks {
 			w.Tick()
 		}
-		if len(w.Palisade) != 0 || w.Stronghold.Logs != PalisadeCost-1 {
-			t.Errorf("%d tiles and %d logs, want no tiles and %d logs",
-				len(w.Palisade), w.Stronghold.Logs, PalisadeCost-1)
+		// The single log is burnt as firewood, and the palisade still waits.
+		if len(w.Palisade) != 0 || w.Stronghold.Logs != 0 {
+			t.Errorf("%d tiles and %d logs, want no tiles and 0 logs",
+				len(w.Palisade), w.Stronghold.Logs)
 		}
 	})
 }
