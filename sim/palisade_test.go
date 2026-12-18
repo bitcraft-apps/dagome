@@ -40,6 +40,10 @@ func TestPalisade(t *testing.T) {
 					i, w.Palisade, w.Stronghold.Logs, want, left)
 			}
 		}
+		w.Stronghold.Logs = logs // enough to get past the stock check
+		if n := testing.AllocsPerRun(10, w.buildPalisade); n != 0 {
+			t.Errorf("buildPalisade allocates %v times per call, want 0: the ring is computed once", n)
+		}
 	})
 
 	t.Run("skips water", func(t *testing.T) {

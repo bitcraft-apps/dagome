@@ -53,6 +53,7 @@ type World struct {
 	rng              *rand.Rand
 	palisadeProgress int     // ticks spent on the next palisade tile
 	firewoodProgress int     // ticks spent on the next log burnt as firewood
+	ring             []Point // all palisade tiles, built or not; nil until palisadeRing computes it
 	wall             []Point // palisade tiles that block walkers; none until the ring is complete
 }
 
