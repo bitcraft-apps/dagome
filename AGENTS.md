@@ -9,6 +9,9 @@ Stack: Go and Ebitengine v2. Run the game with `go run .`.
 
 - The core is to watch the economy work. Long-term decisions, not fast clicks.
 - No flag roads. Carriers walk freely over the land.
+- The game must be fun, not only correct. `docs/design.md` defines the core fun, the
+  closed MVP scope and the design rules. Read it before you plan or change a game
+  rule, ware, building or number. Anything outside its scope goes on its Later list.
 - Start with a small economy. Add wares and chains only when the core is fun.
 - Hard requirement: mechanics, wares, buildings and chains must be historically
   correct for the Piast era (c. 920s–990s). No anachronisms (for example, no
@@ -39,6 +42,8 @@ Stack: Go and Ebitengine v2. Run the game with `go run .`.
 - Steps are tracked in Backlog.md (`backlog/`). One task = one step = one commit = one PR.
   The board of main is published at https://bitcraft-apps.github.io/dagome/backlog/.
 - If `backlog` is not on `PATH`, run `npx -y backlog.md <command>` instead.
+- Before you create or rescope a task, read and follow
+  `.agents/skills/dagome-steps/SKILL.md`. It holds the design review.
 - Acceptance criterion #1 of each task is its headless test.
 - Close the task in the same commit as the code:
   `backlog task edit STEP-n -s Done --check-ac 1 …`.

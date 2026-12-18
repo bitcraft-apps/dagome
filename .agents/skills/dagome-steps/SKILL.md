@@ -11,6 +11,26 @@ it shows as `npx -y backlog.md <command>`. That guide holds the general
 workflow: search for an existing task first, and create one only if none covers
 the work.
 
+## Design review
+
+A task that adds or changes a game rule, ware, building or number gets a design
+review before it is created. A bug fix that restores the intended rule, a
+refactor, a tool and a test do not.
+
+1. Read `docs/design.md`, `docs/history.md`, the open tasks and the constants in
+   `sim`. Judge the whole game, not the one change.
+2. If the task adds a feature and the last finished milestone has no recorded
+   playtest, stop and ask the user to play first.
+3. Answer the design review questions in `docs/design.md` with real numbers from
+   `sim`, and show the answers to the user.
+4. If an answer fails, do not create the task. Propose a smaller or different
+   change, or the Later list. The user decides.
+5. Put the decision the player gets, and how a shortage is seen and fixed, in the
+   task description. When the change can stall the economy, add an acceptance
+   criterion with a headless test that the player can recover.
+
+## Write the task
+
 A Dagome step, on top of that guide:
 
 - is one change a player or a test can observe; when it needs two subsystems,
