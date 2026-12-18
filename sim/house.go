@@ -3,8 +3,7 @@ package sim
 import (
 	"errors"
 	"fmt"
-
-	"github.com/fzipp/astar"
+	"slices"
 )
 
 // HouseKind tells what a house does. Woodcutter is the only kind for now.
@@ -23,8 +22,9 @@ type House struct {
 }
 
 // PlaceHouse adds a woodcutter house at p for HouseCost logs. It returns an error
-// and adds nothing if p is outside the map, water, forest, under the stronghold,
-// under another house, or if the stronghold has fewer than HouseCost logs.
+// and adds nothing if p is outside the map, water, forest, under the stronghold
+// or the palisade ring, under another house, or if the stronghold has fewer than
+// HouseCost logs.
 func (w *World) PlaceHouse(p Point) error {
 	m := w.Map
 	switch {
@@ -37,6 +37,8 @@ func (w *World) PlaceHouse(p Point) error {
 	case p.X >= w.Stronghold.Tile.X && p.X < w.Stronghold.Tile.X+StrongholdSize &&
 		p.Y >= w.Stronghold.Tile.Y && p.Y < w.Stronghold.Tile.Y+StrongholdSize:
 		return errors.New("the stronghold stands here")
+	case slices.Contains(palisadeRing(m, w.Stronghold), p):
+		return errors.New("the palisade ring goes here")
 	}
 	for _, h := range w.Houses {
 		if h.Tile == p {
@@ -98,18 +100,23 @@ func (w *World) work(k *Worker, h *House) {
 		if m.Wood[i]--; m.Wood[i] == 0 {
 			m.Tiles[i] = Grass
 		}
-		// He found a path from the house to here, so the way to the stronghold exists.
-		if p := astar.FindPath(m, k.Tile, w.Stronghold.Tile, step, manhattan); p != nil {
-			k.Path, k.Carrying = p[1:], true
-		}
+		w.haul(k)
 	default:
 		w.findTree(k, h)
 	}
 }
 
+// haul sends k to the stronghold with a log. If no way leads there he loses the
+// log: water next to the ring can cut the gate or a wall tile off. The game map
+// has no such spot.
+func (w *World) haul(k *Worker) {
+	k.Path, k.Carrying = w.path(k.Tile, w.Stronghold.Tile)
+}
+
 // findTree sets k's target to the nearest forest tile with wood within
-// WorkRange of house h and his path to it. On a tie the lowest Y, then the
-// lowest X wins. With no such tile he walks home and h stalls with "no trees".
+// WorkRange of house h, not under the closed palisade, and his path to it. On a
+// tie the lowest Y, then the lowest X wins. With no such tile he walks home and
+// h stalls with "no trees".
 func (w *World) findTree(k *Worker, h *House) {
 	m := w.Map
 	k.HasTarget, k.Path, k.Chop, h.Stall = false, nil, 0, ""
@@ -118,24 +125,20 @@ func (w *World) findTree(k *Worker, h *House) {
 		r := WorkRange - abs(y-h.Tile.Y)
 		for x := max(h.Tile.X-r, 0); x <= min(h.Tile.X+r, m.W-1); x++ {
 			p := Point{x, y}
-			if d := manhattan(k.Tile, p); m.Wood[y*m.W+x] > 0 && (!k.HasTarget || d < best) {
+			if d := manhattan(k.Tile, p); m.Wood[y*m.W+x] > 0 && !w.walled(p) && (!k.HasTarget || d < best) {
 				k.Target, k.HasTarget, best = p, true, d
 			}
 		}
 	}
 	if k.HasTarget {
-		if p := astar.FindPath(m, k.Tile, k.Target, step, manhattan); p != nil {
-			k.Path = p[1:]
+		if k.Path, k.HasTarget = w.path(k.Tile, k.Target); k.HasTarget {
 			return
 		}
-		// Generate floods cut-off land, so every forest tile can be reached
-		// on a generated map. Only a hand-made map gets here.
-		k.HasTarget = false
+		// Generate floods cut-off land, so only a hand-made map, or water
+		// next to the closed palisade, gets here.
 	}
 	h.Stall = "no trees"
 	if k.Tile != h.Tile {
-		if p := astar.FindPath(m, k.Tile, h.Tile, step, manhattan); p != nil {
-			k.Path = p[1:]
-		}
+		k.Path, _ = w.path(k.Tile, h.Tile)
 	}
 }

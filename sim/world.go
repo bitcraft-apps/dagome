@@ -3,8 +3,6 @@ package sim
 import (
 	"iter"
 	"math/rand/v2"
-
-	"github.com/fzipp/astar"
 )
 
 // Point is a tile position on the map.
@@ -44,13 +42,16 @@ type Walker struct {
 
 // World is the map, the stronghold, the houses and everything that moves on it.
 type World struct {
-	Map        Map
-	Stronghold Stronghold
-	Houses     []House
-	Workers    []Worker // one per house, in the same order
-	Walkers    []Walker
-	Speed      Speed // ticks per frame
-	rng        *rand.Rand
+	Map              Map
+	Stronghold       Stronghold
+	Houses           []House
+	Workers          []Worker // one per house, in the same order
+	Walkers          []Walker
+	Speed            Speed   // ticks per frame
+	Palisade         []Point // built palisade tiles around the stronghold
+	rng              *rand.Rand
+	palisadeProgress int     // ticks spent on the next palisade tile
+	wall             []Point // palisade tiles that block walkers; none until the ring is complete
 }
 
 // Generate makes a w×h map: grass with about 10% water and 20% forest in blobs.
@@ -151,7 +152,7 @@ func (m Map) Neighbours(p Point) iter.Seq[Point] {
 
 func (w *World) randomWalkable() Point {
 	for {
-		if p := (Point{w.rng.IntN(w.Map.W), w.rng.IntN(w.Map.H)}); w.Map.Walkable(p) {
+		if p := (Point{w.rng.IntN(w.Map.W), w.rng.IntN(w.Map.H)}); w.Map.Walkable(p) && !w.walled(p) {
 			return p
 		}
 	}
@@ -199,11 +200,10 @@ func (w *World) Tick() {
 	for i := range w.Workers {
 		w.work(&w.Workers[i], &w.Houses[i])
 	}
+	w.buildPalisade()
 }
 
 // newGoal picks a random walkable goal and asks A* for a path to it.
 func (w *World) newGoal(wk *Walker) {
-	if p := astar.FindPath(w.Map, wk.Tile, w.randomWalkable(), step, manhattan); p != nil {
-		wk.Path = p[1:]
-	}
+	wk.Path, _ = w.path(wk.Tile, w.randomWalkable())
 }

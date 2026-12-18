@@ -30,11 +30,11 @@ even when the element is documented.
 
 ## Stronghold
 
-- **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13). A 2×2-tile
+- **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13, STEP-14). A 2×2-tile
   stronghold (gród) stands near the map centre from the start with 10 logs. It
-  is the one log stock: woodcutters carry each log to it and new houses are
-  paid from it. It holds no people yet. STEP-16 burns firewood in it and
-  STEP-17 and STEP-18 make it the granary.
+  is the one log stock: woodcutters carry each log to it, and it pays for new
+  houses and the palisade ring (see Palisade). It holds no people yet. STEP-16
+  burns firewood in it and STEP-17 and STEP-18 make it the granary.
 - **Historical basis**: the early Piast state was held together by a network of
   fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
   and Ostrów Lednicki. The ruler and his armed retinue (drużyna) were based in
@@ -49,18 +49,19 @@ even when the element is documented.
 - **Invented or simplified**: the stronghold stands from the start instead of
   being built; it is 2×2 tiles, far smaller than a real stronghold with its
   ramparts; it stands near the map centre; it starts with 10 logs; its store is
-  the one pool for every household's logs (see Logs); it has no rampart, outer
-  bailey (podgrodzie) or inhabitants.
+  the one pool for every household's logs (see Logs); it has no earth-and-timber
+  rampart, outer bailey (podgrodzie) or inhabitants.
 - **Confidence**: documented.
 
 ## House
 
 - **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13) as a house in an
   open settlement. The player places it with a left click on any free grass
-  tile for 5 logs from the stronghold stock; with fewer than 5 logs the
-  placement is refused and the screen says why. A woodcutter household lives
-  in it and works the surrounding woods: one woodcutter cuts the nearby forest
-  and hauls each log to the stronghold.
+  tile outside the stronghold and its palisade ring, for 5 logs from the
+  stronghold stock; with fewer than 5 logs the placement is refused and the
+  screen says why. A woodcutter household lives in it and works the surrounding
+  woods: one woodcutter cuts the nearby forest and hauls each log to the
+  stronghold.
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
   hearth or a clay or stone oven. A household lived, farmed and gathered wood
@@ -71,10 +72,10 @@ even when the element is documented.
   of the 10th century.
 - **Invented or simplified**: the house stands alone on the map instead of in
   an open settlement with other houses; only one household member, a specialist
-  woodcutter, is shown; placement anywhere on grass; the 5-log price and the
-  refusal while fewer than 5 logs are in stock; one tile per building; the logs
-  are hauled to the stronghold instead of being kept at the house; the house
-  has no yard, farm or other buildings.
+  woodcutter, is shown; placement anywhere on grass outside the stronghold and
+  its palisade ring; the 5-log price and the refusal while fewer than 5 logs are
+  in stock; one tile per building; the logs are hauled to the stronghold instead
+  of being kept at the house; the house has no yard, farm or other buildings.
 - **Confidence**: inferred.
 
 ## Woods
@@ -98,11 +99,10 @@ even when the element is documented.
 
 ## Logs
 
-- **In game**: built (STEP-6, STEP-12, STEP-13). One log is the ware that a
-  woodcutter carries to the stronghold. The stronghold starts with 10 logs and
-  shows its stock on screen. A house costs 5 logs from the stock; with fewer
-  than 5 logs its placement is refused. STEP-14 builds the palisade from logs
-  and STEP-16 burns them as firewood.
+- **In game**: built (STEP-6, STEP-12, STEP-13, STEP-14). One log is the ware
+  that a woodcutter carries to the stronghold. The stronghold starts with 10
+  logs and shows its stock on screen. A house costs 5 logs from it and the
+  palisade 2 logs per tile. STEP-16 burns logs as firewood.
 - **Historical basis**: timber was the main building material of the time, for
   houses, ramparts, palisades, bridges and roads; oak and pine were common.
 - **Evidence**: preserved timbers in stronghold ramparts, houses and bridges
@@ -131,9 +131,11 @@ even when the element is documented.
 
 ## Palisade
 
-- **In game**: queued (STEP-14). A 12-tile ring around the stronghold is raised
-  one tile at a time while the stronghold has logs, for 2 logs per tile, and
-  skips water.
+- **In game**: built (STEP-14). A 12-tile ring around the stronghold's 2×2
+  tiles is raised automatically, one tile every 60 ticks, spending 2 logs per
+  tile while the stronghold has logs and skipping water tiles. The wall appears
+  tile by tile on screen. The complete ring blocks walkers except at the gate
+  (see Gate).
 - **Historical basis**: Piast strongholds were defended by earth-and-timber
   ramparts built from timber boxes or hooked log frames filled with earth and
   stone, with a wooden breastwork on top. A palisade alone stands for this
@@ -141,19 +143,22 @@ even when the element is documented.
 - **Evidence**: excavated rampart sections of Gniezno, Poznań, Giecz and other
   Greater Poland strongholds, with dated timbers.
 - **Invented or simplified**: a single palisade instead of an earth-and-timber
-  rampart; it is built automatically; the 12-tile ring; 2 logs per tile; no
-  work force and no earth or stone.
+  rampart; it is built automatically; the 12-tile ring; 2 logs per tile; 60
+  ticks per tile; no work force and no earth or stone.
 - **Confidence**: inferred.
 
 ## Gate
 
-- **In game**: queued (STEP-15). With the palisade complete, walkers path
-  around it and pass only through a fixed two-tile gate on the south side.
+- **In game**: built (STEP-15). Once the palisade ring is complete, walkers
+  path around it and pass only through a fixed two-tile gate on the south side.
+  The gate is raised with the ring, at the same price per tile. Trees under the
+  closed wall are no longer cut.
 - **Historical basis**: strongholds were entered through one or a few gates,
   often a timber-lined passage through the rampart.
 - **Evidence**: gate passages found in excavated strongholds of the time.
 - **Invented or simplified**: the gate is always on the south side, is two
-  tiles wide and stands in line with the stronghold; it cannot be closed.
+  tiles wide and stands in line with the stronghold; it cannot be closed; the
+  palisade blocks nobody until its last tile stands.
 - **Confidence**: documented.
 
 ## Granary
