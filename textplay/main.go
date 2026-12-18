@@ -154,26 +154,29 @@ func drawMap(b *strings.Builder, w *sim.World) {
 	}
 }
 
-// workers returns one line for each worker. The window draws all workers alike,
-// so the lines are sorted, not in the order of the houses, which would tell who
-// lives where. Of workers in exactly the same spot it shows only the last one,
-// as the window draws it over the others.
+// workers returns one line for each worker, and one for the wood left on each
+// tile where a woodcutter chops. The window draws all workers alike, so the lines
+// are sorted, not in the order of the houses, which would tell who lives where.
+// Of workers drawn in exactly the same spot only the last one shows; the wood
+// left stands above the tile, so no worker hides it.
 func workers(w *sim.World) []string {
-	type spot struct {
-		tile, next sim.Point
-		progress   int
-	}
-	lines := map[spot]string{}
+	spots := map[sim.Point]string{} // by the drawn position, in steps of 1/TicksPerTile tile
+	wood := map[sim.Point]int{}
 	for i, k := range w.Workers {
-		s := spot{tile: k.Tile, next: k.Tile, progress: k.Progress}
+		spot := sim.Point{X: k.Tile.X * sim.TicksPerTile, Y: k.Tile.Y * sim.TicksPerTile}
 		if len(k.Path) > 0 {
-			s.next = k.Path[0]
+			spot.X += k.Progress * (k.Path[0].X - k.Tile.X)
+			spot.Y += k.Progress * (k.Path[0].Y - k.Tile.Y)
 		}
-		line := fmt.Sprintf("worker %d,%d: carries %s", k.Tile.X, k.Tile.Y, loads[k.Carrying])
+		spots[spot] = fmt.Sprintf("worker %d,%d: carries %s\n", k.Tile.X, k.Tile.Y, loads[k.Carrying])
 		if k.Working() && w.Houses[i].Kind == sim.Woodcutter {
-			line += fmt.Sprintf(", wood left %d", w.Map.Wood[k.Tile.Y*w.Map.W+k.Tile.X])
+			wood[k.Tile] = w.Map.Wood[k.Tile.Y*w.Map.W+k.Tile.X]
 		}
-		lines[s] = line + "\n"
 	}
-	return slices.Sorted(maps.Values(lines))
+	lines := slices.Collect(maps.Values(spots))
+	for p, n := range wood {
+		lines = append(lines, fmt.Sprintf("wood left at %d,%d: %d\n", p.X, p.Y, n))
+	}
+	slices.Sort(lines)
+	return lines
 }

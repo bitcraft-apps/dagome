@@ -66,9 +66,9 @@ F.......
 		Workers: []sim.Worker{
 			{Tile: sim.Point{X: 5, Y: 4}, Carrying: sim.Log},
 			{Tile: sim.Point{X: 5, Y: 2}, Carrying: sim.Grain},
-			// Two woodcutters at the same tree look like one.
+			// The second covers the first, but not the wood left on the tile.
 			{HasTarget: true},
-			{HasTarget: true},
+			{Path: []sim.Point{{X: 1, Y: 0}}, Carrying: sim.Log},
 		},
 	}
 	const want = `logs 7
@@ -85,7 +85,8 @@ house 0,4: woodcutter, no trees
 house 7,2: farmer
 house 0,2: woodcutter
 house 1,2: woodcutter
-worker 0,0: carries nothing, wood left 5
+wood left at 0,0: 5
+worker 0,0: carries a log
 worker 5,2: carries grain
 worker 5,4: carries a log
 `
