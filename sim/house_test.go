@@ -1,6 +1,10 @@
 package sim
 
-import "testing"
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
 
 func TestPlaceHouse(t *testing.T) {
 	m, err := Parse(`
@@ -64,6 +68,8 @@ func TestHouseCost(t *testing.T) {
 	w.Stronghold.Logs = HouseCost - 1
 	if err := w.PlaceHouse(Point{0, 1}); err == nil {
 		t.Error("placing a house with too few logs succeeded, want refusal")
+	} else if want := fmt.Sprintf("house costs %d logs", HouseCost); !strings.Contains(err.Error(), want) {
+		t.Errorf("refusal error = %q, want it to contain %q", err, want)
 	}
 	if len(w.Houses) != 1 || w.Stronghold.Logs != HouseCost-1 {
 		t.Errorf("%d houses and %d logs after refusal, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, HouseCost-1)
