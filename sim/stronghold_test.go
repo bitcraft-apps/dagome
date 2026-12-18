@@ -2,13 +2,13 @@ package sim
 
 import "testing"
 
-// checkOnLand fails the test if any stronghold tile is not walkable land.
-func checkOnLand(t *testing.T, m Map, s Stronghold) {
+// checkOnGrass fails the test if any stronghold tile is not grass.
+func checkOnGrass(t *testing.T, m Map, s Stronghold) {
 	t.Helper()
 	for dy := range StrongholdSize {
 		for dx := range StrongholdSize {
-			if p := (Point{s.Tile.X + dx, s.Tile.Y + dy}); !m.Walkable(p) {
-				t.Errorf("stronghold tile %v is not walkable land", p)
+			if p := (Point{s.Tile.X + dx, s.Tile.Y + dy}); m.Tiles[p.Y*m.W+p.X] != Grass {
+				t.Errorf("stronghold tile %v is not grass", p)
 			}
 		}
 	}
@@ -20,9 +20,9 @@ func TestStrongholdPosition(t *testing.T) {
 	}
 }
 
-func TestStrongholdOnLand(t *testing.T) {
+func TestStrongholdOnGrass(t *testing.T) {
 	w := NewWorld(seed)
-	checkOnLand(t, w.Map, w.Stronghold)
+	checkOnGrass(t, w.Map, w.Stronghold)
 }
 
 func TestStrongholdAvoidsWater(t *testing.T) {
@@ -39,5 +39,40 @@ func TestStrongholdAvoidsWater(t *testing.T) {
 	if !ok {
 		t.Fatal("PlaceStronghold found no spot")
 	}
-	checkOnLand(t, m, s)
+	checkOnGrass(t, m, s)
+}
+
+func TestStrongholdAvoidsForest(t *testing.T) {
+	m, err := Parse(`
+FF..
+FF..
+..FF
+..FF
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, ok := PlaceStronghold(m, Point{0, 0}) // the wanted spot is forest
+	if !ok {
+		t.Fatal("PlaceStronghold found no spot")
+	}
+	checkOnGrass(t, m, s)
+	if want := (Point{2, 0}); s.Tile != want {
+		t.Errorf("stronghold at %v, want %v", s.Tile, want)
+	}
+}
+
+func TestStrongholdRefusesWithoutGrass(t *testing.T) {
+	m, err := Parse(`
+FFFF
+FFFF
+FFFF
+FFFF
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s, ok := PlaceStronghold(m, Point{0, 0}); ok {
+		t.Errorf("PlaceStronghold placed at %v on a forest map, want refusal", s.Tile)
+	}
 }
