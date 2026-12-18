@@ -6,15 +6,16 @@ import (
 )
 
 // closingWorld returns a world on the land map s with a stronghold at p. Its
-// logs pay for the palisade ring and one house, and leave the HouseCost logs that
-// the palisade keeps. The next tick raises the last tile of the ring.
+// logs pay for the palisade ring, the firewood burnt meanwhile and one house, and
+// leave the HouseCost logs that the palisade keeps. The next tick raises the last
+// tile of the ring.
 func closingWorld(t *testing.T, s string, p Point) *World {
 	t.Helper()
 	m, err := Parse(s)
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*PalisadeCost + 2*HouseCost}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*(PalisadeCost+1) + 2*HouseCost}}
 	for range 12*PalisadeTicks - 1 {
 		w.Tick()
 	}
@@ -53,21 +54,25 @@ func TestGate(t *testing.T) {
 		*k = Worker{Tile: Point{4, 2}, Path: []Point{{4, 3}, {4, 4}}, Carrying: true}
 		// The ring surrounds the stronghold, so a log that gets there without
 		// a step on the wall came through the gate.
+		deliveries := 0
 		for i := range 1000 {
-			logs := w.Stronghold.Logs
+			carrying := k.Carrying
 			w.Tick()
-			if w.Stronghold.Logs > logs && k.Tile != w.Stronghold.Tile {
-				t.Fatalf("log put down at %v, want the stronghold", k.Tile)
+			if carrying && !k.Carrying {
+				deliveries++
+				if k.Tile != w.Stronghold.Tile {
+					t.Fatalf("log put down at %v, want the stronghold", k.Tile)
+				}
 			}
 			if onWall(w, k.Tile) {
 				t.Fatalf("woodcutter on wall tile %v", k.Tile)
 			}
-			if i == 100 && w.Stronghold.Logs != HouseCost+1 {
-				t.Errorf("stronghold has %d logs, want %d: the 1 he carried is missing", w.Stronghold.Logs, HouseCost+1)
+			if i == 100 && deliveries != 1 {
+				t.Errorf("%d logs delivered after closing, want the 1 he carried", deliveries)
 			}
 		}
-		if w.Stronghold.Logs < HouseCost+3 {
-			t.Errorf("stronghold has %d logs, want at least %d", w.Stronghold.Logs, HouseCost+3)
+		if deliveries < 3 {
+			t.Errorf("%d logs delivered, want at least 3", deliveries)
 		}
 	})
 
@@ -97,7 +102,7 @@ func TestGate(t *testing.T) {
 	t.Run("generated map", func(t *testing.T) {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		w.Stronghold.Logs = 12*PalisadeCost + HouseCost
+		w.Stronghold.Logs = 12*(PalisadeCost+1) + HouseCost
 		for range 12 * PalisadeTicks {
 			w.Tick()
 		}
