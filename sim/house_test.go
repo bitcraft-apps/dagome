@@ -149,7 +149,7 @@ F.......
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{6, 6}, Logs: HouseCost}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{6, 6}, Logs: HouseCost, Grain: StartingGrain}}
 	w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
 	if err := w.PlaceHouse(Point{2, 2}); err != nil {
 		t.Fatal(err)
@@ -258,7 +258,7 @@ func TestWoodcutterRange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 4}, Logs: HouseCost}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 4}, Logs: HouseCost, Grain: StartingGrain}}
 	house, far, near := Point{1, 1}, Point{5, 5}, Point{3, 3} // far is 8 tiles away, near is 4
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)

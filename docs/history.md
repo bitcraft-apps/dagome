@@ -31,12 +31,13 @@ even when the element is documented.
 ## Stronghold
 
 - **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13, STEP-14, STEP-16,
-  STEP-17, STEP-28, STEP-29). A 2×2-tile stronghold (gród) stands near the map
-  centre from the start with 10 logs. It is the one log stock: woodcutters carry
-  each log to it, it pays for new houses and the palisade ring (see Palisade),
-  and its hearth and bread oven burn one log every 120 ticks as firewood until
-  only 5 logs are left (see Firewood). It is also the granary (see Granary). It
-  holds no people yet.
+  STEP-17, STEP-18, STEP-28, STEP-29). A 2×2-tile stronghold (gród) stands near
+  the map centre from the start with 10 logs and 10 grain. It is the one log
+  stock: woodcutters carry each log to it, it pays for new houses and the
+  palisade ring (see Palisade), and its hearth and bread oven burn one log every
+  120 ticks as firewood until only 5 logs are left (see Firewood). It is also
+  the granary every household eats from (see Granary and Eating). It holds no
+  people yet.
 - **Historical basis**: the early Piast state was held together by a network of
   fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
   and Ostrów Lednicki. The ruler and his armed retinue (drużyna) were based in
@@ -58,9 +59,10 @@ even when the element is documented.
 
 ## House
 
-- **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13, STEP-17, STEP-30) as a
-  house in an open settlement. The player places it with a left click on any
-  free grass tile outside the stronghold and its palisade ring, for 5 logs from
+- **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13, STEP-17, STEP-18,
+  STEP-30) as a house in an open settlement. The player places it with a left
+  click on any free grass tile outside the stronghold and its palisade ring, for
+  5 logs from
   the stronghold stock; with fewer than 5 logs the placement is refused and the
   screen says why. A placement is also refused, with the reason on screen, when
   less than 5 reachable wood stands within 6 tiles of the tile and no woodcutter
@@ -69,8 +71,11 @@ even when the element is documented.
   One household lives in it, with a job that the player sets: a new household
   cuts wood, and a left click on its house switches it between woodcutter and
   farmer. One worker cuts the nearby forest (see Woods) or works a field (see
-  Field) and hauls each load to the stronghold. A house whose trees run out
-  later still stalls with "no trees".
+  Field) and hauls each load to the stronghold. Each household eats 1 grain
+  from the stronghold granary every 450 ticks; a woodcutter household with no
+  grain stops working and its house shows "no grain", while a farmer household
+  keeps working (see Eating). A house whose trees run out later still stalls
+  with "no trees".
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
   hearth or a clay or stone oven. A household lived, farmed and gathered wood
@@ -89,7 +94,8 @@ even when the element is documented.
   much wood in range, which has no historical source and only prevents a dead
   end; counting wood shared with another house in full; one tile per building;
   the logs are hauled to the stronghold instead of being kept at the house; the
-  house has no yard, farm or other buildings.
+  house has no yard, farm or other buildings; eating from the shared granary and
+  stalling at once with no grain (see Eating).
 - **Confidence**: inferred.
 
 ## Woods
@@ -180,9 +186,10 @@ even when the element is documented.
 
 ## Granary
 
-- **In game**: the store is built (STEP-17), eating from it is queued (STEP-18).
-  The stronghold holds the grain stock and shows it on screen. Farmer households
-  carry every harvest to it. In STEP-18 every household will eat from it.
+- **In game**: built (STEP-17, STEP-18). The stronghold holds the grain stock and
+  shows it on screen, starting with 10 grain. Farmer households carry every
+  harvest to it, and every household eats 1 grain from it every 450 ticks (see
+  Eating).
 - **Historical basis**: grain was stored in pits and in timber storehouses.
   Settlements probably owed the ruler's strongholds dues in kind.
 - **Evidence**: storage pits and finds of burnt grain at settlements and
@@ -190,7 +197,8 @@ even when the element is documented.
   the 10th century.
 - **Invented or simplified**: one shared granary for all households, while
   households ordinarily kept their own stores; every harvest goes whole to the
-  stronghold; the store has no size limit and no losses.
+  stronghold; the 10 grain at the start; the store has no size limit and no
+  losses.
 - **Confidence**: inferred.
 
 ## Field
@@ -222,8 +230,10 @@ even when the element is documented.
 
 ## Grain
 
-- **In game**: built (STEP-17). Grain is the ware a field yields. A farmer
-  carries one harvest, 5 grain, per trip. Households will eat it in STEP-18.
+- **In game**: built (STEP-17, STEP-18). Grain is the ware a field yields and
+  the food every household eats. A farmer carries one harvest, 5 grain, per trip
+  to the stronghold granary, and every household takes 1 grain from it every 450
+  ticks (see Eating).
 - **Historical basis**: the main crops were millet, wheat, rye and barley, with
   oats; rye grew in importance during the period.
 - **Evidence**: charred grain and seeds from settlement and stronghold
@@ -248,10 +258,11 @@ even when the element is documented.
 
 ## Eating
 
-- **In game**: queued (STEP-18). Every household takes 1 grain from the
+- **In game**: built (STEP-18). Every household takes 1 grain from the
   stronghold granary every 450 ticks. With no grain a woodcutter household stops
   working until it can eat again and its house shows "no grain"; a farmer
-  household keeps working. The stronghold starts with 10 grain.
+  household keeps working. The stronghold starts with 10 grain, so the first
+  households can eat until the first harvest.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
   the diet, with meat, fish, milk and gathered food on the side.
 - **Evidence**: plant remains and animal bones from settlements; studies of the

@@ -119,6 +119,7 @@ func NewWorld(seed uint64) *World {
 		panic("sim: no land for the stronghold")
 	}
 	s.Logs = StartingLogs
+	s.Grain = StartingGrain
 	w.Stronghold = s
 	return w
 }
@@ -200,6 +201,7 @@ func (w *World) Tick() {
 			w.newGoal(wk)
 		}
 	}
+	w.feed()
 	for i := range w.Workers {
 		w.work(&w.Workers[i], &w.Houses[i])
 	}

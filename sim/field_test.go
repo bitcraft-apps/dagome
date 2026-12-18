@@ -14,7 +14,7 @@ func TestFieldHarvest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: 2 * HouseCost}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: 2 * HouseCost, Grain: StartingGrain}}
 	w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
 	farm, cutter := Point{4, 4}, Point{8, 5}
 	// Near and far from the house; far is the nearer one from the stronghold.
@@ -40,9 +40,11 @@ func TestFieldHarvest(t *testing.T) {
 	}
 
 	k := &w.Workers[0]
+	ticks := 0
 	tick := func(n int) {
 		for range n {
 			w.Tick()
+			ticks++
 		}
 	}
 	tick(2 * TicksPerTile) // from the house to the near field
@@ -54,8 +56,9 @@ func TestFieldHarvest(t *testing.T) {
 		if i < FieldHarvests && (len(w.Fields) != 2 || w.Fields[1].Harvests != FieldHarvests-i) {
 			t.Fatalf("harvest %d: fields %v, want %d harvests left on %v", i, w.Fields, FieldHarvests-i, near)
 		}
-		tick(6 * TicksPerTile) // to the stronghold
-		if want := i * HarvestGrain; w.Stronghold.Grain != want {
+		tick(6 * TicksPerTile)          // to the stronghold
+		meals := 2 * (ticks / EatTicks) // two households eat every EatTicks
+		if want := StartingGrain + i*HarvestGrain - meals; w.Stronghold.Grain != want {
 			t.Fatalf("harvest %d: %d grain, want %d", i, w.Stronghold.Grain, want)
 		}
 		if i < FieldHarvests {
