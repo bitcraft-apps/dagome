@@ -3,7 +3,8 @@
 Dagome is an original real-time strategy game about gród building in the Piast era
 (c. 920s–990s). Do not describe it as a clone of another game.
 
-Stack: Go and Ebitengine v2. Run the game with `go run .`.
+Stack: Go and Ebitengine v2. Run the game with `go run .`, or its text
+version for agents with `go run ./textplay`.
 
 ## Game rules (hard)
 
@@ -27,6 +28,8 @@ Stack: Go and Ebitengine v2. Run the game with `go run .`.
 
 - Package `sim` holds all rules of the game. It imports nothing from ebiten or graphics.
   `main.go` only draws.
+- `textplay` shows what the window shows and nothing more. A change to what `main.go`
+  draws also changes `textplay`.
 - The game logic runs headless, so tests can run it.
 - Use the engine or a library when it does the job. Do not write it again.
 - Add no feature, helper or abstraction that the current step does not need.
