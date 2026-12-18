@@ -235,13 +235,15 @@ even when the element is documented.
 ## Eating
 
 - **In game**: queued (STEP-18). Every household takes 1 grain from the
-  stronghold granary on a timer; with no grain it stops working and its house
-  shows "no grain".
+  stronghold granary every 400 ticks. With no grain a woodcutter household stops
+  working until it can eat again and its house shows "no grain"; a farmer
+  household keeps working. The stronghold starts with 10 grain.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
   the diet, with meat, fish, milk and gathered food on the side.
 - **Evidence**: plant remains and animal bones from settlements; studies of the
   diet from skeletons in 10th-century cemeteries.
 - **Invented or simplified**: households eat only grain; they eat from the
-  shared granary; the timer and the 1-grain portion; a hungry household stops
-  at once.
+  shared granary; the 400 ticks and the 1-grain portion; the 10 grain at the
+  start; a hungry woodcutter household stops at once, while a hungry farmer
+  household works on at full speed, so that the player can always end a shortage.
 - **Confidence**: inferred.
