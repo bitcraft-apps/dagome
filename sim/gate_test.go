@@ -13,7 +13,8 @@ func closingWorld(t *testing.T, s string, p Point) *World {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12 * PalisadeCost}}
+	// Enough logs for every palisade tile and the firewood burnt meanwhile.
+	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12 * (PalisadeCost + 1)}}
 	for range 12*PalisadeTicks - 1 {
 		w.Tick()
 	}
@@ -52,21 +53,22 @@ func TestGate(t *testing.T) {
 		*k = Worker{Tile: Point{4, 2}, Path: []Point{{4, 3}, {4, 4}}, Carrying: true}
 		// The ring surrounds the stronghold, so a log that gets there without
 		// a step on the wall came through the gate.
-		for i := range 1000 {
-			logs := w.Stronghold.Logs
+		deliveries := 0
+		for range 1000 {
+			carrying := k.Carrying
 			w.Tick()
-			if w.Stronghold.Logs > logs && k.Tile != w.Stronghold.Tile {
-				t.Fatalf("log put down at %v, want the stronghold", k.Tile)
+			if carrying && !k.Carrying {
+				deliveries++
+				if k.Tile != w.Stronghold.Tile {
+					t.Fatalf("log put down at %v, want the stronghold", k.Tile)
+				}
 			}
 			if onWall(w, k.Tile) {
 				t.Fatalf("woodcutter on wall tile %v", k.Tile)
 			}
-			if i == 100 && w.Stronghold.Logs != 1 {
-				t.Errorf("stronghold has %d logs, want the 1 he carried", w.Stronghold.Logs)
-			}
 		}
-		if w.Stronghold.Logs < 3 {
-			t.Errorf("stronghold has %d logs, want at least 3", w.Stronghold.Logs)
+		if deliveries < 3 {
+			t.Errorf("%d logs delivered, want at least 3", deliveries)
 		}
 	})
 
@@ -96,7 +98,7 @@ func TestGate(t *testing.T) {
 	t.Run("generated map", func(t *testing.T) {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		w.Stronghold.Logs = 12 * PalisadeCost
+		w.Stronghold.Logs = 12 * (PalisadeCost + 1)
 		for range 12 * PalisadeTicks {
 			w.Tick()
 		}

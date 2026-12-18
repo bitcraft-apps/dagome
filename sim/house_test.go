@@ -86,8 +86,9 @@ F.......
 	}
 
 	tick((TreeWood - 1) * trip) // bring in the rest of the tile
-	if w.Stronghold.Logs != TreeWood {
-		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, TreeWood)
+	// Four of the five logs are burnt as firewood while he works.
+	if w.Stronghold.Logs != 1 {
+		t.Errorf("stronghold has %d logs, want 1", w.Stronghold.Logs)
 	}
 	if got := m.Tiles[near.Y*m.W+near.X]; got != Grass {
 		t.Errorf("tile %v is %d, want grass", near, got)
@@ -118,8 +119,9 @@ F....
 	for range trip {
 		w.Tick()
 	}
-	if w.Stronghold.Logs != StartingLogs+1 {
-		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, StartingLogs+1)
+	// One log is burnt as firewood at tick 60, and the hauled log replaces it.
+	if w.Stronghold.Logs != StartingLogs {
+		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, StartingLogs)
 	}
 	if k.Carrying || k.Tile != w.Stronghold.Tile {
 		t.Errorf("woodcutter on %v carrying = %v; want him at the stronghold empty-handed", k.Tile, k.Carrying)
