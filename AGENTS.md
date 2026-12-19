@@ -39,15 +39,17 @@ version for agents with `go run ./textplay`.
 
 - One step adds one visible change, at most ~200 hand-written lines, in one commit.
   Lockfiles and generated files do not count.
-- A refactor is its own step.
-- Each step adds or updates a headless test for its "done when".
+- A refactor is its own step. So is tooling and infrastructure work.
+- Each step adds or updates a headless test for its "done when". A tooling step names
+  the check that proves it instead, such as a CI run or a command.
 - Before each commit, run `go vet ./...` and `go test ./...`. Both must pass.
 - Steps are tracked in Backlog.md (`backlog/`). One task = one step = one commit = one PR.
   The board of main is published at https://bitcraft-apps.github.io/dagome/backlog/.
-- If `backlog` is not on `PATH`, run `npx -y backlog.md <command>` instead.
+- If `backlog` is not on `PATH`, run `npx -y backlog.md@1.57.4 <command>` instead.
+  Keep the version the same as in `.github/workflows/pages.yml`; an upgrade is its own step.
 - Before you create or rescope a task, read and follow
   `.agents/skills/dagome-steps/SKILL.md`. It holds the design review.
-- Acceptance criterion #1 of each task is its headless test.
+- Acceptance criterion #1 of each task is its headless test, or the check of a tooling step.
 - Close the task in the same commit as the code:
   `backlog task edit STEP-n -s Done --check-ac 1 …`.
 - The PR title is `STEP-n: <title>`.
