@@ -29,8 +29,9 @@ type House struct {
 
 // PlaceHouse adds a woodcutter house at p for HouseCost logs. It returns an error
 // and adds nothing if p is not free grass, if the stronghold has fewer than
-// HouseCost logs, or if p has less reachable wood in range than HouseCost while
-// no woodcutter household on the map has enough in range.
+// HouseCost logs, or if paying would leave less than the price of another house
+// while neither p nor any woodcutter household on the map has HouseCost
+// reachable wood in range.
 func (w *World) PlaceHouse(p Point) error {
 	if err := w.checkFree(p); err != nil {
 		return err
@@ -38,10 +39,10 @@ func (w *World) PlaceHouse(p Point) error {
 	if w.Stronghold.Logs < HouseCost {
 		return fmt.Errorf("not enough logs: a house costs %d logs", HouseCost)
 	}
-	if w.woodInRange(p) < HouseCost && !slices.ContainsFunc(w.Houses, func(h House) bool {
+	if w.Stronghold.Logs < 2*HouseCost && w.woodInRange(p) < HouseCost && !slices.ContainsFunc(w.Houses, func(h House) bool {
 		return h.Kind == Woodcutter && w.woodInRange(h.Tile) >= HouseCost
 	}) {
-		return fmt.Errorf("not enough wood: a house needs %d wood in range", HouseCost)
+		return fmt.Errorf("not enough wood: a house needs %d wood in range or %d logs in stock", HouseCost, 2*HouseCost)
 	}
 	w.Stronghold.Logs -= HouseCost
 	w.Houses = append(w.Houses, House{Kind: Woodcutter, Tile: p})

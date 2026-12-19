@@ -60,14 +60,16 @@ even when the element is documented.
 ## House
 
 - **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13, STEP-17, STEP-18,
-  STEP-30) as a house in an open settlement. The player places it with a left
-  click on any free grass tile outside the stronghold and its palisade ring, for
-  5 logs from
-  the stronghold stock; with fewer than 5 logs the placement is refused and the
-  screen says why. A placement is also refused, with the reason on screen, when
-  less than 5 reachable wood stands within 6 tiles of the tile and no woodcutter
-  household already on the map has 5 reachable wood in range; wood that another
-  house also uses still counts in full, so two houses may share too little wood.
+  STEP-30, STEP-42) as a house in an open settlement. The player places it with
+  a left click on any free grass tile outside the stronghold and its palisade
+  ring, for 5 logs from the stronghold stock; with fewer than 5 logs the
+  placement is refused and the screen says why. With fewer than 10 logs, so that
+  paying would leave less than the price of another house, a placement is also
+  refused, with the reason on screen, when less than 5 reachable wood stands
+  within 6 tiles of the tile and no woodcutter household already on the map has
+  5 reachable wood in range; wood that another house also uses still counts in
+  full, so two houses may share too little wood. With 10 logs or more the house
+  may stand on open land far from any trees.
   One household lives in it, with a job that the player sets: a new household
   cuts wood, and a left click on its house switches it between woodcutter and
   farmer. One worker cuts the nearby forest (see Woods) or works a field (see
@@ -91,8 +93,9 @@ even when the element is documented.
   on grass outside the stronghold and its palisade ring; the 5-log price and the
   refusal while fewer than 5 logs are in stock; the refusal of a house with less
   reachable wood in range than its price while no woodcutter household has that
-  much wood in range, which has no historical source and only prevents a dead
-  end; counting wood shared with another house in full; one tile per building;
+  much wood in range, and its end at 10 logs in stock, which have no historical
+  source and only prevent a dead end; counting wood shared with another house in
+  full; one tile per building;
   the logs are hauled to the stronghold instead of being kept at the house; the
   house has no yard, farm or other buildings; eating from the shared granary and
   stalling at once with no grain (see Eating).
