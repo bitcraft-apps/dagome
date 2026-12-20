@@ -49,7 +49,9 @@ To see what a change of a rule or number does to whole games, compare the output
 - Each step adds or updates a headless test for its "done when". A tooling step names
   the check that proves it instead, such as a CI run or a command.
 - Before each commit, run `go vet ./...` and `go test ./...`. Both must pass.
-- Steps are tracked in Backlog.md (`backlog/`). One task = one step = one commit = one PR.
+- Steps are tracked in Backlog.md (`backlog/`). One task = one step = one commit.
+  When the user asks, small steps may share one PR; keep one commit per task, close each
+  task in its commit, and list every task in the PR title and body.
   The board of main is published at https://bitcraft-apps.github.io/dagome/backlog/.
 - If `backlog` is not on `PATH`, run `npx -y backlog.md@1.57.4 <command>` instead.
   Keep the version the same as in `.github/workflows/pages.yml`; an upgrade is its own step.
@@ -58,7 +60,8 @@ To see what a change of a rule or number does to whole games, compare the output
 - Acceptance criterion #1 of each task is its headless test, or the check of a tooling step.
 - Close the task in the same commit as the code:
   `backlog task edit STEP-n -s Done --check-ac 1 …`.
-- The PR title is `STEP-n: <title>`.
+- The PR title is `STEP-n: <title>` for one task, or `STEP-a, STEP-b: <summary>`
+  for a PR that combines tasks.
 
 <!-- BACKLOG.MD GUIDELINES START -->
 <!-- backlog.md-instructions-version: 1.57.4 -->
