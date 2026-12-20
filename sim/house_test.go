@@ -2,6 +2,7 @@ package sim
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -87,24 +88,76 @@ F.........
 		t.Fatal(err)
 	}
 	const logs = 2*HouseCost - 1 // too few to pay for a house on open land and one more
-	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 2}, Logs: logs}}
 	far, near := Point{9, 0}, Point{6, 0} // 9 and 6 tiles from the forest
-	err = w.PlaceHouse(far)
-	if err == nil {
-		t.Fatalf("placing a house with no trees in range succeeded, want refusal")
-	}
-	if want := fmt.Sprintf("a house needs %d wood in range", HouseCost); !strings.Contains(err.Error(), want) {
-		t.Errorf("refusal error = %q, want it to contain %q", err, want)
-	}
-	if len(w.Houses) != 0 || w.Stronghold.Logs != logs {
-		t.Errorf("%d houses and %d logs after refusal, want 0 houses and %d logs", len(w.Houses), w.Stronghold.Logs, logs)
-	}
-	if err := w.PlaceHouse(near); err != nil {
-		t.Fatalf("placing a house with exactly %d wood in range: %v", HouseCost, err)
-	}
-	if len(w.Houses) != 1 || w.Stronghold.Logs != logs-HouseCost {
-		t.Errorf("%d houses and %d logs after placement, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, logs-HouseCost)
-	}
+	want := fmt.Sprintf("a house needs %d wood in range", HouseCost)
+
+	t.Run("no wood in range", func(t *testing.T) {
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 2}, Logs: logs}}
+		err := w.PlaceHouse(far)
+		if err == nil {
+			t.Fatalf("placing a house with no trees in range succeeded, want refusal")
+		}
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("refusal error = %q, want it to contain %q", err, want)
+		}
+		if len(w.Houses) != 0 || w.Stronghold.Logs != logs {
+			t.Errorf("%d houses and %d logs after refusal, want 0 houses and %d logs", len(w.Houses), w.Stronghold.Logs, logs)
+		}
+	})
+
+	t.Run("partly used trees", func(t *testing.T) {
+		wm := m
+		wm.Wood = slices.Clone(m.Wood)
+		for wood := 1; wood < HouseCost; wood++ {
+			wm.Wood[0] = wood
+			w := &World{Map: wm, Stronghold: Stronghold{Tile: Point{3, 2}, Logs: logs}}
+			err := w.PlaceHouse(near)
+			if err == nil {
+				t.Errorf("placing a house with %d wood in range succeeded, want refusal", wood)
+				continue
+			}
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("%d wood: refusal error = %q, want it to contain %q", wood, err, want)
+			}
+			if len(w.Houses) != 0 || w.Stronghold.Logs != logs {
+				t.Errorf("%d wood: %d houses and %d logs after refusal, want 0 houses and %d logs", wood, len(w.Houses), w.Stronghold.Logs, logs)
+			}
+		}
+	})
+
+	t.Run("forest cut off by water", func(t *testing.T) {
+		m, err := Parse(`
+F~....
+~.....
+......
+......
+......
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 2}, Logs: logs}}
+		err = w.PlaceHouse(Point{1, 1}) // 2 tiles from the forest, behind the water
+		if err == nil {
+			t.Fatalf("placing a house beside a cut-off forest succeeded, want refusal")
+		}
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("refusal error = %q, want it to contain %q", err, want)
+		}
+		if len(w.Houses) != 0 || w.Stronghold.Logs != logs {
+			t.Errorf("%d houses and %d logs after refusal, want 0 houses and %d logs", len(w.Houses), w.Stronghold.Logs, logs)
+		}
+	})
+
+	t.Run("exactly enough wood", func(t *testing.T) {
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 2}, Logs: logs}}
+		if err := w.PlaceHouse(near); err != nil {
+			t.Fatalf("placing a house with exactly %d wood in range: %v", HouseCost, err)
+		}
+		if len(w.Houses) != 1 || w.Stronghold.Logs != logs-HouseCost {
+			t.Errorf("%d houses and %d logs after placement, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, logs-HouseCost)
+		}
+	})
 }
 
 func TestRichPlayerBuildsOnOpenLand(t *testing.T) {
@@ -217,6 +270,29 @@ F.........
 	if !w.SwitchJob(open) || w.Houses[1].Kind != Farmer {
 		t.Errorf("switching the open-land house to farming failed: houses %v", w.Houses)
 	}
+
+	t.Run("farmer household does not unlock open land", func(t *testing.T) {
+		farmer := Point{1, 0}
+		w := &World{
+			Map:        m,
+			Stronghold: Stronghold{Tile: Point{3, 2}, Logs: 2*HouseCost - 1},
+			Houses:     []House{{Kind: Farmer, Tile: farmer}},
+			Workers:    []Worker{{Tile: farmer}},
+		}
+		if wood := w.woodInRange(farmer); wood < HouseCost {
+			t.Fatalf("%d wood in range of the farmer, want at least %d", wood, HouseCost)
+		}
+		err := w.PlaceHouse(open)
+		if err == nil {
+			t.Fatal("a farmer household with wood in range unlocked a house on open land")
+		}
+		if want := fmt.Sprintf("%d wood in range or %d logs in stock", HouseCost, 2*HouseCost); !strings.Contains(err.Error(), want) {
+			t.Errorf("refusal error = %q, want it to contain %q", err, want)
+		}
+		if len(w.Houses) != 1 || w.Stronghold.Logs != 2*HouseCost-1 {
+			t.Errorf("%d houses and %d logs after refusal, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, 2*HouseCost-1)
+		}
+	})
 }
 
 func TestWoodcutter(t *testing.T) {

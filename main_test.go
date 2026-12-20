@@ -10,8 +10,8 @@ import (
 
 func TestPlaceMessage(t *testing.T) {
 	m, err := sim.Parse(`
-~...
-.F..
+~.........
+.F........
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -20,6 +20,14 @@ func TestPlaceMessage(t *testing.T) {
 	g.show(g.w.PlaceHouse(sim.Point{X: 0, Y: 0})) // water
 	if g.msg == "" || g.msgLeft != msgFrames {
 		t.Fatalf("after a refusal: message %q for %d frames, want an error for %d frames", g.msg, g.msgLeft, msgFrames)
+	}
+	g.show(g.w.PlaceHouse(sim.Point{X: 9, Y: 0})) // too little wood in range
+	want := fmt.Sprintf("not enough wood: a house needs %d wood in range or %d logs in stock", sim.HouseCost, 2*sim.HouseCost)
+	if g.msg != want || g.msgLeft != msgFrames {
+		t.Errorf("after a wood refusal: message %q for %d frames, want %q for %d frames", g.msg, g.msgLeft, want, msgFrames)
+	}
+	if len(g.w.Houses) != 0 {
+		t.Fatalf("%d houses after a wood refusal, want 0", len(g.w.Houses))
 	}
 	g.show(g.w.PlaceHouse(sim.Point{X: 0, Y: 1}))
 	if len(g.w.Houses) != 1 {
