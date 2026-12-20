@@ -25,7 +25,7 @@ const HouseCost = 5
 type House struct {
 	Kind   HouseKind
 	Tile   Point
-	Stall  string // why the house does no work: for example "no trees" or "no grain"; empty when it works
+	Stall  string // why the house does no work: for example "no trees within 6 tiles" or "no grain"; empty when it works
 	eat    int    // ticks since the last meal
 	hungry bool   // true when the last meal found the granary empty
 }
@@ -228,7 +228,11 @@ func (w *World) findWork(k *Worker, h *House) {
 		_, stall = w.nextWall()
 		k.Target, k.HasTarget = w.Stronghold.Tile, stall == ""
 	default:
-		stall = "no trees"
+		unit := "tiles"
+		if WorkRange == 1 {
+			unit = "tile"
+		}
+		stall = fmt.Sprintf("no trees within %d %s", WorkRange, unit)
 		k.Target, k.HasTarget = w.nearestTree(k, h)
 	}
 	if k.HasTarget {

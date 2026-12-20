@@ -79,7 +79,7 @@ even when the element is documented.
   household eats 1 grain from the stronghold granary every 2000 ticks (about
   33 s), idle ones too; a household with no grain shows "no grain" and stops
   working unless it is a farmer household, which keeps working (see Eating). A
-  house whose trees run out later still stalls with "no trees".
+  house whose trees run out later still stalls with "no trees within 6 tiles".
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
   hearth or a clay or stone oven. A household lived, farmed and gathered wood
@@ -111,7 +111,7 @@ even when the element is documented.
   wood within 6 tiles (Manhattan) of his house, the woodcutter walks to the
   one nearest to himself, chops for 480 ticks (8 s), carries one log to the
   stronghold and starts again. With no forest he can reach in range, the house shows
-  "no trees".
+  "no trees within 6 tiles".
 - **Historical basis**: people felled and gathered wood in the woods near their
   settlement for building, fencing and fuel. Felling with iron axes is well
   attested.
@@ -287,6 +287,7 @@ even when the element is documented.
   from the stronghold granary every 2000 ticks (about 33 s), including one with
   no job. With no grain a household shows "no grain" and stops working until it
   can eat again, unless it is a farmer household, which keeps working. The
+  screen states that each household eats 1 grain every 2000 ticks. The
   stronghold starts with 10 grain, so the first households can eat until the
   first harvest.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of

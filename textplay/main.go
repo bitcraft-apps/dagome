@@ -21,7 +21,7 @@ import (
 var help = fmt.Sprintf(`commands:
   house X Y  build a house for %d logs
   field X Y  place a field
-  job X Y    switch the job of the house: no job, woodcutter, farmer, stronghold duty
+  job X Y    cycle the job of the house: no job, woodcutter, farmer, stronghold duty, no job
   wait N     let N ticks pass
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
      w woodcutter house, f farmer house, d house on duty at the stronghold,
