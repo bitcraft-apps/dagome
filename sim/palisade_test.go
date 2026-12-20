@@ -1,6 +1,42 @@
 package sim
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
+
+func TestPalisadeStatus(t *testing.T) {
+	for _, tt := range []struct {
+		name, land string
+		needed     int
+	}{
+		{"land", "....\n....\n....\n....\n", 12},
+		{"water", "~...\n....\n....\n..~.\n", 10},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			m, err := Parse(tt.land)
+			if err != nil {
+				t.Fatal(err)
+			}
+			w := &World{Map: m, Stronghold: Stronghold{Tile: Point{1, 1}}}
+			check := func(built int) {
+				t.Helper()
+				want := fmt.Sprintf("palisade %d/%d tiles, %d logs each", built, tt.needed, PalisadeCost)
+				if got := w.PalisadeStatus(); got != want {
+					t.Errorf("status is %q, want %q", got, want)
+				}
+			}
+			check(0)
+			for i, p := range w.palisadeRing() {
+				w.raise(p)
+				check(i + 1)
+			}
+			if len(w.Palisade) != tt.needed {
+				t.Errorf("%d tiles raised, want %d", len(w.Palisade), tt.needed)
+			}
+		})
+	}
+}
 
 func TestPalisade(t *testing.T) {
 	t.Run("skips water", func(t *testing.T) {

@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"fmt"
 	"iter"
 	"slices"
 
@@ -35,6 +36,12 @@ func (w *World) palisadeRing() []Point {
 		w.ring = palisadeRing(w.Map, w.Stronghold)
 	}
 	return w.ring
+}
+
+// PalisadeStatus says how many palisade tiles stand, how many the ring needs and
+// what each one costs.
+func (w *World) PalisadeStatus() string {
+	return fmt.Sprintf("palisade %d/%d tiles, %d logs each", len(w.Palisade), len(w.palisadeRing()), PalisadeCost)
 }
 
 // building reports whether k carries logs from the stronghold to the palisade
