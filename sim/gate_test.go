@@ -173,6 +173,7 @@ func TestGate(t *testing.T) {
 		if err := w.PlaceHouse(Point{3, 0}); err != nil {
 			t.Fatal(err)
 		}
+		w.SwitchJob(Point{3, 0})
 		// He is about to carry a log across the wall when it closes.
 		k := &w.Workers[0]
 		*k = Worker{Tile: Point{4, 2}, Path: []Point{{4, 3}, {4, 4}}, Carrying: Log}
@@ -214,6 +215,7 @@ func TestGate(t *testing.T) {
 		if err := w.PlaceHouse(Point{6, 5}); err != nil {
 			t.Fatal(err)
 		}
+		w.SwitchJob(Point{6, 5})
 		k := &w.Workers[0]
 		if k.Target != (Point{5, 5}) {
 			t.Fatalf("target %v before the ring is complete, want the nearest tree at 5,5", k.Target)

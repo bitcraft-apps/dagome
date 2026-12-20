@@ -44,8 +44,8 @@ func TestPlaceHouse(t *testing.T) {
 			if len(w.Houses) != want {
 				t.Fatalf("%d houses, want %d", len(w.Houses), want)
 			}
-			if tt.ok && w.Houses[1] != (House{Kind: Woodcutter, Tile: tt.p}) {
-				t.Errorf("new house is %v, want a woodcutter at %v", w.Houses[1], tt.p)
+			if tt.ok && w.Houses[1] != (House{Kind: NoJob, Tile: tt.p, Stall: "no job"}) {
+				t.Errorf("new house is %v, want a house with no job at %v", w.Houses[1], tt.p)
 			}
 		})
 	}
@@ -87,7 +87,7 @@ F.........
 	if err != nil {
 		t.Fatal(err)
 	}
-	const logs = 2*HouseCost - 1 // too few to pay for a house on open land and one more
+	const logs = 2*HouseCost - 1          // too few to pay for a house on open land and one more
 	far, near := Point{9, 0}, Point{6, 0} // 9 and 6 tiles from the forest
 	want := fmt.Sprintf("a house needs %d wood in range", HouseCost)
 
@@ -220,7 +220,7 @@ F..........
 	if err := w.PlaceHouse(open); err != nil {
 		t.Fatalf("placing the first house on open land: %v", err)
 	}
-	if !w.SwitchJob(open) || !w.SwitchJob(open) || w.Houses[0].Kind != Duty {
+	if !w.SwitchJob(open) || !w.SwitchJob(open) || !w.SwitchJob(open) || w.Houses[0].Kind != Duty {
 		t.Fatal("switching the house to stronghold duty failed")
 	}
 	for range 10 * PalisadeTicks {
@@ -235,6 +235,7 @@ F..........
 	if err := w.PlaceHouse(near); err != nil {
 		t.Fatalf("placing a house near trees: %v", err)
 	}
+	w.SwitchJob(near)
 	for range 1000 {
 		w.Tick()
 	}
@@ -267,11 +268,11 @@ F.........
 	if len(w.Houses) != 2 || w.Stronghold.Logs != StartingLogs-2*HouseCost {
 		t.Errorf("%d houses and %d logs, want 2 houses and %d logs", len(w.Houses), w.Stronghold.Logs, StartingLogs-2*HouseCost)
 	}
-	if !w.SwitchJob(open) || w.Houses[1].Kind != Farmer {
+	if !w.SwitchJob(open) || !w.SwitchJob(open) || w.Houses[1].Kind != Farmer {
 		t.Errorf("switching the open-land house to farming failed: houses %v", w.Houses)
 	}
 
-	t.Run("farmer household does not unlock open land", func(t *testing.T) {
+	t.Run("farmer household unlocks open land", func(t *testing.T) {
 		farmer := Point{1, 0}
 		w := &World{
 			Map:        m,
@@ -282,15 +283,11 @@ F.........
 		if wood := w.woodInRange(farmer); wood < HouseCost {
 			t.Fatalf("%d wood in range of the farmer, want at least %d", wood, HouseCost)
 		}
-		err := w.PlaceHouse(open)
-		if err == nil {
-			t.Fatal("a farmer household with wood in range unlocked a house on open land")
+		if err := w.PlaceHouse(open); err != nil {
+			t.Fatalf("a household with wood in range did not unlock a house on open land: %v", err)
 		}
-		if want := fmt.Sprintf("%d wood in range or %d logs in stock", HouseCost, 2*HouseCost); !strings.Contains(err.Error(), want) {
-			t.Errorf("refusal error = %q, want it to contain %q", err, want)
-		}
-		if len(w.Houses) != 1 || w.Stronghold.Logs != 2*HouseCost-1 {
-			t.Errorf("%d houses and %d logs after refusal, want 1 house and %d logs", len(w.Houses), w.Stronghold.Logs, 2*HouseCost-1)
+		if len(w.Houses) != 2 || w.Stronghold.Logs != 2*HouseCost-1-HouseCost {
+			t.Errorf("%d houses and %d logs after placement, want 2 houses and %d logs", len(w.Houses), w.Stronghold.Logs, 2*HouseCost-1-HouseCost)
 		}
 	})
 }
@@ -313,6 +310,7 @@ F.......
 	if err := w.PlaceHouse(Point{2, 2}); err != nil {
 		t.Fatal(err)
 	}
+	w.SwitchJob(Point{2, 2})
 	near, far := Point{5, 3}, Point{0, 6} // 4 and 6 tiles from the house
 	k := &w.Workers[0]
 	if !k.HasTarget || k.Target != near {
@@ -366,6 +364,7 @@ F.......
 		if err := w.PlaceHouse(house); err != nil {
 			t.Fatal(err)
 		}
+		w.SwitchJob(house)
 		left := w.Stronghold.Logs
 		for range 1000 {
 			w.Tick()
@@ -391,6 +390,7 @@ F....
 	if err := w.PlaceHouse(Point{0, 4}); err != nil {
 		t.Fatal(err)
 	}
+	w.SwitchJob(Point{0, 4})
 	k := &w.Workers[0]
 	const trip = 2*TicksPerTile + ChopTicks + 2*TicksPerTile // walk there, chop once, walk to the stronghold
 	for range trip {
@@ -421,6 +421,7 @@ func TestWoodcutterRange(t *testing.T) {
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)
 	}
+	w.SwitchJob(house)
 	k, h := &w.Workers[0], &w.Houses[0]
 	for range 1000 {
 		w.Tick()

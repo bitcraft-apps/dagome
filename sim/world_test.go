@@ -58,7 +58,7 @@ func TestSpeed(t *testing.T) {
 				_ = w.PlaceHouse(Point{x, y})
 			}
 		}
-		for range 2 { // the first household to stronghold duty
+		for range 3 { // the first household to stronghold duty
 			w.SwitchJob(w.Houses[0].Tile)
 		}
 		w.Stronghold.Logs = StartingLogs // the houses took them, and the palisade needs some
