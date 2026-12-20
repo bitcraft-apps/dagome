@@ -67,3 +67,25 @@ func TestPlay(t *testing.T) {
 		}
 	}
 }
+
+func TestWindowShowsWinStatus(t *testing.T) {
+	g := &game{w: sim.NewWorld(1)}
+	const script = "house 34 35\njob 34 35\nwait 5000\nhouse 35 35\njob 35 35\njob 35 35\nfield 33 35\nhouse 33 34\njob 33 34\njob 33 34\njob 33 34\nwait 80000\nhouse 34 36\njob 34 36\njob 34 36\nfield 33 36\nwait 20000\n"
+	if err := g.play(strings.NewReader(script)); err != nil {
+		t.Fatal(err)
+	}
+	if !g.w.Won() {
+		t.Fatal("the window script did not reach the win")
+	}
+	status := g.w.Status()
+	for _, want := range []string{
+		"tick 105000",
+		fmt.Sprintf("households fed %d (need %d)", sim.GoalHouseholds, sim.GoalHouseholds),
+		fmt.Sprintf("hold %d/%d ticks", sim.GoalHoldTicks, sim.GoalHoldTicks),
+		"win:",
+	} {
+		if !strings.Contains(status, want) {
+			t.Errorf("window status does not show %q:\n%s", want, status)
+		}
+	}
+}

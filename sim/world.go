@@ -52,7 +52,9 @@ type World struct {
 	Fields     []Field
 	Walkers    []Walker
 	Speed      Speed   // ticks per frame
+	Ticks      int     // ticks the world has run
 	Palisade   []Point // built palisade tiles around the stronghold
+	hold       int     // ticks the goal conditions have held
 	rng        *rand.Rand
 	ring       []Point // all palisade tiles, built or not; nil until palisadeRing computes it
 	wall       []Point // raised non-gate palisade tiles that block all units
@@ -212,6 +214,8 @@ func (w *World) Tick() {
 	for i := range w.Workers {
 		w.work(&w.Workers[i], &w.Houses[i])
 	}
+	w.Ticks++
+	w.updateGoal()
 }
 
 // newGoal picks a random walkable goal and asks A* for a path to it.

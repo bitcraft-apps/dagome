@@ -296,3 +296,19 @@ even when the element is documented.
   hungry household stops at once, while a hungry farmer household works on at full
   speed, so that the player can always end a shortage.
 - **Confidence**: inferred.
+
+## Scenario goal
+
+- **In game**: built (STEP-56). The scenario is won while the palisade ring is
+  complete and GoalHouseholds households (households that are not hungry) have
+  stayed fed for GoalHoldTicks ticks in a row. A household going hungry or an
+  incomplete ring clears the win and the hold. The screen shows the tick count,
+  the fed household count, the hold progress and a win message. The two goal
+  numbers are provisional until STEP-57 sets them from balance runs.
+- **Historical basis**: none. A finished palisade and fed households are a game
+  frame for a peaceful settlement, not a historical event or institution.
+- **Evidence**: no historical source; this is a game rule.
+- **Invented or simplified**: the whole goal and win state, the two numbers, the
+  hold time and losing the win if the households go hungry or the ring becomes
+  incomplete.
+- **Confidence**: invented.
