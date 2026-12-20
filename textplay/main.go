@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bitcraft-apps/dagome/command"
 	"github.com/bitcraft-apps/dagome/sim"
 )
 
@@ -54,45 +55,14 @@ func play(w *sim.World, in io.Reader, out io.Writer) error {
 // run carries out one command and returns the screen after it, the reason for a
 // refusal, or the list of commands if it does not know the command.
 func run(w *sim.World, line string) string {
-	words := strings.Fields(line)
-	if len(words) == 0 {
-		return help
-	}
-	var args []int
-	for _, word := range words[1:] {
-		n, err := strconv.Atoi(word)
-		if err != nil {
-			return help
-		}
-		args = append(args, n)
-	}
-	if words[0] == "wait" && len(args) == 1 && args[0] > 0 {
-		for range args[0] {
-			w.Tick()
-		}
+	switch err := command.Run(w, line); err {
+	case nil:
 		return screen(w)
-	}
-	if len(args) != 2 {
+	case command.ErrUnknown:
 		return help
-	}
-	p := sim.Point{X: args[0], Y: args[1]}
-	var err error
-	switch words[0] {
-	case "house":
-		err = w.PlaceHouse(p)
-	case "field":
-		err = w.PlaceField(p)
-	case "job":
-		if !w.SwitchJob(p) {
-			return "no house stands here\n"
-		}
 	default:
-		return help
-	}
-	if err != nil {
 		return err.Error() + "\n"
 	}
-	return screen(w)
 }
 
 // screen returns what the game window draws, as text.

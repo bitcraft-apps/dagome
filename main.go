@@ -2,11 +2,15 @@
 package main
 
 import (
+	"bufio"
 	"flag"
 	"fmt"
 	"image"
 	"image/color"
+	"image/png"
+	"io"
 	"log"
+	"os"
 	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -14,6 +18,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 
+	"github.com/bitcraft-apps/dagome/command"
 	"github.com/bitcraft-apps/dagome/sim"
 )
 
@@ -231,16 +236,63 @@ func (g *game) Layout(int, int) (int, int) {
 	return g.w.Map.W * tileSize, g.w.Map.H * tileSize
 }
 
+// picture is a game that saves one frame to file and ends.
+type picture struct {
+	*game
+	file string
+}
+
+func (p picture) Update() error {
+	img := ebiten.NewImage(p.Layout(0, 0))
+	p.Draw(img)
+	f, err := os.Create(p.file)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err := png.Encode(f, img); err != nil {
+		return err
+	}
+	return ebiten.Termination
+}
+
+// play runs the text commands from in, one per line. A refused placement shows
+// its reason, as a click does, until a later command succeeds. It is logged too,
+// because the picture does not show it then.
+func (g *game) play(in io.Reader) error {
+	lines := bufio.NewScanner(in)
+	for lines.Scan() {
+		err := command.Run(g.w, lines.Text())
+		if err == command.ErrUnknown || err == command.ErrNoHouse {
+			return fmt.Errorf("%q: %w", lines.Text(), err)
+		}
+		if err != nil {
+			log.Printf("%q: %v", lines.Text(), err)
+		}
+		g.show(err)
+	}
+	return lines.Err()
+}
+
 func main() {
 	stress := flag.Bool("stress", false, "show the 400 stress-test walkers")
+	file := flag.String("picture", "", "play textplay commands from the standard input, save the window to this PNG file and quit")
 	flag.Parse()
 	w := sim.NewWorld(1)
 	if *stress {
 		w.AddStressWalkers()
 	}
+	g := &game{w: w, resume: sim.Speed1x}
+	var run ebiten.Game = g
+	if *file != "" {
+		if err := g.play(os.Stdin); err != nil {
+			log.Fatal(err)
+		}
+		run = picture{g, *file}
+	}
 	ebiten.SetWindowTitle("Dagome")
 	ebiten.SetWindowSize(w.Map.W*tileSize, w.Map.H*tileSize)
-	if err := ebiten.RunGame(&game{w: w, resume: sim.Speed1x}); err != nil {
+	if err := ebiten.RunGame(run); err != nil {
 		log.Fatal(err)
 	}
 }
