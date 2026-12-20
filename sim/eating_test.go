@@ -63,6 +63,9 @@ FFFFFFFF
 	}
 
 	// A hungry woodcutter household finishes a load already on the way, then stops working.
+	if w.Workers[0].Carrying == Nothing {
+		t.Fatal("the woodcutter carries no load when hunger starts, so finishing a load is not tested")
+	}
 	tickUntil(t, w, "the hungry woodcutter to put down his load", func() bool { return w.Workers[0].Carrying == Nothing })
 	frozen := w.Workers[0]
 	beforeWood := totalWood(m)
