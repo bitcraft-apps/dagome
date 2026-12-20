@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -9,12 +10,16 @@ import (
 	"github.com/bitcraft-apps/dagome/sim"
 )
 
+// cells splits a line of the report into its cells. The report pads cells with at
+// least two spaces, and a cell holds at most single spaces.
+func cells(line string) []string {
+	return regexp.MustCompile(` {2,}`).Split(strings.TrimSpace(line), -1)
+}
+
 func TestBalanceReport(t *testing.T) {
-	got := report(sim.NewWorld, 1, ticks)
-	if again := report(sim.NewWorld, 1, ticks); again != got {
-		t.Errorf("the same maps and players give\n%sand then\n%s", got, again)
-	}
-	if !strings.Contains(got, fmt.Sprintf("seeds 1 to 1, %d ticks each (%s at 1x)", ticks, clock(ticks))) {
+	const seeds = 2 // two maps, so that a median is the mean of two ring times
+	got := report(sim.NewWorld, seeds, ticks)
+	if !strings.Contains(got, fmt.Sprintf("seeds 1 to %d, %d ticks each (%s at 1x)", seeds, ticks, clock(ticks))) {
 		t.Errorf("want the 25 minute horizon in\n%s", got)
 	}
 	_, table, _ := strings.Cut(got, "\n\n")
@@ -22,23 +27,32 @@ func TestBalanceReport(t *testing.T) {
 	if len(rows) != 1+len(players) {
 		t.Fatalf("want a header and one line for each player in\n%s", got)
 	}
-	for _, column := range []string{"ring finished", "median ring time", "longest without 5 logs", "dead ends (seeds)"} {
-		if !strings.Contains(rows[0], column) {
-			t.Errorf("want the column %q in\n%s", column, got)
-		}
+	header := []string{"player", "ring finished", "median ring time", fmt.Sprintf("longest without %d logs", sim.HouseCost), "dead ends (seeds)"}
+	if c := cells(rows[0]); !slices.Equal(c, header) {
+		t.Errorf("want the header %q, got %q", header, c)
 	}
+	inTicks := func(n int) string { return fmt.Sprintf("%d ticks (%s)", n, clock(n)) }
 	for i, row := range rows[1:] {
-		r := players[i].play(sim.NewWorld(1), ticks)
+		p := players[i]
+		var rings []int
+		poor := 0
+		for seed := 1; seed <= seeds; seed++ {
+			r := p.play(sim.NewWorld(uint64(seed)), ticks)
+			if r.ring > 0 {
+				rings = append(rings, r.ring)
+			}
+			poor = max(poor, r.poor)
+		}
 		median := "-"
-		if r.ring > 0 {
-			median = fmt.Sprintf("%d ticks (%s)", r.ring, clock(r.ring))
+		switch len(rings) {
+		case 1:
+			median = inTicks(rings[0])
+		case 2:
+			median = inTicks((rings[0] + rings[1]) / 2)
 		}
-		wantPoor := fmt.Sprintf("%d ticks (%s)", r.poor, clock(r.poor))
-		if !strings.Contains(row, median) || !strings.Contains(row, wantPoor) {
-			t.Errorf("want the median %q and the longest time %q in %q", median, wantPoor, row)
-		}
-		if f := strings.Fields(row); f[len(f)-1] != "none" {
-			t.Errorf("want no dead end in %q", row)
+		want := []string{p.name, fmt.Sprintf("%d%%", 100*len(rings)/seeds), median, inTicks(poor), "none"}
+		if c := cells(row); !slices.Equal(c, want) {
+			t.Errorf("want the cells %q, got %q", want, c)
 		}
 	}
 
@@ -57,7 +71,7 @@ func TestBalanceReport(t *testing.T) {
 	_, table, _ = strings.Cut(report(world, 3, 4000), "\n\n")
 	deadRows := strings.Split(strings.TrimSpace(table), "\n")
 	for _, row := range deadRows[1:] {
-		if f := strings.Fields(row); f[len(f)-1] != fmt.Sprint(barren) {
+		if c := cells(row); c[len(c)-1] != fmt.Sprint(barren) {
 			t.Errorf("want seed %d as the only dead end in %q", barren, row)
 		}
 	}

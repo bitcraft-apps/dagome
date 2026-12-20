@@ -132,9 +132,9 @@ players are:
 - **fast** builds as fast as the stock allows and ignores the trees
 
 The scenario has no goal in the game yet, so the report measures the palisade ring:
-the share of maps where it was finished, the median time to finish it in ticks and
-minutes and seconds, the longest time without the logs for a house, and the seeds
-of all dead ends. In a dead end the player can
+the share of maps where it was finished, the median time to finish it, the longest
+time without the logs for a house, and the seeds of all dead ends. Both times are
+shown in ticks and in minutes and seconds at 1x. In a dead end the player can
 never get a log again: no household can bring one in, whatever its job, and no house
 he can pay for would have wood in range. A dead end fails the check, which names
 the player, the seed and the tick of the last log so that the game can be
