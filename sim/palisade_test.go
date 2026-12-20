@@ -2,6 +2,7 @@ package sim
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 )
 
@@ -52,24 +53,21 @@ func TestPalisade(t *testing.T) {
 			t.Fatal(err)
 		}
 		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{2, 2}}}
-		ring := palisadeRing(m, w.Stronghold)
-		if len(ring) != 11 {
-			t.Fatalf("ring has %d land tiles, want 11", len(ring))
+		want := []Point{
+			{1, 1}, {2, 1}, {3, 1}, {4, 1},
+			{4, 2},
+			{1, 3}, {4, 3},
+			{1, 4}, {2, 4}, {3, 4}, {4, 4},
 		}
-		w.Stronghold.Logs = len(ring)*PalisadeCost + HouseCost
+		w.Stronghold.Logs = len(want)*PalisadeCost + HouseCost
 		w.Stronghold.Grain = StartingGrain
 		addDuty(w, Point{5, 6})
 		for range 2000 {
 			w.Tick()
 		}
-		if len(w.Palisade) != len(ring) || w.Stronghold.Logs != HouseCost {
-			t.Fatalf("water ring: %d tiles and %d logs, want %d tiles and %d logs",
-				len(w.Palisade), w.Stronghold.Logs, len(ring), HouseCost)
-		}
-		for _, p := range w.Palisade {
-			if p == (Point{1, 2}) {
-				t.Error("water tile 1,2 was walled")
-			}
+		if !slices.Equal(w.Palisade, want) || w.Stronghold.Logs != HouseCost {
+			t.Fatalf("water ring: palisade %v and %d logs, want %v and %d logs",
+				w.Palisade, w.Stronghold.Logs, want, HouseCost)
 		}
 	})
 

@@ -234,7 +234,6 @@ F.......
 		t.Fatal(err)
 	}
 	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{6, 6}, Logs: HouseCost, Grain: StartingGrain}}
-	w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
 	if err := w.PlaceHouse(Point{2, 2}); err != nil {
 		t.Fatal(err)
 	}
@@ -312,7 +311,6 @@ F....
 		t.Fatal(err)
 	}
 	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: StartingLogs}}
-	w.Palisade = palisadeRing(m, w.Stronghold) // keep the palisade from spending the logs
 	if err := w.PlaceHouse(Point{0, 4}); err != nil {
 		t.Fatal(err)
 	}
