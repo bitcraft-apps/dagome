@@ -41,10 +41,11 @@ func (w *World) updateGoal() {
 	}
 }
 
-// Status returns the stock, palisade and goal lines that the window shows.
+// Status returns the stock, grain eating rate, palisade, tick, goal and win lines
+// that the window shows.
 func (w *World) Status() string {
-	s := fmt.Sprintf("logs %d\ngrain %d\n%s\ntick %d\ngoal: households fed %d (need %d), hold %d/%d ticks",
-		w.Stronghold.Logs, w.Stronghold.Grain, w.PalisadeStatus(), w.Ticks,
+	s := fmt.Sprintf("logs %d\ngrain %d\neach household eats 1 grain every %d ticks\n%s\ntick %d\ngoal: households fed %d (need %d), hold %d/%d ticks",
+		w.Stronghold.Logs, w.Stronghold.Grain, EatTicks, w.PalisadeStatus(), w.Ticks,
 		w.FedHouseholds(), GoalHouseholds, w.hold, GoalHoldTicks)
 	if w.Won() {
 		s += "\nwin: the ring is complete and the households stay fed"

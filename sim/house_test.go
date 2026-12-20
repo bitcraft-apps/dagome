@@ -420,9 +420,10 @@ func TestWoodcutterRange(t *testing.T) {
 	for range TreeWood * (ChopTicks + 10*TicksPerTile) {
 		w.Tick()
 	}
-	if k.HasTarget || k.Tile != house || h.Stall != "no trees" {
+	noTrees := fmt.Sprintf("no trees within %d tiles", WorkRange)
+	if k.HasTarget || k.Tile != house || h.Stall != noTrees {
 		t.Errorf("target %v (%v), woodcutter on %v, stall %q; want no target, him at the house, stall %q",
-			k.Target, k.HasTarget, k.Tile, h.Stall, "no trees")
+			k.Target, k.HasTarget, k.Tile, h.Stall, noTrees)
 	}
 	if got := m.Wood[far.Y*m.W+far.X]; got != TreeWood {
 		t.Errorf("wood on %v = %d, want %d", far, got, TreeWood)
@@ -440,6 +441,29 @@ func TestWoodcutterRange(t *testing.T) {
 	}
 	if got := m.Wood[i]; got != TreeWood-1 {
 		t.Errorf("wood on %v = %d, want %d", near, got, TreeWood-1)
+	}
+}
+
+func TestNoTreesMessage(t *testing.T) {
+	m, err := Parse(`
+........
+........
+........
+........
+........
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 1}, Logs: 2 * HouseCost}}
+	house := Point{0, 4}
+	if err := w.PlaceHouse(house); err != nil {
+		t.Fatal(err)
+	}
+	w.SwitchJob(house)
+	want := fmt.Sprintf("no trees within %d tiles", WorkRange)
+	if got := w.Houses[0].Stall; got != want {
+		t.Errorf("woodcutter with no reachable wood shows %q, want %q", got, want)
 	}
 }
 

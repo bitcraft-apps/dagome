@@ -52,6 +52,7 @@ func TestTextPlay(t *testing.T) {
 }
 
 func TestScreen(t *testing.T) {
+	stall := fmt.Sprintf("no trees within %d tiles", sim.WorkRange)
 	w := &sim.World{
 		Map: parse(t, `
 F.......
@@ -64,7 +65,7 @@ F.......
 		Palisade:   []sim.Point{{X: 2, Y: 0}, {X: 3, Y: 3}},
 		Fields:     []sim.Field{{Tile: sim.Point{X: 6, Y: 0}, Harvests: 2}},
 		Houses: []sim.House{
-			{Kind: sim.Woodcutter, Tile: sim.Point{X: 0, Y: 4}, Stall: "no trees"},
+			{Kind: sim.Woodcutter, Tile: sim.Point{X: 0, Y: 4}, Stall: stall},
 			{Kind: sim.Farmer, Tile: sim.Point{X: 7, Y: 2}},
 			{Kind: sim.Woodcutter, Tile: sim.Point{X: 0, Y: 2}},
 			{Kind: sim.Woodcutter, Tile: sim.Point{X: 1, Y: 2}},
@@ -83,6 +84,7 @@ F.......
 	}
 	want := fmt.Sprintf(`logs 7
 grain 2
+each household eats 1 grain every %d ticks
 palisade 2/12 tiles, 2 logs each
 tick 0
 goal: households fed 6 (need %d), hold 0/%d ticks
@@ -94,7 +96,7 @@ goal: households fed 6 (need %d), hold 0/%d ticks
  3 ...G...d
  4 w......~
 field 6,0: harvests left 2
-house 0,4: woodcutter, no trees
+house 0,4: woodcutter, %s
 house 7,2: farmer
 house 0,2: woodcutter
 house 1,2: woodcutter
@@ -106,7 +108,7 @@ worker 4,0: carries nothing
 worker 5,2: carries grain
 worker 5,4: carries a log
 worker 6,3: carries 2 logs
-`, sim.GoalHouseholds, sim.GoalHoldTicks)
+`, sim.EatTicks, sim.GoalHouseholds, sim.GoalHoldTicks, stall)
 	if got := screen(w); got != want {
 		t.Errorf("screen is\n%swant\n%s", got, want)
 	}
@@ -148,6 +150,19 @@ func TestWinStatus(t *testing.T) {
 			t.Errorf("screen does not show %q:\n%s", want, out)
 		}
 	}
+}
+
+func TestJobHelp(t *testing.T) {
+	const cycle = "no job, woodcutter, farmer, stronghold duty, no job"
+	for _, line := range strings.Split(help, "\n") {
+		if strings.Contains(line, "job X Y") {
+			if !strings.Contains(line, cycle) {
+				t.Errorf("job help %q does not give the cycle order %q", line, cycle)
+			}
+			return
+		}
+	}
+	t.Fatal("help has no job line")
 }
 
 func TestHelp(t *testing.T) {

@@ -41,7 +41,7 @@ func TestPlaceMessage(t *testing.T) {
 func TestControls(t *testing.T) {
 	for _, want := range []string{
 		"left click", "right click", "Space", "1, 2, 3",
-		"no job", "woodcutter", "farmer", "stronghold duty",
+		"no job, woodcutter, farmer, stronghold duty, no job",
 		"each farmer works one placed field; worn-out fields renew automatically",
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
 	} {
@@ -81,6 +81,7 @@ func TestWindowShowsWinStatus(t *testing.T) {
 	status := g.w.Status()
 	for _, want := range []string{
 		"tick 105000",
+		fmt.Sprintf("each household eats 1 grain every %d ticks", sim.EatTicks),
 		fmt.Sprintf("households fed %d (need %d)", sim.GoalHouseholds, sim.GoalHouseholds),
 		fmt.Sprintf("hold %d/%d ticks", sim.GoalHoldTicks, sim.GoalHoldTicks),
 		"win:",
