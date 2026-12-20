@@ -170,9 +170,9 @@ FFFFFFFFFF
 func TestOneFarmerFeedsThree(t *testing.T) {
 	w := NewWorld(seed)
 	ring := w.palisadeRing()
-	// Pay for three houses, the complete palisade ring, the firewood burnt
-	// meanwhile and the 5 logs the palisade leaves.
-	w.Stronghold.Logs = 4*HouseCost + len(ring)*PalisadeCost + len(ring)*PalisadeTicks/FirewoodTicks
+	// Pay for three houses, the complete palisade ring and the 5 logs the
+	// palisade leaves.
+	w.Stronghold.Logs = 4*HouseCost + len(ring)*PalisadeCost
 	houses := []Point{{29, 31}, {28, 29}, {34, 32}} // the farmer beside the palisade ring, then two woodcutters
 	for _, p := range houses {
 		if err := w.PlaceHouse(p); err != nil {

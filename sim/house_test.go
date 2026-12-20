@@ -160,14 +160,14 @@ F..........
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Enough for the first house, one palisade tile and one log of firewood
-	// above the price of the second house.
-	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{4, 2}, Logs: 2*HouseCost + PalisadeCost + 1, Grain: StartingGrain}}
+	// Enough for the first house and one palisade tile above the price of the
+	// second house.
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{4, 2}, Logs: 2*HouseCost + PalisadeCost, Grain: StartingGrain}}
 	open, near := Point{10, 0}, Point{1, 0}
 	if err := w.PlaceHouse(open); err != nil {
 		t.Fatalf("placing the first house on open land: %v", err)
 	}
-	for range 10 * FirewoodTicks {
+	for range 10 * PalisadeTicks {
 		w.Tick()
 	}
 	if len(w.Palisade) != 1 || w.Stronghold.Logs != HouseCost {
@@ -256,7 +256,6 @@ F.......
 	}
 
 	tick((TreeWood - 1) * trip) // bring in the rest of the tile
-	// None is burnt as firewood: the hearth keeps the price of a house.
 	if w.Stronghold.Logs != TreeWood {
 		t.Errorf("stronghold has %d logs, want %d", w.Stronghold.Logs, TreeWood)
 	}
@@ -369,4 +368,19 @@ func TestWoodcutterRange(t *testing.T) {
 	if got := m.Wood[i]; got != TreeWood-1 {
 		t.Errorf("wood on %v = %d, want %d", near, got, TreeWood-1)
 	}
+}
+
+func TestFirstHouseAffordable(t *testing.T) {
+	w := NewWorld(1) // the game map
+	for range 2000 {
+		w.Tick()
+	}
+	for y := range w.Map.H {
+		for x := range w.Map.W {
+			if w.PlaceHouse(Point{x, y}) == nil {
+				return
+			}
+		}
+	}
+	t.Errorf("no house can be placed with %d logs", w.Stronghold.Logs)
 }

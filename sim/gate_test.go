@@ -6,16 +6,15 @@ import (
 )
 
 // closingWorld returns a world on the land map s with a stronghold at p. Its
-// logs pay for the palisade ring, the firewood burnt meanwhile and one house, and
-// leave the HouseCost logs that the palisade keeps. The next tick raises the last
-// tile of the ring.
+// logs pay for the palisade ring and one house, and leave the HouseCost logs that
+// the palisade keeps. The next tick raises the last tile of the ring.
 func closingWorld(t *testing.T, s string, p Point) *World {
 	t.Helper()
 	m, err := Parse(s)
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*PalisadeCost + 12*PalisadeTicks/FirewoodTicks + 2*HouseCost, Grain: StartingGrain}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*PalisadeCost + 2*HouseCost, Grain: StartingGrain}}
 	for range 12*PalisadeTicks - 1 {
 		w.Tick()
 	}
@@ -102,7 +101,7 @@ func TestGate(t *testing.T) {
 	t.Run("generated map", func(t *testing.T) {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		w.Stronghold.Logs = 12*PalisadeCost + 12*PalisadeTicks/FirewoodTicks + HouseCost
+		w.Stronghold.Logs = 12*PalisadeCost + HouseCost
 		for range 12 * PalisadeTicks {
 			w.Tick()
 		}

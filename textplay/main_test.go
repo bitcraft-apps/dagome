@@ -37,7 +37,7 @@ func TestTextPlay(t *testing.T) {
 	for _, s := range []struct{ name, text, logs string }{
 		{"start", start, "logs 10\n"},
 		{"after the house", placed, "logs 5\n"},
-		{"after the wait", waited, "logs 6\n"},
+		{"after the wait", waited, "logs 7\n"},
 	} {
 		if !strings.Contains(s.text, s.logs) {
 			t.Errorf("%s: want %q in\n%s", s.name, s.logs, s.text)

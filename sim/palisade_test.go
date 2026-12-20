@@ -17,12 +17,10 @@ func TestPalisade(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// Each 60-tick step spends 2 logs on the palisade, and every 120 ticks
-		// 1 more is burnt as firewood. The last tile is raised with just enough
-		// logs, and then none is left to burn.
+		// Each 60-tick step spends 2 logs on the palisade. The last tile is
+		// raised with just enough logs.
 		const ringTiles = 12
-		const burns = ringTiles * PalisadeTicks / FirewoodTicks
-		const logs = ringTiles*PalisadeCost + burns + HouseCost
+		const logs = ringTiles*PalisadeCost + HouseCost
 		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{3, 3}, Logs: logs}}
 		ring := palisadeRing(m, w.Stronghold)
 		if len(ring) != ringTiles {
@@ -32,14 +30,12 @@ func TestPalisade(t *testing.T) {
 			for range PalisadeTicks - 1 {
 				w.Tick()
 			}
-			done := i * PalisadeTicks
-			if len(w.Palisade) != i || w.Stronghold.Logs != logs-i*PalisadeCost-done/FirewoodTicks {
+			if len(w.Palisade) != i || w.Stronghold.Logs != logs-i*PalisadeCost {
 				t.Fatalf("before tile %d: %d tiles and %d logs, want %d tiles and %d logs",
-					i, len(w.Palisade), w.Stronghold.Logs, i, logs-i*PalisadeCost-done/FirewoodTicks)
+					i, len(w.Palisade), w.Stronghold.Logs, i, logs-i*PalisadeCost)
 			}
 			w.Tick()
-			done += PalisadeTicks
-			left := logs - (i+1)*PalisadeCost - done/FirewoodTicks
+			left := logs - (i+1)*PalisadeCost
 			if len(w.Palisade) != i+1 || w.Palisade[i] != want || w.Stronghold.Logs != left {
 				t.Fatalf("after tile %d: %v and %d logs, want tile %v and %d logs",
 					i, w.Palisade, w.Stronghold.Logs, want, left)
@@ -68,7 +64,7 @@ func TestPalisade(t *testing.T) {
 		if len(ring) != 11 {
 			t.Fatalf("ring has %d land tiles, want 11", len(ring))
 		}
-		w.Stronghold.Logs = len(ring)*PalisadeCost + len(ring)*PalisadeTicks/FirewoodTicks + HouseCost
+		w.Stronghold.Logs = len(ring)*PalisadeCost + HouseCost
 		for range len(ring) * PalisadeTicks {
 			w.Tick()
 		}
@@ -129,10 +125,44 @@ F....
 		for range 5 * PalisadeTicks {
 			w.Tick()
 		}
-		// Only firewood is burnt, down to the price of a house.
-		if len(w.Palisade) != 0 || w.Stronghold.Logs != HouseCost {
+		if len(w.Palisade) != 0 || w.Stronghold.Logs != logs {
 			t.Errorf("%d tiles and %d logs, want no tiles and %d logs",
-				len(w.Palisade), w.Stronghold.Logs, HouseCost)
+				len(w.Palisade), w.Stronghold.Logs, logs)
 		}
 	})
+}
+
+func TestOneWoodcutterPalisade(t *testing.T) {
+	m, err := Parse(`
+FFFFFFFFFFFF
+FFFFFFFFFFFF
+FFFFFFFFFFFF
+FFFFF.FFFFFF
+............
+............
+............
+............
+............
+............
+............
+............
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Enough grain to keep the woodcutter fed through the 100000-tick run.
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{5, 5}, Logs: StartingLogs, Grain: 1000}}
+	if err := w.PlaceHouse(Point{5, 3}); err != nil {
+		t.Fatal(err)
+	}
+	ring := len(w.palisadeRing())
+	for tick := 0; tick < 100000 && len(w.Palisade) < ring; tick++ {
+		w.Tick()
+		if w.Stronghold.Logs < HouseCost {
+			t.Fatalf("tick %d: %d logs, want at least %d", tick+1, w.Stronghold.Logs, HouseCost)
+		}
+	}
+	if len(w.Palisade) != ring {
+		t.Fatalf("after 100000 ticks: %d palisade tiles and %d logs, want the full ring of %d", len(w.Palisade), w.Stronghold.Logs, ring)
+	}
 }
