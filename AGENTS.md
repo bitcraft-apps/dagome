@@ -9,6 +9,9 @@ commands and save what the window draws:
 
     printf 'house 34 35\nwait 1500\n' | go run . -picture proof.png
 
+To see what a change of a rule or number does to whole games, compare the output of
+`go run ./balance` before and after it.
+
 ## Game rules (hard)
 
 - The core is to watch the economy work. Long-term decisions, not fast clicks.

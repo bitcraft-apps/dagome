@@ -98,7 +98,7 @@ own decision.
 | Check | When | Answers |
 |---|---|---|
 | Design review (`dagome-steps` skill) | before a gameplay task is created | Does it belong, and what does it do to the whole game? |
-| Balance runs (planned, not built yet) | on every pull request | Can the scenario be finished, how long does it take, where does it stall? |
+| Balance runs (`go run ./balance`) | on every pull request | Can the scenario be finished, how long does it take, where does it stall? |
 | Agent playtest | after each milestone, before the owner plays | What is broken, unclear or pointless when somebody plays? |
 | Playtest by the owner | after each milestone | Is it fun? |
 
@@ -122,16 +122,21 @@ the task is changed or goes to Later.
 ### Balance runs
 
 Scripted players play the scenario without graphics on many generated maps, as
-[Dormans 2011a] does to compare strategies. At least:
+[Dormans 2011a] does to compare strategies. `go run ./balance` plays seeds 1 to 20
+and prints the report; CI prints it too. The players are:
 
-- one who plays sensibly
-- one who waits a long time before the first house
-- one who builds only woodcutters
-- one who builds as fast as the stock allows
+- **sensible** builds near trees, then gives out a farmer and stronghold duty
+- **late** plays the same, but waits 5000 ticks before the first house
+- **woodcutters** builds only woodcutters until he can pay for the whole ring
+- **fast** builds as fast as the stock allows and ignores the trees
 
-The report shows the share of maps finished, the time to finish, the longest time
-with nothing to do, and every dead end. A dead end fails the check. The other
-numbers are for comparing changes, not targets to reach.
+The scenario has no goal in the game yet, so the report measures the palisade ring:
+the share of maps where it was finished, the median tick, the longest time without
+the logs for a house, and the seeds of all dead ends. In a dead end the player can
+never get a log again: no household can bring one in, whatever its job, and no house
+he can pay for would have wood in range. The report fails nothing yet. A dead end is
+never wanted and will fail the check. The other numbers are for comparing changes,
+not targets to reach.
 
 ### Agent playtest
 
