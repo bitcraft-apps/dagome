@@ -134,9 +134,10 @@ The scenario has no goal in the game yet, so the report measures the palisade ri
 the share of maps where it was finished, the median tick, the longest time without
 the logs for a house, and the seeds of all dead ends. In a dead end the player can
 never get a log again: no household can bring one in, whatever its job, and no house
-he can pay for would have wood in range. The report fails nothing yet. A dead end is
-never wanted and will fail the check. The other numbers are for comparing changes,
-not targets to reach.
+he can pay for would have wood in range. A dead end fails the check, which names
+the player, the seed and the tick of the last log so that the game can be
+replayed. The report's other numbers are for comparing changes, not targets to
+reach.
 
 ### Agent playtest
 

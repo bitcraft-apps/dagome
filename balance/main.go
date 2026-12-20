@@ -117,17 +117,23 @@ func distance(a, b sim.Point) int {
 type result struct {
 	ring    int // the tick the ring was finished, 0 if it was not
 	poor    int // the longest time in ticks without the logs for a house
+	lastLog int // the tick a log last reached the stronghold, 0 when none did
 	deadEnd bool
 }
 
 // play lets p play w for the given number of ticks.
 func (p player) play(w *sim.World, ticks int) (r result) {
 	poor := 0
+	logs := totalLogs(w)
 	for tick := range ticks {
 		if tick >= p.start && tick%turn == 0 {
 			p.act(w)
 		}
 		w.Tick()
+		if n := totalLogs(w); n > logs {
+			logs = n
+			r.lastLog = tick + 1
+		}
 		if poor++; w.Stronghold.Logs >= sim.HouseCost {
 			poor = 0
 		}
@@ -139,6 +145,19 @@ func (p player) play(w *sim.World, ticks int) (r result) {
 	// No scripted player gets out of a dead end, so one look at the end is enough.
 	r.deadEnd = w.DeadEnd()
 	return r
+}
+
+// totalLogs returns the logs in stock, paid for houses, in the palisade and in
+// the hands of a household on duty. A log delivered to the stronghold raises it
+// by one, while paying for a house or a palisade tile leaves it unchanged.
+func totalLogs(w *sim.World) int {
+	n := w.Stronghold.Logs + len(w.Houses)*sim.HouseCost + len(w.Palisade)*sim.PalisadeCost
+	for _, k := range w.Workers {
+		if k.Carrying == sim.PalisadeLogs {
+			n += sim.PalisadeCost
+		}
+	}
+	return n
 }
 
 // report lets every player play the worlds of the seeds 1 to maps and returns a
