@@ -83,20 +83,8 @@ func Generate(w, h int, rng *rand.Rand) Map {
 		if comp[i] != 0 || m.Tiles[i] == Water {
 			continue
 		}
-		id, n := i+1, 0
-		comp[i] = id
-		for stack := []Point{{i % w, i / w}}; len(stack) > 0; n++ {
-			p := stack[len(stack)-1]
-			stack = stack[:len(stack)-1]
-			for nb := range m.Neighbours(p) {
-				if j := nb.Y*w + nb.X; comp[j] == 0 {
-					comp[j] = id
-					stack = append(stack, nb)
-				}
-			}
-		}
-		if n > bestN {
-			best, bestN = id, n
+		if n := m.fill(Point{i % w, i / w}, i+1, comp); n > bestN {
+			best, bestN = i+1, n
 		}
 	}
 	for i := range m.Tiles {
@@ -106,6 +94,24 @@ func Generate(w, h int, rng *rand.Rand) Map {
 	}
 	m.plant()
 	return m
+}
+
+// fill writes id into comp for p and every tile that can be reached from it, and
+// returns how many tiles that is. comp has one entry per map tile. fill enters
+// only tiles with a 0 there.
+func (m Map) fill(p Point, id int, comp []int) (n int) {
+	comp[p.Y*m.W+p.X] = id
+	for stack := []Point{p}; len(stack) > 0; n++ {
+		p := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		for nb := range m.Neighbours(p) {
+			if j := nb.Y*m.W + nb.X; comp[j] == 0 {
+				comp[j] = id
+				stack = append(stack, nb)
+			}
+		}
+	}
+	return n
 }
 
 // NewWorld makes a 64×64 world with a stronghold near the centre and no walkers.

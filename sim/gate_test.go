@@ -128,3 +128,37 @@ func TestGate(t *testing.T) {
 		}
 	})
 }
+
+func TestGateReachable(t *testing.T) {
+	for seed := uint64(1); seed <= 100; seed++ {
+		w := NewWorld(seed)
+		for _, p := range w.palisadeRing() {
+			w.raise(p)
+		}
+		// Walk from the stronghold to every tile a walker can get to. One path
+		// search per tile would take a minute. Forest counts as well: once chopped,
+		// it can hold a house.
+		reached := map[Point]bool{w.Stronghold.Tile: true}
+		for next := []Point{w.Stronghold.Tile}; len(next) > 0; {
+			p := next[0]
+			next = next[1:]
+			for n := range w.Neighbours(p) {
+				if !reached[n] {
+					reached[n] = true
+					next = append(next, n)
+				}
+			}
+		}
+		cut := 0
+		for y := range w.Map.H {
+			for x := range w.Map.W {
+				if p := (Point{x, y}); w.Map.Walkable(p) && !w.walled(p) && !reached[p] {
+					cut++
+				}
+			}
+		}
+		if cut > 0 {
+			t.Errorf("seed %d: no way from the stronghold at %v to %d land tiles", seed, w.Stronghold.Tile, cut)
+		}
+	}
+}

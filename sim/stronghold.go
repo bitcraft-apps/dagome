@@ -1,5 +1,7 @@
 package sim
 
+import "slices"
+
 // StrongholdSize is the side of the stronghold in tiles.
 const StrongholdSize = 2
 
@@ -20,9 +22,10 @@ type Stronghold struct {
 // strongholdSpot is where the stronghold should stand on a 64×64 map: near the centre.
 var strongholdSpot = Point{31, 31}
 
-// PlaceStronghold puts the stronghold at want if all its tiles are grass. If not, it
-// searches rings around want, nearest first, each ring row by row, and takes
-// the first spot that fits. ok is false if no spot on the map fits.
+// PlaceStronghold puts the stronghold at want if all its tiles are grass and
+// the complete palisade would cut no land off from it. If not, it searches rings
+// around want, nearest first, each ring row by row, and takes the first spot that
+// fits. ok is false if no spot on the map fits.
 func PlaceStronghold(m Map, want Point) (s Stronghold, ok bool) {
 	for r := 0; r < max(m.W, m.H); r++ {
 		for y := want.Y - r; y <= want.Y+r; y++ {
@@ -44,6 +47,24 @@ func strongholdFits(m Map, p Point) bool {
 			if !m.Walkable(q) || m.Tiles[q.Y*m.W+q.X] != Grass {
 				return false
 			}
+		}
+	}
+	return gateReachesAll(m, Stronghold{Tile: p})
+}
+
+// gateReachesAll reports whether every land tile of m can be reached from s once
+// the palisade around it is complete.
+func gateReachesAll(m Map, s Stronghold) bool {
+	reached := make([]int, len(m.Tiles))
+	for _, p := range palisadeRing(m, s) {
+		if !slices.Contains(s.Gate(), p) {
+			reached[p.Y*m.W+p.X] = 1 // fill does not walk here, as if the wall stood
+		}
+	}
+	m.fill(s.Tile, 1, reached)
+	for i, t := range m.Tiles {
+		if t != Water && reached[i] == 0 {
+			return false
 		}
 	}
 	return true
