@@ -58,6 +58,9 @@ func TestSpeed(t *testing.T) {
 				_ = w.PlaceHouse(Point{x, y})
 			}
 		}
+		for range 2 { // the first household to stronghold duty
+			w.SwitchJob(w.Houses[0].Tile)
+		}
 		w.Stronghold.Logs = StartingLogs // the houses took them, and the palisade needs some
 		w.Speed = s
 		for range frames {
@@ -71,12 +74,12 @@ func TestSpeed(t *testing.T) {
 			t.Error("the map differs")
 		}
 		if !slices.Equal(a.Houses, b.Houses) || !reflect.DeepEqual(a.Workers, b.Workers) {
-			t.Error("the woodcutters differ")
+			t.Error("the households differ")
 		}
 		if !reflect.DeepEqual(a.Walkers, b.Walkers) {
 			t.Error("the walkers differ")
 		}
-		if !slices.Equal(a.Palisade, b.Palisade) || a.palisadeProgress != b.palisadeProgress {
+		if !slices.Equal(a.Palisade, b.Palisade) {
 			t.Error("the palisade differs")
 		}
 	}

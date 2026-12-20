@@ -5,8 +5,8 @@ const EatTicks = 450
 
 // feed advances every household's eating timer. A household with grain in the
 // granary takes one grain when its meal is due. A household that finds none
-// becomes hungry: a woodcutter household stops working, while a farmer
-// household keeps working. A hungry household eats as soon as grain is in the
+// becomes hungry and stops working, except a farmer household, which keeps
+// working. A hungry household eats as soon as grain is in the
 // granary again.
 func (w *World) feed() {
 	for i := range w.Houses {

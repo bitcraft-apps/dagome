@@ -155,7 +155,7 @@ func TestFarmersSpreadOverFields(t *testing.T) {
 		}
 
 		// Switching the first household to woodcutting frees the field.
-		if !w.SwitchJob(Point{4, 4}) {
+		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{4, 4}) {
 			t.Fatal("switching the first house to woodcutting failed")
 		}
 		w.Tick()

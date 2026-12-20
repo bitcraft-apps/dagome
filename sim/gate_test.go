@@ -5,20 +5,20 @@ import (
 	"testing"
 )
 
-// closingWorld returns a world on the land map s with a stronghold at p. Its
-// logs pay for the palisade ring and one house, and leave the HouseCost logs that
-// the palisade keeps. The next tick raises the last tile of the ring.
-func closingWorld(t *testing.T, s string, p Point) *World {
+// closingWorld returns a world on the land map s with a stronghold at p, logs for
+// one house and all of the palisade ring but its last tile, which it returns.
+func closingWorld(t *testing.T, s string, p Point) (w *World, last Point) {
 	t.Helper()
 	m, err := Parse(s)
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: 12*PalisadeCost + 2*HouseCost, Grain: StartingGrain}}
-	for range 12*PalisadeTicks - 1 {
-		w.Tick()
+	w = &World{Map: m, Stronghold: Stronghold{Tile: p, Logs: HouseCost, Grain: StartingGrain}}
+	ring := w.palisadeRing()
+	for _, p := range ring[:len(ring)-1] {
+		w.raise(p)
 	}
-	return w
+	return w, ring[len(ring)-1]
 }
 
 // onWall reports whether p is a ring tile of w other than the south gate.
@@ -31,7 +31,7 @@ func onWall(w *World, p Point) bool {
 func TestGate(t *testing.T) {
 	t.Run("woodcutter hauls through the gate", func(t *testing.T) {
 		// The house is north of the stronghold, the gate south of it.
-		w := closingWorld(t, `
+		w, last := closingWorld(t, `
 .....F...
 .........
 .........
@@ -51,6 +51,7 @@ func TestGate(t *testing.T) {
 		// He is about to carry a log across the wall when it closes.
 		k := &w.Workers[0]
 		*k = Worker{Tile: Point{4, 2}, Path: []Point{{4, 3}, {4, 4}}, Carrying: Log}
+		w.raise(last)
 		// The ring surrounds the stronghold, so a log that gets there without
 		// a step on the wall came through the gate.
 		deliveries := 0
@@ -76,7 +77,7 @@ func TestGate(t *testing.T) {
 	})
 
 	t.Run("woodcutter leaves a tree cleared for the wall", func(t *testing.T) {
-		w := closingWorld(t, `
+		w, last := closingWorld(t, `
 ......F
 .......
 .......
@@ -92,7 +93,7 @@ func TestGate(t *testing.T) {
 		if k.Target != (Point{5, 5}) {
 			t.Fatalf("target %v before the ring is complete, want the nearest tree at 5,5", k.Target)
 		}
-		w.Tick()
+		w.raise(last)
 		if !k.HasTarget || k.Target != (Point{6, 0}) {
 			t.Errorf("target %v (%v), want the farther tree at 6,0", k.Target, k.HasTarget)
 		}
@@ -101,9 +102,8 @@ func TestGate(t *testing.T) {
 	t.Run("generated map", func(t *testing.T) {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		w.Stronghold.Logs = 12*PalisadeCost + HouseCost
-		for range 12 * PalisadeTicks {
-			w.Tick()
+		for _, p := range w.palisadeRing() {
+			w.raise(p)
 		}
 		if len(w.wall) != 10 {
 			t.Fatalf("%d wall tiles, want 10", len(w.wall))

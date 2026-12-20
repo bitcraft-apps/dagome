@@ -23,14 +23,15 @@ const help = `commands:
   job X Y    switch the job of the house
   wait N     let N ticks pass
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
-     w woodcutter house, f farmer house, = field
+     w woodcutter house, f farmer house, d house on duty at the stronghold,
+     = field
 `
 
 var terrain = map[sim.Terrain]byte{sim.Grass: '.', sim.Forest: 'F', sim.Water: '~'}
 
-var jobs = map[sim.HouseKind]string{sim.Woodcutter: "woodcutter", sim.Farmer: "farmer"}
+var jobs = map[sim.HouseKind]string{sim.Woodcutter: "woodcutter", sim.Farmer: "farmer", sim.Duty: "duty at the stronghold"}
 
-var loads = map[sim.Ware]string{sim.Nothing: "nothing", sim.Log: "a log", sim.Grain: "grain"}
+var loads = map[sim.Ware]string{sim.Nothing: "nothing", sim.Log: "a log", sim.Grain: "grain", sim.PalisadeLogs: "2 logs"}
 
 func main() {
 	seed := flag.Uint64("seed", 1, "the seed of the map; the game window uses 1")

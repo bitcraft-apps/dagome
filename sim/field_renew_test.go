@@ -132,7 +132,7 @@ func TestFarmerRenewsField(t *testing.T) {
 		for range 2*HarvestTicks + 20*TicksPerTile {
 			w.Tick()
 		}
-		if !w.SwitchJob(house) {
+		if !w.SwitchJob(house) || !w.SwitchJob(house) {
 			t.Fatal("switching the house to woodcutting failed")
 		}
 		for range 20000 {

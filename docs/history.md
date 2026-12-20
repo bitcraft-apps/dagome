@@ -32,10 +32,10 @@ even when the element is documented.
 ## Stronghold
 
 - **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13, STEP-14, STEP-17,
-  STEP-18, STEP-46). A 2×2-tile stronghold (gród) stands near the map centre
+  STEP-18, STEP-46, STEP-47). A 2×2-tile stronghold (gród) stands near the map centre
   from the start with 10 logs and 10 grain. It is the one log stock: woodcutters
-  carry each log to it, and it pays for new houses and the palisade ring (see
-  Palisade). It is also the granary every household eats from (see Granary and
+  carry each log to it, it pays for new houses, and households on stronghold duty
+  take logs from it for the palisade ring (see Stronghold duty). It is also the granary every household eats from (see Granary and
   Eating). It holds no people yet.
 - **Historical basis**: the early Piast state was held together by a network of
   fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
@@ -60,7 +60,7 @@ even when the element is documented.
 ## House
 
 - **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13, STEP-17, STEP-18,
-  STEP-30, STEP-42) as a house in an open settlement. The player places it with
+  STEP-30, STEP-42, STEP-47) as a house in an open settlement. The player places it with
   a left click on any free grass tile outside the stronghold and its palisade
   ring, for 5 logs from the stronghold stock; with fewer than 5 logs the
   placement is refused and the screen says why. With fewer than 10 logs, so that
@@ -71,12 +71,13 @@ even when the element is documented.
   full, so two houses may share too little wood. With 10 logs or more the house
   may stand on open land far from any trees.
   One household lives in it, with a job that the player sets: a new household
-  cuts wood, and a left click on its house switches it between woodcutter and
-  farmer. One worker cuts the nearby forest (see Woods) or works a field (see
-  Field) and hauls each load to the stronghold. Each household eats 1 grain
-  from the stronghold granary every 450 ticks; a woodcutter household with no
-  grain stops working and its house shows "no grain", while a farmer household
-  keeps working (see Eating). A house whose trees run out later still stalls
+  cuts wood, and a left click on its house switches it from woodcutter to farmer to
+  stronghold duty and back. One worker cuts the nearby forest (see Woods) or works
+  a field (see Field) and hauls each load to the stronghold, or raises the palisade
+  (see Stronghold duty). Each household eats 1 grain
+  from the stronghold granary every 450 ticks; a household with no grain
+  stops working and its house shows "no grain", while a farmer household keeps
+  working (see Eating). A house whose trees run out later still stalls
   with "no trees".
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
@@ -124,7 +125,7 @@ even when the element is documented.
 
 ## Logs
 
-- **In game**: built (STEP-6, STEP-12, STEP-13, STEP-14, STEP-46). One log
+- **In game**: built (STEP-6, STEP-12, STEP-13, STEP-14, STEP-46, STEP-47). One log
   is the ware that a woodcutter carries to the stronghold. The stronghold starts
   with 10 logs and shows its stock on screen. A house costs 5 logs from it and
   the palisade 2 logs per tile.
@@ -156,12 +157,11 @@ even when the element is documented.
 
 ## Palisade
 
-- **In game**: built (STEP-13, STEP-14, STEP-24). A 12-tile ring around the
-  stronghold's 2×2 tiles is raised automatically, one tile every 60 ticks, for
-  2 logs per tile, skipping water tiles. A tile is raised only if 5 logs, the
-  price of a house, stay in the stronghold. A tile raised on forest clears it to
-  grass, and its wood is lost. The wall appears tile by tile on screen. The
-  complete ring blocks walkers except at the gate (see Gate).
+- **In game**: built (STEP-13, STEP-14, STEP-24, STEP-47). A 12-tile ring around
+  the stronghold's 2×2 tiles costs 2 logs per tile and skips water tiles. Only
+  households on stronghold duty raise it (see Stronghold duty). A tile raised on
+  forest clears it to grass, and its wood is lost. The wall appears tile by tile
+  on screen. The complete ring blocks walkers except at the gate (see Gate).
 - **Historical basis**: Piast strongholds were defended by earth-and-timber
   ramparts built from timber boxes or hooked log frames filled with earth and
   stone, with a wooden breastwork on top. A palisade alone stands for this
@@ -169,9 +169,34 @@ even when the element is documented.
 - **Evidence**: excavated rampart sections of Gniezno, Poznań, Giecz and other
   Greater Poland strongholds, with dated timbers.
 - **Invented or simplified**: a single palisade instead of an earth-and-timber
-  rampart; it is built automatically; the 12-tile ring; 2 logs per tile; 60
-  ticks per tile; the 5 logs it leaves in the stronghold; trees in its way vanish
-  at once and their wood is not used; no work force and no earth or stone.
+  rampart; the 12-tile ring; 2 logs per tile; trees in its way vanish at once and
+  their wood is not used; no earth or stone; it never needs a repair.
+- **Confidence**: inferred.
+
+## Stronghold duty
+
+- **In game**: built (STEP-47). The player gives a household stronghold duty as its
+  job. Its worker takes 2 logs from the stronghold, carries them to the next tile of
+  the palisade ring and raises it in 60 ticks, then starts again. He takes logs only
+  if 5 logs, the price of a house, stay in the stronghold; otherwise the house shows
+  "no logs". With every tile raised or in the hands of another household it shows
+  "no wall to build". When the household gets another job, he first brings the logs
+  he carries back to the stronghold.
+- **Historical basis**: people had to build and repair strongholds for the ruler.
+  It was a duty beside their own farming, not a craft. K. Modzelewski derives it
+  from the common defence works of the tribes, which the Piast state took over on a
+  far larger scale.
+- **Evidence**: 13th-century sources, read back to the 10th century: charters that
+  free church villages from the duty or keep it, and the complaint of Bishop Thomas
+  I of Wrocław to the pope in 1236 that peasants were kept far from home for a long
+  time to build wooden strongholds (K. Modzelewski, [Chłopi w monarchii
+  wczesnopiastowskiej](https://bibliotekanauki.pl/books/1790346.pdf), pp. 69–70 of
+  the online edition). The size of the 10th-century ramparts shows that many people
+  built them.
+- **Invented or simplified**: one household does the work of many, while people were
+  called up from a wide area; the duty is a full-time job that lasts until the player
+  changes it; 2 logs per trip; 60 ticks per tile; the 5 logs it leaves in the
+  stronghold; timber comes from the shared stock; only building, no repairs.
 - **Confidence**: inferred.
 
 ## Gate
@@ -211,7 +236,7 @@ even when the element is documented.
   palisade ring, at no cost. A field has one farmer at a time. The farmer of a
   household works the nearest free field to his house for 600 ticks per harvest
   and carries each harvest to the stronghold; a field becomes free when its
-  household switches to woodcutting. The number over the field is the harvests
+  household gets another job. The number over the field is the harvests
   left; after 3 harvests it turns back to grass. When a farmer wears out a field,
   his household tills a new one by itself on the free grass tile nearest to its
   house, other than the tile just worn out. With no free field the farmer's
@@ -247,9 +272,9 @@ even when the element is documented.
 
 ## Eating
 
-- **In game**: built (STEP-18). Every household takes 1 grain from the
-  stronghold granary every 450 ticks. With no grain a woodcutter household stops
-  working until it can eat again and its house shows "no grain"; a farmer
+- **In game**: built (STEP-18, STEP-47). Every household takes 1 grain from the
+  stronghold granary every 450 ticks. With no grain a household that cuts wood or is
+  on stronghold duty stops working until it can eat again and its house shows "no grain"; a farmer
   household keeps working. The stronghold starts with 10 grain, so the first
   households can eat until the first harvest.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
@@ -258,6 +283,6 @@ even when the element is documented.
   diet from skeletons in 10th-century cemeteries.
 - **Invented or simplified**: households eat only grain; they eat from the
   shared granary; the 450 ticks and the 1-grain portion; the 10 grain at the
-  start; a hungry woodcutter household stops at once, while a hungry farmer
+  start; any other hungry household stops at once, while a hungry farmer
   household works on at full speed, so that the player can always end a shortage.
 - **Confidence**: inferred.

@@ -42,18 +42,17 @@ type Walker struct {
 
 // World is the map, the stronghold, the houses, the fields and everything that moves on it.
 type World struct {
-	Map              Map
-	Stronghold       Stronghold
-	Houses           []House
-	Workers          []Worker // one per house, in the same order
-	Fields           []Field
-	Walkers          []Walker
-	Speed            Speed   // ticks per frame
-	Palisade         []Point // built palisade tiles around the stronghold
-	rng              *rand.Rand
-	palisadeProgress int     // ticks spent on the next palisade tile
-	ring             []Point // all palisade tiles, built or not; nil until palisadeRing computes it
-	wall             []Point // palisade tiles that block walkers; none until the ring is complete
+	Map        Map
+	Stronghold Stronghold
+	Houses     []House
+	Workers    []Worker // one per house, in the same order
+	Fields     []Field
+	Walkers    []Walker
+	Speed      Speed   // ticks per frame
+	Palisade   []Point // built palisade tiles around the stronghold
+	rng        *rand.Rand
+	ring       []Point // all palisade tiles, built or not; nil until palisadeRing computes it
+	wall       []Point // palisade tiles that block walkers; none until the ring is complete
 }
 
 // Generate makes a w×h map: grass with about 10% water and 20% forest in blobs.
@@ -204,7 +203,6 @@ func (w *World) Tick() {
 	for i := range w.Workers {
 		w.work(&w.Workers[i], &w.Houses[i])
 	}
-	w.buildPalisade()
 }
 
 // newGoal picks a random walkable goal and asks A* for a path to it.

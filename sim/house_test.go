@@ -149,7 +149,7 @@ func TestRichPlayerBuildsOnOpenLand(t *testing.T) {
 	}
 }
 
-func TestOpenLandRecovery(t *testing.T) {
+func TestDutyRecovery(t *testing.T) {
 	m, err := Parse(`
 F..........
 ...........
@@ -166,6 +166,9 @@ F..........
 	open, near := Point{10, 0}, Point{1, 0}
 	if err := w.PlaceHouse(open); err != nil {
 		t.Fatalf("placing the first house on open land: %v", err)
+	}
+	if !w.SwitchJob(open) || !w.SwitchJob(open) || w.Houses[0].Kind != Duty {
+		t.Fatal("switching the house to stronghold duty failed")
 	}
 	for range 10 * PalisadeTicks {
 		w.Tick()

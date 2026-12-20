@@ -173,7 +173,7 @@ func TestOneFarmerFeedsThree(t *testing.T) {
 	// Pay for three houses, the complete palisade ring and the 5 logs the
 	// palisade leaves.
 	w.Stronghold.Logs = 4*HouseCost + len(ring)*PalisadeCost
-	houses := []Point{{29, 31}, {28, 29}, {34, 32}} // the farmer beside the palisade ring, then two woodcutters
+	houses := []Point{{29, 31}, {28, 29}, {34, 32}} // the farmer beside the palisade ring, a woodcutter and one on duty
 	for _, p := range houses {
 		if err := w.PlaceHouse(p); err != nil {
 			t.Fatalf("placing a house at %v: %v", p, err)
@@ -184,6 +184,9 @@ func TestOneFarmerFeedsThree(t *testing.T) {
 	}
 	if !w.SwitchJob(houses[0]) {
 		t.Fatal("switching the house beside the ring to farming failed")
+	}
+	if !w.SwitchJob(houses[2]) || !w.SwitchJob(houses[2]) || w.Houses[2].Kind != Duty {
+		t.Fatal("switching the third house to stronghold duty failed")
 	}
 	for tick := 1; tick <= 20000; tick++ {
 		w.Tick()
@@ -235,7 +238,7 @@ func TestHungryFarmerSwitchedToWoodcutterDeliversGrain(t *testing.T) {
 		t.Fatalf("before the switch: carrying %v, hungry %v, %d grain; want a hungry farmer carrying grain",
 			k.Carrying, h.hungry, w.Stronghold.Grain)
 	}
-	if !w.SwitchJob(house) || w.Houses[0].Kind != Woodcutter {
+	if !w.SwitchJob(house) || !w.SwitchJob(house) || w.Houses[0].Kind != Woodcutter {
 		t.Fatal("switching the house back to woodcutting failed")
 	}
 	if k := w.Workers[0]; k.Carrying != Grain {
