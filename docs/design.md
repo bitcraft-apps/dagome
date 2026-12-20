@@ -24,7 +24,6 @@ A peaceful scenario. The player wins when, at the same time:
 
 - the palisade ring is complete
 - a target number of households has been fed for a set time
-- the hearth has burnt for that same time
 
 The two numbers are open. Set them from balance runs and a playtest, not by
 guessing.
@@ -33,9 +32,9 @@ guessing.
 what is stuck and why.
 
 **Later:** everything else, for example more wares and chains, forest regrowth,
-fallow fields, seasons, dues to the ruler, raids and enemies. One more chain may
-move into scope only when a playtest shows that the MVP has too few interesting
-choices.
+fallow fields, seasons, firewood, dues to the ruler, raids and enemies. Firewood
+waits for seasons, which give a reason to stock up. One more chain may move into
+scope only when a playtest shows that the MVP has too few interesting choices.
 
 Bug fixes, refactors and tools are not features, so the scope does not limit them.
 

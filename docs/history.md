@@ -30,14 +30,12 @@ even when the element is documented.
 
 ## Stronghold
 
-- **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13, STEP-14, STEP-16,
-  STEP-17, STEP-18, STEP-28, STEP-29). A 2×2-tile stronghold (gród) stands near
-  the map centre from the start with 10 logs and 10 grain. It is the one log
-  stock: woodcutters carry each log to it, it pays for new houses and the
-  palisade ring (see Palisade), and its hearth and bread oven burn one log every
-  120 ticks as firewood until only 5 logs are left (see Firewood). It is also
-  the granary every household eats from (see Granary and Eating). It holds no
-  people yet.
+- **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13, STEP-14, STEP-17,
+  STEP-18, STEP-46). A 2×2-tile stronghold (gród) stands near the map centre
+  from the start with 10 logs and 10 grain. It is the one log stock: woodcutters
+  carry each log to it, and it pays for new houses and the palisade ring (see
+  Palisade). It is also the granary every household eats from (see Granary and
+  Eating). It holds no people yet.
 - **Historical basis**: the early Piast state was held together by a network of
   fortified strongholds in Greater Poland, such as Gniezno, Poznań, Giecz, Ląd
   and Ostrów Lednicki. The ruler and his armed retinue (drużyna) were based in
@@ -54,7 +52,8 @@ even when the element is documented.
   ramparts; it stands near the map centre on four grass tiles, never on forest;
   it starts with 10 logs; its store is the one pool for every household's logs
   (see Logs); it has no earth-and-timber rampart, outer bailey (podgrodzie) or
-  inhabitants.
+  inhabitants; it burns no wood, although a real one needed fuel to cook all year
+  and to heat in the cold.
 - **Confidence**: documented.
 
 ## House
@@ -97,8 +96,10 @@ even when the element is documented.
   source and only prevent a dead end; counting wood shared with another house in
   full; one tile per building;
   the logs are hauled to the stronghold instead of being kept at the house; the
-  house has no yard, farm or other buildings; eating from the shared granary and
-  stalling at once with no grain (see Eating).
+  house has no yard, farm or other buildings; the household burns no wood,
+  although a real one needed fuel to cook all year and to heat in the cold;
+  eating from the shared granary and stalling at once with no grain (see
+  Eating).
 - **Confidence**: inferred.
 
 ## Woods
@@ -122,20 +123,18 @@ even when the element is documented.
 
 ## Logs
 
-- **In game**: built (STEP-6, STEP-12, STEP-13, STEP-14, STEP-16, STEP-28,
-  STEP-29). One log is the ware that a woodcutter carries to the stronghold. The
-  stronghold starts with 10 logs and shows its stock on screen. A house costs 5
-  logs from it, the palisade 2 logs per tile, and the stronghold burns 1 log
-  every 120 ticks as firewood until only 5 logs are left.
+- **In game**: built (STEP-6, STEP-12, STEP-13, STEP-14, STEP-46). One log
+  is the ware that a woodcutter carries to the stronghold. The stronghold starts
+  with 10 logs and shows its stock on screen. A house costs 5 logs from it and
+  the palisade 2 logs per tile.
 - **Historical basis**: timber was the main building material of the time, for
   houses, ramparts, palisades, bridges and roads; oak and pine were common.
 - **Evidence**: preserved timbers in stronghold ramparts, houses and bridges
   (for example the bridges to Ostrów Lednicki), dated by dendrochronology.
 - **Invented or simplified**: one kind of log for every use, with no tree
-  species, size or seasoning; one log as the unit of every cost; split firewood
-  and building timber are the same ware; the stronghold starts with 10 logs;
-  one central pool holds every household's logs instead of each household
-  keeping its own timber.
+  species, size or seasoning; one log as the unit of every cost; no log is used
+  as fuel; the stronghold starts with 10 logs; one central pool holds every
+  household's logs instead of each household keeping its own timber.
 - **Confidence**: documented.
 
 ## Forest
@@ -244,20 +243,6 @@ even when the element is documented.
 - **Invented or simplified**: one generic grain for all cereals; 5 grain per
   harvest in one load; no threshing, milling or baking.
 - **Confidence**: documented.
-
-## Firewood
-
-- **In game**: built (STEP-16, STEP-28, STEP-29). The stronghold's hearth and
-  bread oven burn one log every 120 ticks; the hearth goes out when only 5 logs,
-  the price of a house, are left.
-- **Historical basis**: houses and strongholds were heated, and food was
-  cooked, with wood on open hearths and in clay or stone ovens.
-- **Evidence**: hearths and ovens found in houses and strongholds of the time.
-- **Invented or simplified**: the fixed rate of 120 ticks per log; the 5 logs it
-  leaves for a house, although nobody would let the fire go out to save building
-  timber; burning all year without seasons; firewood and building logs are the
-  same ware; only the stronghold burns wood.
-- **Confidence**: inferred.
 
 ## Eating
 

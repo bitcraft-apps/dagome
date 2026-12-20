@@ -79,9 +79,6 @@ func TestSpeed(t *testing.T) {
 		if !slices.Equal(a.Palisade, b.Palisade) || a.palisadeProgress != b.palisadeProgress {
 			t.Error("the palisade differs")
 		}
-		if a.firewoodProgress != b.firewoodProgress {
-			t.Error("the firewood differs")
-		}
 	}
 
 	t.Run("same world at every speed", func(t *testing.T) {

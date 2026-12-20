@@ -76,3 +76,16 @@ FFFF
 		t.Errorf("PlaceStronghold placed at %v on a forest map, want refusal", s.Tile)
 	}
 }
+
+func TestNoFirewood(t *testing.T) {
+	w := NewWorld(seed)
+	w.Palisade = w.palisadeRing()
+	const logs = HouseCost + 5
+	w.Stronghold.Logs = logs
+	for range 1200 {
+		w.Tick()
+	}
+	if w.Stronghold.Logs != logs {
+		t.Errorf("%d logs after 1200 ticks with nothing to pay for, want %d", w.Stronghold.Logs, logs)
+	}
+}
