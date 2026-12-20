@@ -32,7 +32,7 @@ even when the element is documented.
 ## Stronghold
 
 - **In game**: built (STEP-3, STEP-9, STEP-12, STEP-13, STEP-14, STEP-17,
-  STEP-18, STEP-46, STEP-47). A 2×2-tile stronghold (gród) stands near the map centre
+  STEP-18, STEP-32, STEP-46, STEP-47). A 2×2-tile stronghold (gród) stands near the map centre
   from the start with 10 logs and 10 grain. It is the one log stock: woodcutters
   carry each log to it, it pays for new houses, and households on stronghold duty
   take logs from it for the palisade ring (see Stronghold duty). It is also the granary every household eats from (see Granary and
@@ -50,7 +50,8 @@ even when the element is documented.
   century.
 - **Invented or simplified**: the stronghold stands from the start instead of
   being built; it is 2×2 tiles, far smaller than a real stronghold with its
-  ramparts; it stands near the map centre on four grass tiles, never on forest;
+  ramparts; it stands near the map centre on four grass tiles, never on forest,
+  and only where the closed palisade cuts no land off from its gate;
   it starts with 10 logs; its store is the one pool for every household's logs
   (see Logs); it has no earth-and-timber rampart, outer bailey (podgrodzie) or
   inhabitants; it burns no wood, although a real one needed fuel to cook all year
