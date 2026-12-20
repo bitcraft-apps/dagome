@@ -68,7 +68,8 @@ func run(w *sim.World, line string) string {
 // screen returns what the game window draws, as text.
 func screen(w *sim.World) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "logs %d\ngrain %d\n%s\n", w.Stronghold.Logs, w.Stronghold.Grain, w.PalisadeStatus())
+	b.WriteString(w.Status())
+	b.WriteByte('\n')
 	drawMap(&b, w)
 	for _, f := range w.Fields {
 		fmt.Fprintf(&b, "field %d,%d: harvests left %d\n", f.Tile.X, f.Tile.Y, f.Harvests)

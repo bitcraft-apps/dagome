@@ -81,9 +81,11 @@ F.......
 			{Tile: sim.Point{X: 4, Y: 0}},
 		},
 	}
-	const want = `logs 7
+	want := fmt.Sprintf(`logs 7
 grain 2
 palisade 2/12 tiles, 2 logs each
+tick 0
+goal: households fed 6 (need %d), hold 0/%d ticks
    00000000
    01234567
  0 F.#.n.=.
@@ -104,9 +106,47 @@ worker 4,0: carries nothing
 worker 5,2: carries grain
 worker 5,4: carries a log
 worker 6,3: carries 2 logs
-`
+`, sim.GoalHouseholds, sim.GoalHoldTicks)
 	if got := screen(w); got != want {
 		t.Errorf("screen is\n%swant\n%s", got, want)
+	}
+}
+
+func TestWinStatus(t *testing.T) {
+	w := sim.NewWorld(1)
+	w.Stronghold.Logs = 100
+	w.Stronghold.Grain = 10000
+	for _, p := range []sim.Point{{X: 29, Y: 31}, {X: 28, Y: 29}, {X: 34, Y: 32}, {X: 34, Y: 36}} {
+		if err := w.PlaceHouse(p); err != nil {
+			t.Fatalf("placing a house at %v: %v", p, err)
+		}
+	}
+	s := w.Stronghold
+	for y := s.Tile.Y - 1; y <= s.Tile.Y+sim.StrongholdSize; y++ {
+		for x := s.Tile.X - 1; x <= s.Tile.X+sim.StrongholdSize; x++ {
+			inside := x >= s.Tile.X && x < s.Tile.X+sim.StrongholdSize &&
+				y >= s.Tile.Y && y < s.Tile.Y+sim.StrongholdSize
+			if p := (sim.Point{X: x, Y: y}); !inside && w.Map.Walkable(p) {
+				w.Palisade = append(w.Palisade, p)
+			}
+		}
+	}
+	for range sim.GoalHoldTicks {
+		w.Tick()
+	}
+	if !w.Won() {
+		t.Fatal("not won after the hold time")
+	}
+	out := screen(w)
+	for _, want := range []string{
+		fmt.Sprintf("tick %d", sim.GoalHoldTicks),
+		fmt.Sprintf("households fed %d (need %d)", sim.GoalHouseholds, sim.GoalHouseholds),
+		fmt.Sprintf("hold %d/%d ticks", sim.GoalHoldTicks, sim.GoalHoldTicks),
+		"win:",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("screen does not show %q:\n%s", want, out)
+		}
 	}
 }
 
