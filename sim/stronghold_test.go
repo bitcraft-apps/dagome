@@ -1,17 +1,75 @@
 package sim
 
-import "testing"
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
 
-// checkOnGrass fails the test if any stronghold tile is not grass.
-func checkOnGrass(t *testing.T, m Map, s Stronghold) {
+type errorReporter interface {
+	Helper()
+	Errorf(format string, args ...any)
+}
+
+type recordedErrors struct{ msgs []string }
+
+func (*recordedErrors) Helper() {}
+
+func (r *recordedErrors) Errorf(format string, args ...any) {
+	r.msgs = append(r.msgs, fmt.Sprintf(format, args...))
+}
+
+// checkOnGrass fails the test if any stronghold tile is outside the map or not grass.
+func checkOnGrass(t errorReporter, m Map, s Stronghold) {
 	t.Helper()
 	for dy := range StrongholdSize {
 		for dx := range StrongholdSize {
-			if p := (Point{s.Tile.X + dx, s.Tile.Y + dy}); m.Tiles[p.Y*m.W+p.X] != Grass {
+			p := Point{s.Tile.X + dx, s.Tile.Y + dy}
+			if p.X < 0 || p.Y < 0 || p.X >= m.W || p.Y >= m.H {
+				t.Errorf("stronghold tile %v is outside the map", p)
+				continue
+			}
+			if m.Tiles[p.Y*m.W+p.X] != Grass {
 				t.Errorf("stronghold tile %v is not grass", p)
 			}
 		}
 	}
+}
+
+func TestStrongholdGrassCheckReportsOutside(t *testing.T) {
+	m, err := Parse(`
+..
+..
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var errs recordedErrors
+	checkOnGrass(&errs, m, Stronghold{Tile: Point{1, 1}})
+	if want := StrongholdSize*StrongholdSize - 1; len(errs.msgs) != want {
+		t.Fatalf("%d errors for 3 tiles outside the map, want %d: %v", len(errs.msgs), want, errs.msgs)
+	}
+	for _, msg := range errs.msgs {
+		if !strings.Contains(msg, "outside the map") {
+			t.Errorf("error %q does not report a tile outside the map", msg)
+		}
+	}
+}
+
+func TestNewWorldPanicNamesMissingGrass(t *testing.T) {
+	old := strongholdSpot
+	defer func() { strongholdSpot = old }()
+	strongholdSpot = Point{-1000, -1000}
+	defer func() {
+		r := recover()
+		if r == nil {
+			t.Fatal("NewWorld did not panic without a 2×2 grass spot")
+		}
+		if msg, ok := r.(string); !ok || !strings.Contains(msg, "map has no 2×2 grass for the stronghold") {
+			t.Errorf("NewWorld panic = %v, want the missing 2×2 grass named", r)
+		}
+	}()
+	NewWorld(1)
 }
 
 func TestStrongholdPosition(t *testing.T) {

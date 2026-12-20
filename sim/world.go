@@ -120,7 +120,7 @@ func NewWorld(seed uint64) *World {
 	w := &World{Map: Generate(64, 64, rng), rng: rng, Speed: Speed1x}
 	s, ok := PlaceStronghold(w.Map, strongholdSpot)
 	if !ok {
-		panic("sim: no land for the stronghold")
+		panic("sim: the map has no 2×2 grass for the stronghold")
 	}
 	s.Logs = StartingLogs
 	s.Grain = StartingGrain

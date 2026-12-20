@@ -269,7 +269,8 @@ F.......
 	}
 
 	t.Run("generated world", func(t *testing.T) {
-		w := NewWorld(seed)
+		w := NewWorld(7) // before STEP-33 this seed put forest under the stronghold
+		checkOnGrass(t, w.Map, w.Stronghold)
 		var house Point
 		found := false
 		for y := w.Stronghold.Tile.Y - WorkRange; y <= w.Stronghold.Tile.Y+StrongholdSize+WorkRange && !found; y++ {
