@@ -41,14 +41,20 @@ func (w *World) farm(k *Worker, h *House) {
 	if w.Fields[i].Harvests--; w.Fields[i].Harvests == 0 {
 		worn := w.Fields[i].Tile
 		w.Fields = slices.Delete(w.Fields, i, i+1)
-		w.renewField(h, worn)
+		p, ok := w.nearestField(h, k)
+		if !ok {
+			p, ok = w.renewField(h, worn)
+		}
+		if ok {
+			k.Target, k.HasTarget = p, true // claim it before the haul
+		}
 	}
 	w.haul(k, Grain)
 }
 
 // renewField tills a new field for the farmer household h on the free grass
 // tile nearest to its house, other than the tile just worn out.
-func (w *World) renewField(h *House, worn Point) {
+func (w *World) renewField(h *House, worn Point) (Point, bool) {
 	best, ok := Point{}, false
 	for y := range w.Map.H {
 		for x := range w.Map.W {
@@ -62,13 +68,15 @@ func (w *World) renewField(h *House, worn Point) {
 		}
 	}
 	if !ok {
-		return
+		return Point{}, false
 	}
 	if err := w.PlaceField(best); err != nil {
 		// The scan just checked this tile, so this should not happen; show the
 		// reason instead of dropping it.
 		h.Stall = err.Error()
+		return Point{}, false
 	}
+	return best, true
 }
 
 // fieldTaken reports whether a farmer household other than k has claimed the

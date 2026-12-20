@@ -1,6 +1,126 @@
 package sim
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
+
+func TestFarmerUsesPlacedFields(t *testing.T) {
+	m, err := Parse(`
+................
+................
+................
+................
+..........F.....
+................
+................
+................
+................
+................
+................
+................
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	house := Point{4, 4}
+	near, far := Point{6, 4}, Point{8, 4}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: HouseCost}}
+	w.Palisade = palisadeRing(m, w.Stronghold)
+	if err := w.PlaceHouse(house); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PlaceField(near); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PlaceField(far); err != nil {
+		t.Fatal(err)
+	}
+	if !w.SwitchJob(house) {
+		t.Fatal("switching the house to farming failed")
+	}
+
+	workedNear, workedFar, placedGone, renewed := false, false, false, false
+	for tick := range 20000 {
+		w.Tick()
+		farStands := slices.ContainsFunc(w.Fields, func(f Field) bool { return f.Tile == far })
+		placedStands := false
+		for _, f := range w.Fields {
+			if f.Tile == near || f.Tile == far {
+				placedStands = true
+			}
+			if f.Tile == near && f.Harvests < FieldHarvests {
+				workedNear = true
+			}
+			if f.Tile == far && f.Harvests < FieldHarvests {
+				workedFar = true
+			}
+			if f.Tile != near && f.Tile != far && farStands {
+				t.Fatalf("tick %d: tilled %v while the placed field %v still stands", tick+1, f.Tile, far)
+			}
+		}
+		if !placedStands {
+			placedGone = true
+		}
+		if placedGone && len(w.Fields) > 0 {
+			renewed = true
+		}
+	}
+	if !workedNear || !workedFar {
+		t.Errorf("placed fields worked: near %t, far %t; want both", workedNear, workedFar)
+	}
+	if !renewed {
+		t.Error("no new field was tilled after both placed fields wore out")
+	}
+}
+
+func TestFarmersSharePlacedFields(t *testing.T) {
+	m, err := Parse(`
+....F...........
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	houses := []Point{{4, 4}, {5, 4}}
+	fields := []Point{{4, 2}, {5, 2}, {10, 8}}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: StartingLogs}}
+	w.Palisade = palisadeRing(m, w.Stronghold)
+	for _, p := range houses {
+		if err := w.PlaceHouse(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, p := range fields {
+		if err := w.PlaceField(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, p := range houses {
+		if !w.SwitchJob(p) {
+			t.Fatal("switching the house to farming failed")
+		}
+	}
+
+	for tick := range 20000 {
+		w.Tick()
+		for i, h := range w.Houses {
+			if h.Stall == "no field" {
+				t.Fatalf("tick %d: house %d at %v shows no field, fields %v", tick+1, i, h.Tile, w.Fields)
+			}
+		}
+	}
+}
 
 func TestFarmerRenewsField(t *testing.T) {
 	t.Run("keeps harvesting", func(t *testing.T) {

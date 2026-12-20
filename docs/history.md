@@ -243,10 +243,11 @@ even when the element is documented.
   household works the nearest free field to his house for 600 ticks per harvest
   and carries each harvest to the stronghold; a field becomes free when its
   household gets another job. The number over the field is the harvests
-  left; after 3 harvests it turns back to grass. When a farmer wears out a field,
-  his household tills a new one by itself on the free grass tile nearest to its
-  house, other than the tile just worn out. With no free field the farmer's
-  house shows "no field".
+  left; after 3 harvests it turns back to grass. A farmer works the free fields
+  already placed before tilling a new one. When he wears out a field and no free
+  field stands, his household tills a new one by itself on the free grass tile
+  nearest to its house, other than the tile just worn out. With no field to
+  work the farmer's house shows "no field".
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
   few years, then left to rest or go back to bush while new land was cleared,
   sometimes by burning.
