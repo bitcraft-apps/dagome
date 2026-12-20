@@ -126,14 +126,15 @@ Scripted players play the scenario without graphics on many generated maps, as
 for 90000 ticks, 25 minutes at 1x, and prints the report; CI prints it too. The
 players are:
 
-- **sensible** builds near trees, then gives out a farmer and stronghold duty
+- **sensible** builds two woodcutters near trees, then a farmer, stronghold duty and a second farmer
 - **late** plays the same, but waits 5000 ticks before the first house
-- **woodcutters** builds two woodcutters and a farmer, then waits until he can pay for the whole ring before giving out stronghold duty
-- **fast** builds as fast as the stock allows and ignores the trees
+- **woodcutters** builds two woodcutters and two farmers, then waits until he can pay for the whole ring before giving out stronghold duty
+- **fast** builds as fast as the stock allows, one farmer in about three houses, and ignores the trees
 
 The report measures the palisade ring: the share of maps where it was finished,
-the median time to finish it, the longest time without the logs for a house, and
-the seeds of all dead ends. Both times are shown in ticks and in minutes and
+the median time to finish it, the share of maps where the scenario goal was won,
+the median time to win it, the longest time without the logs for a house, and
+the seeds of all dead ends. The times are shown in ticks and in minutes and
 seconds at 1x. In a dead end the player can never get a log again: no household can bring one in, whatever its job, and no house
 he can pay for would have wood in range. A dead end fails the check, which names
 the player, the seed and the tick of the last log so that the game can be

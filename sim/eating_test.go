@@ -2,6 +2,7 @@ package sim
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -151,40 +152,46 @@ FFFFFFFFFF
 	tickUntil(t, w, "the woodcutter household to chop wood again after eating", func() bool { return totalWood(w.Map) < beforeWood })
 }
 
-func TestOneFarmerFeedsThree(t *testing.T) {
-	w := NewWorld(seed)
-	ring := w.palisadeRing()
-	// Pay for three houses, the complete palisade ring and the 5 logs the
-	// palisade leaves.
-	w.Stronghold.Logs = 4*HouseCost + len(ring)*PalisadeCost
-	houses := []Point{{29, 31}, {28, 29}, {34, 32}} // the farmer beside the palisade ring, a woodcutter and one on duty
-	for _, p := range houses {
-		if err := w.PlaceHouse(p); err != nil {
-			t.Fatalf("placing a house at %v: %v", p, err)
-		}
-	}
-	if err := w.PlaceField(Point{31, 34}); err != nil {
-		t.Fatal(err)
-	}
-	if !w.SwitchJob(houses[1]) || w.Houses[1].Kind != Woodcutter {
-		t.Fatal("switching the second house to woodcutting failed")
-	}
-	if !w.SwitchJob(houses[0]) || !w.SwitchJob(houses[0]) || w.Houses[0].Kind != Farmer {
-		t.Fatal("switching the house beside the ring to farming failed")
-	}
-	if !w.SwitchJob(houses[2]) || !w.SwitchJob(houses[2]) || !w.SwitchJob(houses[2]) || w.Houses[2].Kind != Duty {
-		t.Fatal("switching the third house to stronghold duty failed")
-	}
-	for tick := 1; tick <= 20000; tick++ {
-		w.Tick()
-		for i, h := range w.Houses {
-			if h.hungry {
-				t.Fatalf("tick %d: household %d went hungry at %v (stall %q), grain %d", tick, i, h.Tile, h.Stall, w.Stronghold.Grain)
+// TestFarmerFeedRatio checks that one farmer beside the palisade ring feeds
+// about two households: his own and one on stronghold duty stay fed, while
+// with a third, a woodcutter household, one of the three goes hungry.
+func TestFarmerFeedRatio(t *testing.T) {
+	const ticks = 60000
+	for _, n := range []int{2, 3} {
+		w := NewWorld(seed)
+		ring := w.palisadeRing()
+		// Pay for the houses, the complete palisade ring and the 5 logs the
+		// palisade leaves.
+		w.Stronghold.Logs = 4*HouseCost + len(ring)*PalisadeCost
+		houses := []Point{{29, 31}, {34, 32}, {28, 29}}[:n]
+		jobs := []HouseKind{Farmer, Duty, Woodcutter}
+		for i, p := range houses {
+			if err := w.PlaceHouse(p); err != nil {
+				t.Fatalf("placing a house at %v: %v", p, err)
+			}
+			for w.Houses[i].Kind != jobs[i] {
+				w.SwitchJob(p)
 			}
 		}
-	}
-	if len(w.Palisade) != len(ring) {
-		t.Errorf("%d palisade tiles, want the complete ring of %d", len(w.Palisade), len(ring))
+		if err := w.PlaceField(Point{31, 34}); err != nil {
+			t.Fatal(err)
+		}
+		hungry := 0
+		for tick := 1; tick <= ticks && hungry == 0; tick++ {
+			w.Tick()
+			if slices.ContainsFunc(w.Houses, func(h House) bool { return h.hungry }) {
+				hungry = tick
+			}
+		}
+		switch {
+		case n == 2 && hungry != 0:
+			t.Errorf("one farmer and one other household: a household went hungry at tick %d, want both fed for %d ticks", hungry, ticks)
+		case n == 3 && hungry == 0:
+			t.Errorf("one farmer and two other households: all fed for %d ticks, want one hungry before", ticks)
+		}
+		if n == 2 && len(w.Palisade) != len(ring) {
+			t.Errorf("%d palisade tiles, want the complete ring of %d", len(w.Palisade), len(ring))
+		}
 	}
 }
 

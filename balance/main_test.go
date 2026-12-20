@@ -17,7 +17,7 @@ func cells(line string) []string {
 }
 
 func TestBalanceReport(t *testing.T) {
-	const seeds = 2 // two maps, so that a median is the mean of two ring times
+	const seeds = 2 // two maps, so that a median is the mean of two times
 	got := report(sim.NewWorld, seeds, ticks)
 	if !strings.Contains(got, fmt.Sprintf("seeds 1 to %d, %d ticks each (%s at 1x)", seeds, ticks, clock(ticks))) {
 		t.Errorf("want the 25 minute horizon in\n%s", got)
@@ -27,30 +27,36 @@ func TestBalanceReport(t *testing.T) {
 	if len(rows) != 1+len(players) {
 		t.Fatalf("want a header and one line for each player in\n%s", got)
 	}
-	header := []string{"player", "ring finished", "median ring time", fmt.Sprintf("longest without %d logs", sim.HouseCost), "dead ends (seeds)"}
+	header := []string{"player", "ring finished", "median ring time", "goal won", "median win time", fmt.Sprintf("longest without %d logs", sim.HouseCost), "dead ends (seeds)"}
 	if c := cells(rows[0]); !slices.Equal(c, header) {
 		t.Errorf("want the header %q, got %q", header, c)
 	}
 	inTicks := func(n int) string { return fmt.Sprintf("%d ticks (%s)", n, clock(n)) }
+	wantMedian := func(ticks []int) string {
+		switch len(ticks) {
+		case 1:
+			return inTicks(ticks[0])
+		case 2:
+			return inTicks((ticks[0] + ticks[1]) / 2)
+		}
+		return "-"
+	}
 	for i, row := range rows[1:] {
 		p := players[i]
-		var rings []int
+		var rings, wins []int
 		poor := 0
 		for seed := 1; seed <= seeds; seed++ {
 			r := p.play(sim.NewWorld(uint64(seed)), ticks)
 			if r.ring > 0 {
 				rings = append(rings, r.ring)
 			}
+			if r.won > 0 {
+				wins = append(wins, r.won)
+			}
 			poor = max(poor, r.poor)
 		}
-		median := "-"
-		switch len(rings) {
-		case 1:
-			median = inTicks(rings[0])
-		case 2:
-			median = inTicks((rings[0] + rings[1]) / 2)
-		}
-		want := []string{p.name, fmt.Sprintf("%d%%", 100*len(rings)/seeds), median, inTicks(poor), "none"}
+		want := []string{p.name, fmt.Sprintf("%d%%", 100*len(rings)/seeds), wantMedian(rings),
+			fmt.Sprintf("%d%%", 100*len(wins)/seeds), wantMedian(wins), inTicks(poor), "none"}
 		if c := cells(row); !slices.Equal(c, want) {
 			t.Errorf("want the cells %q, got %q", want, c)
 		}

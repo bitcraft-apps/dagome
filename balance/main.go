@@ -34,10 +34,10 @@ const (
 )
 
 var players = []player{
-	{name: "sensible", wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer, duty}},
-	{name: "late", start: 5000, wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer, duty}},
-	{name: "woodcutters", wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer}, ringFirst: true},
-	{name: "fast", jobs: []sim.HouseKind{cutter, cutter, farmer, cutter, cutter, farmer, cutter, duty}},
+	{name: "sensible", wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer, duty, farmer}},
+	{name: "late", start: 5000, wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer, duty, farmer}},
+	{name: "woodcutters", wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer, farmer}, ringFirst: true},
+	{name: "fast", jobs: []sim.HouseKind{cutter, cutter, farmer, cutter, farmer, cutter, farmer, duty}},
 }
 
 func main() {
@@ -116,6 +116,7 @@ func distance(a, b sim.Point) int {
 // result is how one game went.
 type result struct {
 	ring    int // the tick the ring was finished, 0 if it was not
+	won     int // the tick the scenario goal was first met, 0 if it was not
 	poor    int // the longest time in ticks without the logs for a house
 	lastLog int // the tick a log last reached the stronghold, 0 when none did
 	deadEnd bool
@@ -140,6 +141,9 @@ func (p player) play(w *sim.World, ticks int) (r result) {
 		r.poor = max(r.poor, poor)
 		if r.ring == 0 && w.PalisadeLeft() == 0 {
 			r.ring = tick + 1
+		}
+		if r.won == 0 && w.Won() {
+			r.won = tick + 1
 		}
 	}
 	// No scripted player gets out of a dead end, so one look at the end is enough.
@@ -172,28 +176,37 @@ func report(world func(seed uint64) *sim.World, maps, ticks int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "seeds 1 to %d, %d ticks each (%s at 1x)\n\n", maps, ticks, clock(ticks))
 	t := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
-	fmt.Fprintf(t, "player\tring finished\tmedian ring time\tlongest without %d logs\tdead ends (seeds)\n", sim.HouseCost)
+	fmt.Fprintf(t, "player\tring finished\tmedian ring time\tgoal won\tmedian win time\tlongest without %d logs\tdead ends (seeds)\n", sim.HouseCost)
 	for _, p := range players {
-		var rings []int
+		var rings, wins []int
 		poor, dead := 0, "none"
 		for seed := 1; seed <= maps; seed++ {
 			r := p.play(world(uint64(seed)), ticks)
 			if r.ring > 0 {
 				rings = append(rings, r.ring)
 			}
+			if r.won > 0 {
+				wins = append(wins, r.won)
+			}
 			poor = max(poor, r.poor)
 			if r.deadEnd {
 				dead = strings.TrimPrefix(fmt.Sprintf("%s %d", dead, seed), "none ")
 			}
 		}
-		median := "-"
-		if n := len(rings); n > 0 {
-			slices.Sort(rings)
-			m := (rings[(n-1)/2] + rings[n/2]) / 2
-			median = fmt.Sprintf("%d ticks (%s)", m, clock(m))
-		}
-		fmt.Fprintf(t, "%s\t%d%%\t%s\t%d ticks (%s)\t%s\n", p.name, 100*len(rings)/maps, median, poor, clock(poor), dead)
+		fmt.Fprintf(t, "%s\t%d%%\t%s\t%d%%\t%s\t%d ticks (%s)\t%s\n", p.name, 100*len(rings)/maps, median(rings),
+			100*len(wins)/maps, median(wins), poor, clock(poor), dead)
 	}
 	t.Flush()
 	return b.String()
+}
+
+// median returns the median of ticks in ticks and at 1x, or "-" when there are none.
+func median(ticks []int) string {
+	n := len(ticks)
+	if n == 0 {
+		return "-"
+	}
+	slices.Sort(ticks)
+	m := (ticks[(n-1)/2] + ticks[n/2]) / 2
+	return fmt.Sprintf("%d ticks (%s)", m, clock(m))
 }
