@@ -3,13 +3,12 @@ package sim
 import "fmt"
 
 // GoalHouseholds is how many households must be fed at once for the scenario
-// goal. It is provisional until the balance task sets it from balance runs.
+// goal. Balance runs set it (STEP-57).
 const GoalHouseholds = 4
 
 // GoalHoldTicks is how many ticks in a row GoalHouseholds households must stay
-// fed with the ring complete. It is provisional until the balance task sets it
-// from balance runs.
-const GoalHoldTicks = 2 * 60 * TicksPerSecond
+// fed with the ring complete. Balance runs set it (STEP-57).
+const GoalHoldTicks = 3 * 60 * TicksPerSecond
 
 // FedHouseholds returns how many households are not hungry.
 func (w *World) FedHouseholds() int {
