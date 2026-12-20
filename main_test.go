@@ -41,7 +41,7 @@ func TestPlaceMessage(t *testing.T) {
 func TestControls(t *testing.T) {
 	for _, want := range []string{
 		"left click", "right click", "Space", "1, 2, 3",
-		"woodcutter", "farmer", "stronghold duty",
+		"no job", "woodcutter", "farmer", "stronghold duty",
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
 	} {
 		if !strings.Contains(controls, want) {
@@ -52,7 +52,7 @@ func TestControls(t *testing.T) {
 
 func TestPlay(t *testing.T) {
 	g := &game{w: sim.NewWorld(1)}
-	if err := g.play(strings.NewReader("house 34 35\nwait 1500\nhouse 35 35\njob 35 35\njob 35 35\nwait 3000\n")); err != nil {
+	if err := g.play(strings.NewReader("house 34 35\njob 34 35\nwait 1500\nhouse 35 35\njob 35 35\njob 35 35\njob 35 35\nwait 3000\n")); err != nil {
 		t.Fatal(err)
 	}
 	if got := g.w.PalisadeStatus(); !strings.HasPrefix(got, "palisade 12/12 ") || g.w.Stronghold.Logs != 11 {

@@ -61,25 +61,25 @@ even when the element is documented.
 ## House
 
 - **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13, STEP-17, STEP-18,
-  STEP-30, STEP-42, STEP-47) as a house in an open settlement. The player places it with
+  STEP-30, STEP-42, STEP-47, STEP-53) as a house in an open settlement. The player places it with
   a left click on any free grass tile outside the stronghold and its palisade
   ring, for 5 logs from the stronghold stock; with fewer than 5 logs the
   placement is refused and the screen says why. With fewer than 10 logs, so that
   paying would leave less than the price of another house, a placement is also
   refused, with the reason on screen, when less than 5 reachable wood stands
-  within 6 tiles of the tile and no woodcutter household already on the map has
+  within 6 tiles of the tile and no household already on the map has
   5 reachable wood in range; wood that another house also uses still counts in
   full, so two houses may share too little wood. With 10 logs or more the house
   may stand on open land far from any trees.
-  One household lives in it, with a job that the player sets: a new household
-  cuts wood, and a left click on its house switches it from woodcutter to farmer to
-  stronghold duty and back. One worker cuts the nearby forest (see Woods) or works
-  a field (see Field) and hauls each load to the stronghold, or raises the palisade
-  (see Stronghold duty). Each household eats 1 grain
-  from the stronghold granary every 450 ticks; a household with no grain
-  stops working and its house shows "no grain", while a farmer household keeps
-  working (see Eating). A house whose trees run out later still stalls
-  with "no trees".
+  One household lives in it, with a job that the player sets: a new household has
+  no job and its house shows "no job", and a left click on its house switches it
+  from no job to woodcutter to farmer to stronghold duty and back to no job. One
+  worker cuts the nearby forest (see Woods) or works a field (see Field) and hauls
+  each load to the stronghold, or raises the palisade (see Stronghold duty). Each
+  household eats 1 grain from the stronghold granary every 450 ticks, idle ones
+  too; a household with no grain shows "no grain" and stops working unless it is
+  a farmer household, which keeps working (see Eating). A house whose trees run
+  out later still stalls with "no trees".
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
   hearth or a clay or stone oven. A household lived, farmed and gathered wood
@@ -94,7 +94,7 @@ even when the element is documented.
   side; the player gives it the job, and it changes at once; placement anywhere
   on grass outside the stronghold and its palisade ring; the 5-log price and the
   refusal while fewer than 5 logs are in stock; the refusal of a house with less
-  reachable wood in range than its price while no woodcutter household has that
+  reachable wood in range than its price while no household has that
   much wood in range, and its end at 10 logs in stock, which have no historical
   source and only prevent a dead end; counting wood shared with another house in
   full; one tile per building;
@@ -279,17 +279,18 @@ even when the element is documented.
 
 ## Eating
 
-- **In game**: built (STEP-18, STEP-47). Every household takes 1 grain from the
-  stronghold granary every 450 ticks. With no grain a household that cuts wood or is
-  on stronghold duty stops working until it can eat again and its house shows "no grain"; a farmer
-  household keeps working. The stronghold starts with 10 grain, so the first
-  households can eat until the first harvest.
+- **In game**: built (STEP-18, STEP-47, STEP-53). Every household takes 1 grain
+  from the stronghold granary every 450 ticks, including one with no job. With no
+  grain a household shows "no grain" and stops working until it can eat again,
+  unless it is a farmer household, which keeps working. The stronghold starts with
+  10 grain, so the first households can eat until the first harvest.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
   the diet, with meat, fish, milk and gathered food on the side.
 - **Evidence**: plant remains and animal bones from settlements; studies of the
   diet from skeletons in 10th-century cemeteries.
 - **Invented or simplified**: households eat only grain; they eat from the
   shared granary; the 450 ticks and the 1-grain portion; the 10 grain at the
-  start; any other hungry household stops at once, while a hungry farmer
-  household works on at full speed, so that the player can always end a shortage.
+  start; an idle household still eats and shows "no grain" when hungry; any other
+  hungry household stops at once, while a hungry farmer household works on at full
+  speed, so that the player can always end a shortage.
 - **Confidence**: inferred.

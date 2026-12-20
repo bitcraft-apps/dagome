@@ -75,7 +75,7 @@ var speedKeys = []struct {
 }
 
 // controls tells the player what the mouse and the keys do.
-var controls = fmt.Sprintf(`left click: build a house for %d logs; on a house, switch its job: woodcutter, farmer, stronghold duty
+var controls = fmt.Sprintf(`left click: build a house for %d logs; on a house, switch its job: no job, woodcutter, farmer, stronghold duty
 right click: place a field
 Space: pause or resume   1, 2, 3: speed 1x, 2x, 4x`, sim.HouseCost)
 

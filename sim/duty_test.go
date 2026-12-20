@@ -157,8 +157,8 @@ func TestSwitchJobReturnsPalisadeLogs(t *testing.T) {
 			h, k := &w.Houses[0], &w.Workers[0]
 			tickUntil(t, w, tt.name, func() bool { return tt.when(w, k) })
 			w.SwitchJob(h.Tile)
-			if h.Kind != Woodcutter || len(w.Palisade) != 0 {
-				t.Fatalf("job %v and %d tiles, want a woodcutter and none", h.Kind, len(w.Palisade))
+			if h.Kind != NoJob || len(w.Palisade) != 0 {
+				t.Fatalf("job %v and %d tiles, want no job and none", h.Kind, len(w.Palisade))
 			}
 			tickUntil(t, w, "empty-handed", func() bool { return k.Carrying == Nothing })
 			if w.Stronghold.Logs != logs {

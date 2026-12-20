@@ -24,6 +24,7 @@ FFFFFFFF
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)
 	}
+	w.SwitchJob(house) // a woodcutter, so the test checks he stops and resumes
 	tick := func(n int) {
 		for range n {
 			w.Tick()
@@ -128,6 +129,7 @@ FFFFFFFFFF
 			t.Fatal(err)
 		}
 	}
+	w.SwitchJob(cuthouse)
 	if err := w.PlaceField(field); err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +141,7 @@ FFFFFFFFFF
 			t.Fatalf("with 0 grain, house %d: hungry %v, stall %q; want hungry and %q", i, h.hungry, h.Stall, "no grain")
 		}
 	}
-	if !w.SwitchJob(farmhouse) || w.Houses[0].Kind != Farmer {
+	if !w.SwitchJob(farmhouse) || !w.SwitchJob(farmhouse) || w.Houses[0].Kind != Farmer {
 		t.Fatal("switching the first house to farming failed")
 	}
 	if w.Houses[1].Kind != Woodcutter || w.Houses[1].Stall != "no grain" {
@@ -182,10 +184,13 @@ func TestOneFarmerFeedsThree(t *testing.T) {
 	if err := w.PlaceField(Point{31, 34}); err != nil {
 		t.Fatal(err)
 	}
-	if !w.SwitchJob(houses[0]) {
+	if !w.SwitchJob(houses[1]) || w.Houses[1].Kind != Woodcutter {
+		t.Fatal("switching the second house to woodcutting failed")
+	}
+	if !w.SwitchJob(houses[0]) || !w.SwitchJob(houses[0]) || w.Houses[0].Kind != Farmer {
 		t.Fatal("switching the house beside the ring to farming failed")
 	}
-	if !w.SwitchJob(houses[2]) || !w.SwitchJob(houses[2]) || w.Houses[2].Kind != Duty {
+	if !w.SwitchJob(houses[2]) || !w.SwitchJob(houses[2]) || !w.SwitchJob(houses[2]) || w.Houses[2].Kind != Duty {
 		t.Fatal("switching the third house to stronghold duty failed")
 	}
 	for tick := 1; tick <= 20000; tick++ {
@@ -225,7 +230,7 @@ func TestHungryFarmerSwitchedToWoodcutterDeliversGrain(t *testing.T) {
 	if err := w.PlaceField(field); err != nil {
 		t.Fatal(err)
 	}
-	if !w.SwitchJob(house) {
+	if !w.SwitchJob(house) || !w.SwitchJob(house) {
 		t.Fatal("switching the house to farming failed")
 	}
 	for range 2000 {
@@ -238,7 +243,7 @@ func TestHungryFarmerSwitchedToWoodcutterDeliversGrain(t *testing.T) {
 		t.Fatalf("before the switch: carrying %v, hungry %v, %d grain; want a hungry farmer carrying grain",
 			k.Carrying, h.hungry, w.Stronghold.Grain)
 	}
-	if !w.SwitchJob(house) || !w.SwitchJob(house) || w.Houses[0].Kind != Woodcutter {
+	if !w.SwitchJob(house) || !w.SwitchJob(house) || !w.SwitchJob(house) || w.Houses[0].Kind != Woodcutter {
 		t.Fatal("switching the house back to woodcutting failed")
 	}
 	if k := w.Workers[0]; k.Carrying != Grain {

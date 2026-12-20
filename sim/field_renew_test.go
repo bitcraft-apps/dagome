@@ -36,7 +36,7 @@ func TestFarmerUsesPlacedFields(t *testing.T) {
 	if err := w.PlaceField(far); err != nil {
 		t.Fatal(err)
 	}
-	if !w.SwitchJob(house) {
+	if !w.SwitchJob(house) || !w.SwitchJob(house) {
 		t.Fatal("switching the house to farming failed")
 	}
 
@@ -107,7 +107,7 @@ func TestFarmersSharePlacedFields(t *testing.T) {
 		}
 	}
 	for _, p := range houses {
-		if !w.SwitchJob(p) {
+		if !w.SwitchJob(p) || !w.SwitchJob(p) {
 			t.Fatal("switching the house to farming failed")
 		}
 	}
@@ -150,7 +150,7 @@ func TestFarmerRenewsField(t *testing.T) {
 		if err := w.PlaceField(Point{6, 4}); err != nil {
 			t.Fatal(err)
 		}
-		if !w.SwitchJob(house) {
+		if !w.SwitchJob(house) || !w.SwitchJob(house) {
 			t.Fatal("switching the house to farming failed")
 		}
 
@@ -203,7 +203,7 @@ func TestFarmerRenewsField(t *testing.T) {
 		if err := w.PlaceField(field); err != nil {
 			t.Fatal(err)
 		}
-		if !w.SwitchJob(house) {
+		if !w.SwitchJob(house) || !w.SwitchJob(house) {
 			t.Fatal("switching the house to farming failed")
 		}
 		tick := func(n int) {
@@ -253,13 +253,13 @@ func TestFarmerRenewsField(t *testing.T) {
 		if err := w.PlaceField(field); err != nil {
 			t.Fatal(err)
 		}
-		if !w.SwitchJob(house) {
+		if !w.SwitchJob(house) || !w.SwitchJob(house) {
 			t.Fatal("switching the house to farming failed")
 		}
 		for range 2*HarvestTicks + 20*TicksPerTile {
 			w.Tick()
 		}
-		if !w.SwitchJob(house) || !w.SwitchJob(house) {
+		if !w.SwitchJob(house) || !w.SwitchJob(house) || !w.SwitchJob(house) {
 			t.Fatal("switching the house to woodcutting failed")
 		}
 		for range 20000 {

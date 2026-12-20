@@ -18,7 +18,7 @@ func parse(t *testing.T, s string) sim.Map {
 }
 
 func TestTextPlay(t *testing.T) {
-	const commands = "house 28 28\nwait 400\n"
+	const commands = "house 28 28\njob 28 28\nwait 400\n"
 	texts := [2]string{}
 	for i := range texts {
 		var out strings.Builder
@@ -31,17 +31,22 @@ func TestTextPlay(t *testing.T) {
 		t.Error("the same commands with the same seed print different texts")
 	}
 	start, rest, _ := strings.Cut(texts[0], "\n> house 28 28\n")
-	placed, waited, ok := strings.Cut(rest, "\n> wait 400\n")
+	placed, rest, ok := strings.Cut(rest, "\n> job 28 28\n")
 	if !ok {
 		t.Fatalf("the text does not repeat the commands:\n%s", texts[0])
 	}
-	for _, s := range []struct{ name, text, logs string }{
+	cutter, waited, ok := strings.Cut(rest, "\n> wait 400\n")
+	if !ok {
+		t.Fatalf("the text does not repeat the commands:\n%s", texts[0])
+	}
+	for _, s := range []struct{ name, text, want string }{
 		{"start", start, "logs 10\n"},
-		{"after the house", placed, "logs 5\n"},
+		{"after the house", placed, "house 28,28: no job\n"},
+		{"after the job", cutter, "house 28,28: woodcutter\n"},
 		{"after the wait", waited, "logs 10\n"},
 	} {
-		if !strings.Contains(s.text, s.logs) {
-			t.Errorf("%s: want %q in\n%s", s.name, s.logs, s.text)
+		if !strings.Contains(s.text, s.want) {
+			t.Errorf("%s: want %q in\n%s", s.name, s.want, s.text)
 		}
 	}
 }
@@ -64,6 +69,7 @@ F.......
 			{Kind: sim.Woodcutter, Tile: sim.Point{X: 0, Y: 2}},
 			{Kind: sim.Woodcutter, Tile: sim.Point{X: 1, Y: 2}},
 			{Kind: sim.Duty, Tile: sim.Point{X: 7, Y: 3}, Stall: "no logs"},
+			{Kind: sim.NoJob, Tile: sim.Point{X: 4, Y: 0}, Stall: "no job"},
 		},
 		Workers: []sim.Worker{
 			{Tile: sim.Point{X: 5, Y: 4}, Carrying: sim.Log},
@@ -72,6 +78,7 @@ F.......
 			{HasTarget: true},
 			{Path: []sim.Point{{X: 1, Y: 0}}, Carrying: sim.Log},
 			{Tile: sim.Point{X: 6, Y: 3}, Carrying: sim.PalisadeLogs},
+			{Tile: sim.Point{X: 4, Y: 0}},
 		},
 	}
 	const want = `logs 7
@@ -79,7 +86,7 @@ grain 2
 palisade 2/12 tiles, 2 logs each
    00000000
    01234567
- 0 F.#...=.
+ 0 F.#.n.=.
  1 ...SS...
  2 ww.SS..f
  3 ...G...d
@@ -90,8 +97,10 @@ house 7,2: farmer
 house 0,2: woodcutter
 house 1,2: woodcutter
 house 7,3: duty at the stronghold, no logs
+house 4,0: no job
 wood left at 0,0: 5
 worker 0,0: carries a log
+worker 4,0: carries nothing
 worker 5,2: carries grain
 worker 5,4: carries a log
 worker 6,3: carries 2 logs
@@ -104,7 +113,8 @@ worker 6,3: carries 2 logs
 func TestHelp(t *testing.T) {
 	for _, want := range []string{
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
-		"woodcutter, farmer, stronghold duty",
+		"no job, woodcutter, farmer, stronghold duty",
+		"n house with no job",
 	} {
 		if !strings.Contains(help, want) {
 			t.Errorf("want %q in\n%s", want, help)
@@ -142,12 +152,13 @@ F......
 		t.Errorf("refused commands changed the screen to\n%s", got)
 	}
 	for _, tt := range []struct{ line, want string }{
-		{"house 0 1", "house 0,1: woodcutter\n"},
+		{"house 0 1", "house 0,1: no job\n"},
 		{"house 0 2", "not enough logs: a house costs 5 logs\n"},
+		{"job 0 1", "house 0,1: woodcutter\n"},
 		{"job 0 1", "house 0,1: farmer, no field\n"},
 		{"field 0 2", "field 0,2: harvests left 3\n"},
 		{"job 0 1", "house 0,1: duty at the stronghold, no logs\n"},
-		{"job 0 1", "house 0,1: woodcutter\n"},
+		{"job 0 1", "house 0,1: no job\n"},
 	} {
 		if got := run(w, tt.line); !strings.Contains(got, tt.want) {
 			t.Errorf("%q prints\n%swant %q in it", tt.line, got, tt.want)

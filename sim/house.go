@@ -11,7 +11,8 @@ import (
 type HouseKind uint8
 
 const (
-	Woodcutter HouseKind = iota
+	NoJob HouseKind = iota
+	Woodcutter
 	Farmer
 	Duty // stronghold duty: raises the palisade
 	jobCount
@@ -29,11 +30,11 @@ type House struct {
 	hungry bool   // true when the last meal found the granary empty
 }
 
-// PlaceHouse adds a woodcutter house at p for HouseCost logs. It returns an error
+// PlaceHouse adds a house with no job at p for HouseCost logs. It returns an error
 // and adds nothing if p is not free grass, if the stronghold has fewer than
 // HouseCost logs, or if paying would leave less than the price of another house
-// while neither p nor any woodcutter household on the map has HouseCost
-// reachable wood in range.
+// while neither p nor any household on the map has HouseCost reachable wood in
+// range.
 func (w *World) PlaceHouse(p Point) error {
 	if err := w.checkFree(p); err != nil {
 		return err
@@ -42,12 +43,12 @@ func (w *World) PlaceHouse(p Point) error {
 		return fmt.Errorf("not enough logs: a house costs %d logs", HouseCost)
 	}
 	if w.Stronghold.Logs < 2*HouseCost && w.woodInRange(p) < HouseCost && !slices.ContainsFunc(w.Houses, func(h House) bool {
-		return h.Kind == Woodcutter && w.woodInRange(h.Tile) >= HouseCost
+		return w.woodInRange(h.Tile) >= HouseCost
 	}) {
 		return fmt.Errorf("not enough wood: a house needs %d wood in range or %d logs in stock", HouseCost, 2*HouseCost)
 	}
 	w.Stronghold.Logs -= HouseCost
-	w.Houses = append(w.Houses, House{Kind: Woodcutter, Tile: p})
+	w.Houses = append(w.Houses, House{Kind: NoJob, Tile: p})
 	w.Workers = append(w.Workers, Worker{Tile: p})
 	w.findWork(&w.Workers[len(w.Workers)-1], &w.Houses[len(w.Houses)-1])
 	return nil
@@ -83,10 +84,10 @@ func (w *World) checkFree(p Point) error {
 	return nil
 }
 
-// SwitchJob gives the household of the house at p its next job: from woodcutter
-// to farmer to stronghold duty and back. A load on the way to the stronghold
-// still gets there, and logs for the palisade go back to it. It reports whether a
-// house stands at p.
+// SwitchJob gives the household of the house at p its next job: from no job to
+// woodcutter to farmer to stronghold duty and back to no job. A load on the way
+// to the stronghold still gets there, and logs for the palisade go back to it. It
+// reports whether a house stands at p.
 func (w *World) SwitchJob(p Point) bool {
 	i := slices.IndexFunc(w.Houses, func(h House) bool { return h.Tile == p })
 	if i < 0 {
@@ -101,8 +102,7 @@ func (w *World) SwitchJob(p Point) bool {
 	if k.Carrying == Nothing {
 		k.Progress = 0
 		w.findWork(k, h)
-	}
-	if h.Kind == Farmer && h.Stall == "no grain" {
+	} else if h.Kind == Farmer {
 		h.Stall = ""
 	}
 	return true
@@ -169,6 +169,8 @@ func (w *World) work(k *Worker, h *House) {
 		w.farm(k, h)
 	case h.Kind == Duty:
 		w.build(k, h)
+	case h.Kind == NoJob:
+		w.findWork(k, h)
 	case k.Working() && m.Wood[i] > 0: // another woodcutter may have cleared it
 		if k.Work++; k.Work < ChopTicks {
 			return
@@ -216,6 +218,9 @@ func (w *World) findWork(k *Worker, h *House) {
 	k.Path, k.Work, h.Stall = nil, 0, ""
 	var stall string
 	switch h.Kind {
+	case NoJob:
+		stall = "no job"
+		k.Target, k.HasTarget = Point{}, false
 	case Farmer:
 		stall = "no field"
 		k.Target, k.HasTarget = w.nearestField(h, k)

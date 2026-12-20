@@ -21,16 +21,16 @@ import (
 var help = fmt.Sprintf(`commands:
   house X Y  build a house for %d logs
   field X Y  place a field
-  job X Y    switch the job of the house: woodcutter, farmer, stronghold duty
+  job X Y    switch the job of the house: no job, woodcutter, farmer, stronghold duty
   wait N     let N ticks pass
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
      w woodcutter house, f farmer house, d house on duty at the stronghold,
-     = field
+     n house with no job, = field
 `, sim.HouseCost)
 
 var terrain = map[sim.Terrain]byte{sim.Grass: '.', sim.Forest: 'F', sim.Water: '~'}
 
-var jobs = map[sim.HouseKind]string{sim.Woodcutter: "woodcutter", sim.Farmer: "farmer", sim.Duty: "duty at the stronghold"}
+var jobs = map[sim.HouseKind]string{sim.NoJob: "no job", sim.Woodcutter: "woodcutter", sim.Farmer: "farmer", sim.Duty: "duty at the stronghold"}
 
 var loads = map[sim.Ware]string{sim.Nothing: "nothing", sim.Log: "a log", sim.Grain: "grain", sim.PalisadeLogs: "2 logs"}
 
@@ -74,8 +74,9 @@ func screen(w *sim.World) string {
 		fmt.Fprintf(&b, "field %d,%d: harvests left %d\n", f.Tile.X, f.Tile.Y, f.Harvests)
 	}
 	for _, h := range w.Houses {
-		fmt.Fprintf(&b, "house %d,%d: %s", h.Tile.X, h.Tile.Y, jobs[h.Kind])
-		if h.Stall != "" {
+		name := jobs[h.Kind]
+		fmt.Fprintf(&b, "house %d,%d: %s", h.Tile.X, h.Tile.Y, name)
+		if h.Stall != "" && h.Stall != name {
 			fmt.Fprintf(&b, ", %s", h.Stall)
 		}
 		b.WriteByte('\n')

@@ -24,6 +24,7 @@ func TestFieldHarvest(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	w.SwitchJob(cutter)
 	for _, p := range []Point{far, near} {
 		if err := w.PlaceField(p); err != nil {
 			t.Fatal(err)
@@ -35,7 +36,7 @@ func TestFieldHarvest(t *testing.T) {
 	if err := w.PlaceField(cutter); err == nil {
 		t.Error("placing a field on a house succeeded, want refusal")
 	}
-	if !w.SwitchJob(farm) || w.SwitchJob(near) {
+	if !w.SwitchJob(farm) || !w.SwitchJob(farm) || w.SwitchJob(near) {
 		t.Error("SwitchJob must report true on a house and false elsewhere")
 	}
 
@@ -122,7 +123,7 @@ func TestFarmersSpreadOverFields(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{5, 4}) {
+		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{5, 4}) || !w.SwitchJob(Point{5, 4}) {
 			t.Fatal("switching both houses to farming failed")
 		}
 		tick(w, 6*TicksPerTile)
@@ -141,7 +142,7 @@ func TestFarmersSpreadOverFields(t *testing.T) {
 		if err := w.PlaceField(near); err != nil {
 			t.Fatal(err)
 		}
-		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{5, 4}) {
+		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{5, 4}) || !w.SwitchJob(Point{5, 4}) {
 			t.Fatal("switching both houses to farming failed")
 		}
 		tick(w, 6*TicksPerTile)
@@ -155,7 +156,7 @@ func TestFarmersSpreadOverFields(t *testing.T) {
 		}
 
 		// Switching the first household to woodcutting frees the field.
-		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{4, 4}) {
+		if !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{4, 4}) || !w.SwitchJob(Point{4, 4}) {
 			t.Fatal("switching the first house to woodcutting failed")
 		}
 		w.Tick()
@@ -186,6 +187,7 @@ func TestSwitchJobDeliversLoad(t *testing.T) {
 	}
 	w.Workers[0] = Worker{Tile: Point{0, 2}}
 	w.haul(&w.Workers[0], Log)
+	w.SwitchJob(house)
 	w.SwitchJob(house)
 	for range 2 * TicksPerTile {
 		w.Tick()
