@@ -178,7 +178,7 @@ go on.
 
 | Milestone | Steps | Playtest |
 |---|---|---|
-| 1. Food and wood work | STEP-28, STEP-30, STEP-31, STEP-34, STEP-18 | not yet |
+| 1. Food and wood work | STEP-28, STEP-30, STEP-31, STEP-34, STEP-18 | agent: 2026-12-20, no dead ends, recovery holds; unclear goal display and field renewal, grain cheap. owner: 2026-12-20, best moment finishing the palisade; boring so far and too fast, everything too easy; never stuck; choice was whether to keep building woodcutter houses; did not want to keep playing yet (early stage) |
 
 The next milestone is chosen after the playtest.
 
