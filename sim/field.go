@@ -1,6 +1,9 @@
 package sim
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
 
 // FieldHarvests is how many harvests a field yields before it turns back to grass.
 const FieldHarvests = 3
@@ -10,6 +13,9 @@ const HarvestTicks = 1800
 
 // HarvestGrain is how much grain one harvest brings to the stronghold.
 const HarvestGrain = 5
+
+// FieldNoticeTicks is how long a field renewal notice stays on screen: 20 s at 1x.
+const FieldNoticeTicks = 20 * TicksPerSecond
 
 // Field is a tilled tile. The terrain under it stays grass.
 type Field struct {
@@ -42,9 +48,17 @@ func (w *World) farm(k *Worker, h *House) {
 		worn := w.Fields[i].Tile
 		w.Fields = slices.Delete(w.Fields, i, i+1)
 		p, ok := w.nearestField(h, k)
+		suffix := ""
 		if !ok {
 			p, ok = w.renewField(h, worn)
+			if ok {
+				suffix = fmt.Sprintf("; new field tilled at %d,%d", p.X, p.Y)
+			} else {
+				suffix = "; no free tile for a new field"
+			}
 		}
+		w.FieldNotice = fmt.Sprintf("field %d,%d wore out%s", worn.X, worn.Y, suffix)
+		w.fieldNoticeUntil = w.Ticks + FieldNoticeTicks
 		if ok {
 			k.Target, k.HasTarget = p, true // claim it before the haul
 		}

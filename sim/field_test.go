@@ -79,8 +79,8 @@ func TestFieldHarvest(t *testing.T) {
 
 	w.Fields = nil
 	tick(100 * TicksPerTile)
-	if h := w.Houses[0]; h.Stall != "no field" || k.Tile != farm {
-		t.Errorf("without a field: stall %q, farmer on %v; want %q, him at home", h.Stall, k.Tile, "no field")
+	if h := w.Houses[0]; h.Stall != "no field: place a field for this farmer" || k.Tile != farm {
+		t.Errorf("without a field: stall %q, farmer on %v; want %q, him at home", h.Stall, k.Tile, "no field: place a field for this farmer")
 	}
 }
 
@@ -150,9 +150,9 @@ func TestFarmersSpreadOverFields(t *testing.T) {
 		if !first.Working() || first.Target != near {
 			t.Errorf("first worker targets %v, working %v; want %v", first.Target, first.Working(), near)
 		}
-		if h := w.Houses[1]; second.HasTarget || second.Tile != h.Tile || h.Stall != "no field" {
+		if h := w.Houses[1]; second.HasTarget || second.Tile != h.Tile || h.Stall != "no field: place a field for this farmer" {
 			t.Errorf("second house: stall %q, worker at %v targeting %v (%v); want %q, him at home",
-				h.Stall, second.Tile, second.Target, second.HasTarget, "no field")
+				h.Stall, second.Tile, second.Target, second.HasTarget, "no field: place a field for this farmer")
 		}
 
 		// Switching the first household to woodcutting frees the field.
@@ -195,7 +195,7 @@ func TestSwitchJobDeliversLoad(t *testing.T) {
 	if w.Stronghold.Logs != 1 || w.Stronghold.Grain != 0 {
 		t.Errorf("%d logs and %d grain, want the 1 log he carried", w.Stronghold.Logs, w.Stronghold.Grain)
 	}
-	if h := w.Houses[0]; h.Kind != Farmer || h.Stall != "no field" {
+	if h := w.Houses[0]; h.Kind != Farmer || h.Stall != "no field: place a field for this farmer" {
 		t.Errorf("house kind %v, stall %q; want a farmer without a field", h.Kind, h.Stall)
 	}
 }

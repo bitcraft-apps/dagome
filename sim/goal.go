@@ -49,5 +49,8 @@ func (w *World) Status() string {
 	if w.Won() {
 		s += "\nwin: the ring is complete and the households stay fed"
 	}
+	if w.FieldNotice != "" {
+		s += "\n" + w.FieldNotice
+	}
 	return s
 }

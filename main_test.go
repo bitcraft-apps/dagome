@@ -42,6 +42,7 @@ func TestControls(t *testing.T) {
 	for _, want := range []string{
 		"left click", "right click", "Space", "1, 2, 3",
 		"no job", "woodcutter", "farmer", "stronghold duty",
+		"each farmer works one placed field; worn-out fields renew automatically",
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
 	} {
 		if !strings.Contains(controls, want) {
