@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/bitcraft-apps/dagome/sim"
@@ -25,5 +27,17 @@ func TestPlaceMessage(t *testing.T) {
 	}
 	if g.msgLeft != 0 {
 		t.Errorf("after a placement: message %q for %d frames, want none", g.msg, g.msgLeft)
+	}
+}
+
+func TestControls(t *testing.T) {
+	for _, want := range []string{
+		"left click", "right click", "Space", "1, 2, 3",
+		"woodcutter", "farmer", "stronghold duty",
+		fmt.Sprintf("house for %d logs", sim.HouseCost),
+	} {
+		if !strings.Contains(controls, want) {
+			t.Errorf("want %q in\n%s", want, controls)
+		}
 	}
 }

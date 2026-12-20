@@ -69,6 +69,11 @@ var speedKeys = []struct {
 	{ebiten.Key3, sim.Speed4x},
 }
 
+// controls tells the player what the mouse and the keys do.
+var controls = fmt.Sprintf(`left click: build a house for %d logs, or switch its job: woodcutter, farmer, stronghold duty
+right click: place a field
+Space: pause or resume   1, 2, 3: speed 1x, 2x, 4x`, sim.HouseCost)
+
 type game struct {
 	w       *sim.World
 	terrain *ebiten.Image // the map, redrawn only when a tile changes
@@ -204,6 +209,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("FPS: %.1f\nTPS: %.1f\nSpeed: %s",
 		ebiten.ActualFPS(), ebiten.ActualTPS(), speedLabels[g.w.Speed]))
+	ebitenutil.DebugPrintAt(screen, controls, 100, 0) // right of the FPS, TPS and speed
 	if g.msgLeft > 0 {
 		ebitenutil.DebugPrintAt(screen, g.msg, 4, screen.Bounds().Dy()-20)
 	}
