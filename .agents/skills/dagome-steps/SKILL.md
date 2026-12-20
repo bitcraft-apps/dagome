@@ -22,7 +22,9 @@ refactor, a tool and a test do not.
 2. If the task adds a feature and the last finished milestone has no recorded
    playtest, stop and ask the user to play first.
 3. Answer the design review questions in `docs/design.md` with real numbers from
-   `sim`, and show the answers to the user.
+   `sim`, and show the answers to the user. Before proposing several tasks for
+   coupled numbers, check whether each task alone leaves `go test ./...` and
+   `go run ./balance` passing; group the numbers that must move together.
 4. If an answer fails, do not create the task. Propose a smaller or different
    change, or the Later list. The user decides.
 5. Put the decision the player gets, and how a shortage is seen and fixed, in the
