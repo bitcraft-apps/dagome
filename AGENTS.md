@@ -4,7 +4,10 @@ Dagome is an original real-time strategy game about gród building in the Piast 
 (c. 920s–990s). Do not describe it as a clone of another game.
 
 Stack: Go and Ebitengine v2. Run the game with `go run .`, or its text
-version for agents with `go run ./textplay`.
+version for agents with `go run ./textplay`. For a proof image, play the same
+commands and save what the window draws:
+
+    printf 'house 34 35\nwait 1500\n' | go run . -picture proof.png
 
 ## Game rules (hard)
 
