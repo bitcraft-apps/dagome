@@ -12,9 +12,9 @@ import (
 )
 
 const (
-	maps  = 20    // the seeds are 1 to maps
-	ticks = 20000 // how long each game lasts
-	turn  = 60    // a player acts once in so many ticks, a second at normal speed
+	maps  = 20                           // the seeds are 1 to maps
+	ticks = 25 * 60 * sim.TicksPerSecond // how long each game lasts: 25 minutes at 1x
+	turn  = sim.TicksPerSecond           // a player acts once in so many ticks, a second at normal speed
 )
 
 // player is a scripted player. He builds his houses in the order of jobs, each as
@@ -160,13 +160,19 @@ func totalLogs(w *sim.World) int {
 	return n
 }
 
+// clock formats ticks as minutes and seconds at 1x, rounded to the nearest second.
+func clock(ticks int) string {
+	s := (ticks + sim.TicksPerSecond/2) / sim.TicksPerSecond
+	return fmt.Sprintf("%dm%02ds", s/60, s%60)
+}
+
 // report lets every player play the worlds of the seeds 1 to maps and returns a
 // table with one line for each player.
 func report(world func(seed uint64) *sim.World, maps, ticks int) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "seeds 1 to %d, %d ticks each\n\n", maps, ticks)
+	fmt.Fprintf(&b, "seeds 1 to %d, %d ticks each (%s at 1x)\n\n", maps, ticks, clock(ticks))
 	t := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
-	fmt.Fprintf(t, "player\tring finished\tmedian tick\tlongest without %d logs\tdead ends (seeds)\n", sim.HouseCost)
+	fmt.Fprintf(t, "player\tring finished\tmedian ring time\tlongest without %d logs\tdead ends (seeds)\n", sim.HouseCost)
 	for _, p := range players {
 		var rings []int
 		poor, dead := 0, "none"
@@ -183,9 +189,10 @@ func report(world func(seed uint64) *sim.World, maps, ticks int) string {
 		median := "-"
 		if n := len(rings); n > 0 {
 			slices.Sort(rings)
-			median = fmt.Sprint((rings[(n-1)/2] + rings[n/2]) / 2)
+			m := (rings[(n-1)/2] + rings[n/2]) / 2
+			median = fmt.Sprintf("%d ticks (%s)", m, clock(m))
 		}
-		fmt.Fprintf(t, "%s\t%d%%\t%s\t%d ticks\t%s\n", p.name, 100*len(rings)/maps, median, poor, dead)
+		fmt.Fprintf(t, "%s\t%d%%\t%s\t%d ticks (%s)\t%s\n", p.name, 100*len(rings)/maps, median, poor, clock(poor), dead)
 	}
 	t.Flush()
 	return b.String()

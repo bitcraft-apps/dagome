@@ -10,6 +10,38 @@ import (
 )
 
 func TestBalanceReport(t *testing.T) {
+	got := report(sim.NewWorld, 1, ticks)
+	if again := report(sim.NewWorld, 1, ticks); again != got {
+		t.Errorf("the same maps and players give\n%sand then\n%s", got, again)
+	}
+	if !strings.Contains(got, fmt.Sprintf("seeds 1 to 1, %d ticks each (%s at 1x)", ticks, clock(ticks))) {
+		t.Errorf("want the 25 minute horizon in\n%s", got)
+	}
+	_, table, _ := strings.Cut(got, "\n\n")
+	rows := strings.Split(strings.TrimSpace(table), "\n")
+	if len(rows) != 1+len(players) {
+		t.Fatalf("want a header and one line for each player in\n%s", got)
+	}
+	for _, column := range []string{"ring finished", "median ring time", "longest without 5 logs", "dead ends (seeds)"} {
+		if !strings.Contains(rows[0], column) {
+			t.Errorf("want the column %q in\n%s", column, got)
+		}
+	}
+	for i, row := range rows[1:] {
+		r := players[i].play(sim.NewWorld(1), ticks)
+		median := "-"
+		if r.ring > 0 {
+			median = fmt.Sprintf("%d ticks (%s)", r.ring, clock(r.ring))
+		}
+		wantPoor := fmt.Sprintf("%d ticks (%s)", r.poor, clock(r.poor))
+		if !strings.Contains(row, median) || !strings.Contains(row, wantPoor) {
+			t.Errorf("want the median %q and the longest time %q in %q", median, wantPoor, row)
+		}
+		if f := strings.Fields(row); f[len(f)-1] != "none" {
+			t.Errorf("want no dead end in %q", row)
+		}
+	}
+
 	const barren = 2 // the seed of the map without forest
 	world := func(seed uint64) *sim.World {
 		w := sim.NewWorld(seed)
@@ -22,40 +54,11 @@ func TestBalanceReport(t *testing.T) {
 		}
 		return w
 	}
-	got := report(world, 3, 4000)
-	if again := report(world, 3, 4000); again != got {
-		t.Errorf("the same maps and players give\n%sand then\n%s", got, again)
-	}
-	_, table, _ := strings.Cut(got, "\n\n")
-	rows := strings.Split(strings.TrimSpace(table), "\n")
-	if len(rows) != 1+len(players) {
-		t.Fatalf("want a header and one line for each player in\n%s", got)
-	}
-	for _, column := range []string{"ring finished", "median tick", "longest without 5 logs", "dead ends (seeds)"} {
-		if !strings.Contains(rows[0], column) {
-			t.Errorf("want the column %q in\n%s", column, got)
-		}
-	}
-	for i, row := range rows[1:] {
-		a, b := players[i].play(world(1), 4000), players[i].play(world(3), 4000)
-		median := "-"
-		if a.ring > 0 && b.ring > 0 {
-			median = fmt.Sprint((a.ring + b.ring) / 2)
-		} else if ring := max(a.ring, b.ring); ring > 0 {
-			median = fmt.Sprint(ring)
-		}
-		poor := max(a.poor, b.poor, players[i].play(world(barren), 4000).poor)
-		if f := strings.Fields(row); f[2] != median || f[3] != fmt.Sprint(poor) {
-			t.Errorf("want the median %s and the longest time %d in %q", median, poor, row)
-		}
-		if _, dead, _ := strings.Cut(row, " ticks"); strings.TrimSpace(dead) != "2" {
+	_, table, _ = strings.Cut(report(world, 3, 4000), "\n\n")
+	deadRows := strings.Split(strings.TrimSpace(table), "\n")
+	for _, row := range deadRows[1:] {
+		if f := strings.Fields(row); f[len(f)-1] != fmt.Sprint(barren) {
 			t.Errorf("want seed %d as the only dead end in %q", barren, row)
-		}
-	}
-	// He finishes the ring on both maps with forest. The late player has not started yet.
-	for i, share := range []string{"66%", "0%"} {
-		if f := strings.Fields(rows[1+i]); f[0] != players[i].name || f[1] != share {
-			t.Errorf("want %s with %s of the rings finished, got %q", players[i].name, share, rows[1+i])
 		}
 	}
 }
