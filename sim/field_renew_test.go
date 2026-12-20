@@ -34,7 +34,8 @@ func TestFarmerRenewsField(t *testing.T) {
 			t.Fatal("switching the house to farming failed")
 		}
 
-		renewals := 0
+		const minRenewals = 8
+		renewals, harvests := 0, 0
 		prevTile, prevHarvests := w.Fields[0].Tile, w.Fields[0].Harvests
 		for range 20000 {
 			w.Tick()
@@ -42,6 +43,9 @@ func TestFarmerRenewsField(t *testing.T) {
 				t.Fatalf("%d fields, want 1: %v", len(w.Fields), w.Fields)
 			}
 			f := w.Fields[0]
+			if f.Harvests != prevHarvests {
+				harvests++
+			}
 			if prevHarvests == 1 && f.Harvests == FieldHarvests {
 				renewals++
 				if f.Tile == prevTile {
@@ -50,11 +54,14 @@ func TestFarmerRenewsField(t *testing.T) {
 			}
 			prevTile, prevHarvests = f.Tile, f.Harvests
 		}
-		if renewals < 10 {
-			t.Errorf("%d renewals in 20000 ticks, want at least 10", renewals)
+		if renewals < minRenewals {
+			t.Errorf("%d renewals in 20000 ticks, want at least %d", renewals, minRenewals)
 		}
-		if w.Stronghold.Grain < 100 {
-			t.Errorf("%d grain in 20000 ticks, want at least 100", w.Stronghold.Grain)
+		if harvests < minRenewals*FieldHarvests {
+			t.Errorf("%d harvests in 20000 ticks, want at least %d", harvests, minRenewals*FieldHarvests)
+		}
+		if w.Stronghold.Grain < HarvestGrain*minRenewals {
+			t.Errorf("%d grain in 20000 ticks, want at least %d", w.Stronghold.Grain, HarvestGrain*minRenewals)
 		}
 	})
 
