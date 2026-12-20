@@ -37,6 +37,7 @@ var (
 	houseFill      = color.RGBA{0xb8, 0x96, 0x0b, 0xff} // dark yellow
 	cutterFill     = color.RGBA{0xf0, 0xf0, 0xf0, 0xff} // white
 	farmFill       = color.RGBA{0xc8, 0x6a, 0x2a, 0xff} // orange
+	dutyFill       = color.RGBA{0x8e, 0x5b, 0xb5, 0xff} // purple
 	fieldFill      = color.RGBA{0xa0, 0x7c, 0x48, 0xff} // tilled earth
 	grainFill      = color.RGBA{0xf5, 0xc8, 0x28, 0xff} // yellow
 	logFill        = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
@@ -161,8 +162,11 @@ func (g *game) Draw(screen *ebiten.Image) {
 	for _, h := range g.w.Houses {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
 		fill := houseFill
-		if h.Kind == sim.Farmer {
+		switch h.Kind {
+		case sim.Farmer:
 			fill = farmFill
+		case sim.Duty:
+			fill = dutyFill
 		}
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, fill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, outline, false)
@@ -182,6 +186,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 		switch k.Carrying {
 		case sim.Log:
 			vector.FillCircle(screen, cx, cy, tileSize/6, logFill, true)
+		case sim.PalisadeLogs:
+			vector.FillCircle(screen, cx-tileSize/6, cy, tileSize/6, logFill, true)
+			vector.FillCircle(screen, cx+tileSize/6, cy, tileSize/6, logFill, true)
 		case sim.Grain:
 			vector.FillCircle(screen, cx, cy, tileSize/6, grainFill, true)
 		}

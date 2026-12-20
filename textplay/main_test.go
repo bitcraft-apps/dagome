@@ -37,7 +37,7 @@ func TestTextPlay(t *testing.T) {
 	for _, s := range []struct{ name, text, logs string }{
 		{"start", start, "logs 10\n"},
 		{"after the house", placed, "logs 5\n"},
-		{"after the wait", waited, "logs 7\n"},
+		{"after the wait", waited, "logs 10\n"},
 	} {
 		if !strings.Contains(s.text, s.logs) {
 			t.Errorf("%s: want %q in\n%s", s.name, s.logs, s.text)
@@ -62,6 +62,7 @@ F.......
 			{Kind: sim.Farmer, Tile: sim.Point{X: 7, Y: 2}},
 			{Kind: sim.Woodcutter, Tile: sim.Point{X: 0, Y: 2}},
 			{Kind: sim.Woodcutter, Tile: sim.Point{X: 1, Y: 2}},
+			{Kind: sim.Duty, Tile: sim.Point{X: 7, Y: 3}, Stall: "no logs"},
 		},
 		Workers: []sim.Worker{
 			{Tile: sim.Point{X: 5, Y: 4}, Carrying: sim.Log},
@@ -69,6 +70,7 @@ F.......
 			// The second covers the first, but not the wood left on the tile.
 			{HasTarget: true},
 			{Path: []sim.Point{{X: 1, Y: 0}}, Carrying: sim.Log},
+			{Tile: sim.Point{X: 6, Y: 3}, Carrying: sim.PalisadeLogs},
 		},
 	}
 	const want = `logs 7
@@ -78,17 +80,19 @@ grain 2
  0 F.#...=.
  1 ...SS...
  2 ww.SS..f
- 3 ...G....
+ 3 ...G...d
  4 w......~
 field 6,0: harvests left 2
 house 0,4: woodcutter, no trees
 house 7,2: farmer
 house 0,2: woodcutter
 house 1,2: woodcutter
+house 7,3: duty at the stronghold, no logs
 wood left at 0,0: 5
 worker 0,0: carries a log
 worker 5,2: carries grain
 worker 5,4: carries a log
+worker 6,3: carries 2 logs
 `
 	if got := screen(w); got != want {
 		t.Errorf("screen is\n%swant\n%s", got, want)
@@ -129,6 +133,8 @@ F......
 		{"house 0 2", "not enough logs: a house costs 5 logs\n"},
 		{"job 0 1", "house 0,1: farmer, no field\n"},
 		{"field 0 2", "field 0,2: harvests left 3\n"},
+		{"job 0 1", "house 0,1: duty at the stronghold, no logs\n"},
+		{"job 0 1", "house 0,1: woodcutter\n"},
 	} {
 		if got := run(w, tt.line); !strings.Contains(got, tt.want) {
 			t.Errorf("%q prints\n%swant %q in it", tt.line, got, tt.want)

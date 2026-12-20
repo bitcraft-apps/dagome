@@ -37,28 +37,59 @@ func (w *World) palisadeRing() []Point {
 	return w.ring
 }
 
-// buildPalisade raises the next segment of the ring around the stronghold,
-// one tile at a time, while the stronghold has logs for it and keeps HouseCost
-// logs to pay for a house. Water ring tiles are skipped. Trees on the tile are
-// cleared and their wood is lost.
-func (w *World) buildPalisade() {
-	if w.Stronghold.Logs < PalisadeCost+HouseCost {
-		return
-	}
+// building reports whether k carries logs from the stronghold to the palisade
+// tile k.Target, or raises it.
+func (k Worker) building() bool { return k.Carrying == PalisadeLogs && k.HasTarget }
+
+// nextWall returns the next palisade tile to raise: the first one of the ring
+// that neither stands nor has a worker with logs for it. If no work can start,
+// stall says why. The stronghold keeps HouseCost logs to pay for a house.
+func (w *World) nextWall() (p Point, stall string) {
 	ring := w.palisadeRing()
-	if len(w.Palisade) >= len(ring) {
+	i := slices.IndexFunc(ring, func(p Point) bool {
+		return !slices.Contains(w.Palisade, p) &&
+			!slices.ContainsFunc(w.Workers, func(k Worker) bool { return k.building() && k.Target == p })
+	})
+	switch {
+	case i < 0:
+		return Point{}, "no wall to build"
+	case w.Stronghold.Logs < PalisadeCost+HouseCost:
+		return Point{}, "no logs"
+	}
+	return ring[i], ""
+}
+
+// build moves k, the worker of house h on stronghold duty, one tick forward at
+// the end of his path: raise the palisade tile he has logs for, take logs at the
+// stronghold, or look for work.
+func (w *World) build(k *Worker, h *House) {
+	if k.building() {
+		if k.Work++; k.Work == PalisadeTicks {
+			k.Carrying = Nothing
+			w.raise(k.Target)
+			w.findWork(k, h)
+		}
 		return
 	}
-	if w.palisadeProgress++; w.palisadeProgress < PalisadeTicks {
+	p, stall := w.nextWall()
+	if stall != "" || k.Tile != w.Stronghold.Tile {
+		w.findWork(k, h)
 		return
 	}
-	w.palisadeProgress = 0
 	w.Stronghold.Logs -= PalisadeCost
-	p := ring[len(w.Palisade)]
+	k.Carrying, k.Target, k.HasTarget, k.Work, h.Stall = PalisadeLogs, p, true, 0, ""
+	// Water can cut a corner tile off on a hand-made map. He then raises it from
+	// the stronghold.
+	k.Path, _ = w.path(k.Tile, p)
+}
+
+// raise puts a palisade segment on the ring tile p. Trees on the tile are cleared
+// and their wood is lost. The last segment closes the ring.
+func (w *World) raise(p Point) {
 	w.Palisade = append(w.Palisade, p)
 	i := p.Y*w.Map.W + p.X
 	w.Map.Tiles[i], w.Map.Wood[i] = Grass, 0
-	if len(w.Palisade) == len(ring) {
+	if len(w.Palisade) == len(w.palisadeRing()) {
 		w.closePalisade()
 	}
 }

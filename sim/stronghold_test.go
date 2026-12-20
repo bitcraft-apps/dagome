@@ -77,15 +77,13 @@ FFFF
 	}
 }
 
-func TestNoFirewood(t *testing.T) {
+func TestUntouchedWorld(t *testing.T) {
 	w := NewWorld(seed)
-	w.Palisade = w.palisadeRing()
-	const logs = HouseCost + 5
-	w.Stronghold.Logs = logs
-	for range 1200 {
+	for range 10000 {
 		w.Tick()
 	}
-	if w.Stronghold.Logs != logs {
-		t.Errorf("%d logs after 1200 ticks with nothing to pay for, want %d", w.Stronghold.Logs, logs)
+	if s := w.Stronghold; s.Logs != StartingLogs || s.Grain != StartingGrain || len(w.Palisade) != 0 {
+		t.Errorf("%d logs, %d grain and %d palisade tiles after 10000 ticks with no player action, want %d, %d and none",
+			s.Logs, s.Grain, len(w.Palisade), StartingLogs, StartingGrain)
 	}
 }

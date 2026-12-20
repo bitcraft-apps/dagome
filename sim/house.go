@@ -13,6 +13,8 @@ type HouseKind uint8
 const (
 	Woodcutter HouseKind = iota
 	Farmer
+	Duty // stronghold duty: raises the palisade
+	jobCount
 )
 
 // HouseCost is how many logs a new house costs from the stronghold stock.
@@ -22,7 +24,7 @@ const HouseCost = 5
 type House struct {
 	Kind   HouseKind
 	Tile   Point
-	Stall  string // why the house does no work: "no trees", "no field" or "no grain"; empty when it works
+	Stall  string // why the house does no work: for example "no trees" or "no grain"; empty when it works
 	eat    int    // ticks since the last meal
 	hungry bool   // true when the last meal found the granary empty
 }
@@ -81,19 +83,20 @@ func (w *World) checkFree(p Point) error {
 	return nil
 }
 
-// SwitchJob makes the woodcutter household of the house at p a farmer household,
-// or the other way round. A load on the way to the stronghold still gets there.
-// It reports whether a house stands at p.
+// SwitchJob gives the household of the house at p its next job: from woodcutter
+// to farmer to stronghold duty and back. A load on the way to the stronghold
+// still gets there, and logs for the palisade go back to it. It reports whether a
+// house stands at p.
 func (w *World) SwitchJob(p Point) bool {
 	i := slices.IndexFunc(w.Houses, func(h House) bool { return h.Tile == p })
 	if i < 0 {
 		return false
 	}
 	h, k := &w.Houses[i], &w.Workers[i]
-	if h.Kind == Woodcutter {
-		h.Kind = Farmer
-	} else {
-		h.Kind = Woodcutter
+	h.Kind = (h.Kind + 1) % jobCount
+	if k.building() {
+		k.Progress, k.HasTarget = 0, false
+		w.haul(k, PalisadeLogs)
 	}
 	if k.Carrying == Nothing {
 		k.Progress = 0
@@ -118,19 +121,21 @@ const (
 	Nothing Ware = iota
 	Log
 	Grain
+	PalisadeLogs // the PalisadeCost logs for one palisade tile
 )
 
-// Worker is the woodcutter or farmer of a house. He walks to the nearest forest
-// tile in range or to the nearest free field, chops one wood or brings in one
-// harvest, and carries it to the stronghold.
+// Worker is the one who works for a house. A woodcutter or farmer walks to the
+// nearest forest tile in range or to the nearest free field, chops one wood or
+// brings in one harvest, and carries it to the stronghold. One on stronghold
+// duty takes logs from the stronghold and raises the palisade with them.
 type Worker struct {
 	Tile      Point
 	Path      []Point // tiles still to walk; Path[0] is the next tile
 	Progress  int     // ticks spent on the way from Tile to Path[0]
-	Target    Point   // the forest tile or field he walks to or works on
-	HasTarget bool    // false when he has no forest in range or no field
-	Work      int     // ticks spent on the current wood or harvest
-	Carrying  Ware    // what he carries to the stronghold
+	Target    Point   // the tile he walks to or works on: forest, field, palisade or the stronghold
+	HasTarget bool    // false when he has no work
+	Work      int     // ticks spent on the current wood, harvest or palisade tile
+	Carrying  Ware    // what he carries to the stronghold, or from it to the palisade
 }
 
 // Working reports whether k stands on his target tile and works on it.
@@ -139,34 +144,31 @@ func (k Worker) Working() bool {
 }
 
 // work moves k, the worker of house h, one tick forward: walk, put a load
-// down at the stronghold, chop or farm, or look for work.
+// down at the stronghold, chop, farm or build, or look for work.
 func (w *World) work(k *Worker, h *House) {
-	if h.Kind == Woodcutter && h.hungry {
+	if h.Kind != Farmer && h.hungry {
 		h.Stall = "no grain"
-		if k.Carrying == Nothing {
+		if k.Carrying == Nothing || len(k.Path) == 0 {
 			return
 		}
-		// A load already on the way still gets to the stronghold.
+		// A load already on the way still gets there.
 	}
 	m := w.Map
 	switch i := k.Target.Y*m.W + k.Target.X; {
 	case len(k.Path) > 0:
 		if k.Progress++; k.Progress == TicksPerTile {
 			k.Tile, k.Path, k.Progress = k.Path[0], k.Path[1:], 0
-			if k.Carrying != Nothing && len(k.Path) == 0 { // the path ends at the stronghold
-				if k.Carrying == Log {
-					w.Stronghold.Logs++
-				} else {
-					w.Stronghold.Grain += HarvestGrain
-				}
-				k.Carrying = Nothing
-				if h.Kind != Woodcutter || !h.hungry {
+			if k.Carrying != Nothing && len(k.Path) == 0 && !k.building() { // the path ends at the stronghold
+				w.unload(k)
+				if h.Kind == Farmer || !h.hungry {
 					w.findWork(k, h)
 				}
 			}
 		}
 	case h.Kind == Farmer:
 		w.farm(k, h)
+	case h.Kind == Duty:
+		w.build(k, h)
 	case k.Working() && m.Wood[i] > 0: // another woodcutter may have cleared it
 		if k.Work++; k.Work < ChopTicks {
 			return
@@ -190,17 +192,38 @@ func (w *World) haul(k *Worker, load Ware) {
 		load = Nothing
 	}
 	k.Carrying = load
+	if len(k.Path) == 0 { // he stands there already
+		w.unload(k)
+	}
 }
 
-// findWork sends k to the next forest tile or field for the job of house h. With
-// none he walks home and h stalls with the reason.
+// unload puts the load of k into the stronghold.
+func (w *World) unload(k *Worker) {
+	switch k.Carrying {
+	case Log:
+		w.Stronghold.Logs++
+	case PalisadeLogs:
+		w.Stronghold.Logs += PalisadeCost
+	case Grain:
+		w.Stronghold.Grain += HarvestGrain
+	}
+	k.Carrying = Nothing
+}
+
+// findWork sends k to the next forest tile or field for the job of house h, or to
+// the stronghold for palisade logs. With no work he walks home and h stalls with the reason.
 func (w *World) findWork(k *Worker, h *House) {
 	k.Path, k.Work, h.Stall = nil, 0, ""
-	stall := "no trees"
-	if h.Kind == Farmer {
+	var stall string
+	switch h.Kind {
+	case Farmer:
 		stall = "no field"
 		k.Target, k.HasTarget = w.nearestField(h, k)
-	} else {
+	case Duty:
+		_, stall = w.nextWall()
+		k.Target, k.HasTarget = w.Stronghold.Tile, stall == ""
+	default:
+		stall = "no trees"
 		k.Target, k.HasTarget = w.nearestTree(k, h)
 	}
 	if k.HasTarget {
