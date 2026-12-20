@@ -91,32 +91,28 @@ func (w *World) build(k *Worker, h *House) {
 }
 
 // raise puts a palisade segment on the ring tile p. Trees on the tile are cleared
-// and their wood is lost. The last segment closes the ring.
+// and their wood is lost. Every tile except the gate blocks all units at once.
 func (w *World) raise(p Point) {
 	w.Palisade = append(w.Palisade, p)
 	i := p.Y*w.Map.W + p.X
 	w.Map.Tiles[i], w.Map.Wood[i] = Grass, 0
-	if len(w.Palisade) == len(w.palisadeRing()) {
-		w.closePalisade()
+	if slices.Contains(w.Stronghold.Gate(), p) {
+		return
 	}
+	w.wall = append(w.wall, p)
+	w.reroute()
 }
 
 // Gate returns the two ring tiles south of the stronghold s. Walkers pass the
-// closed palisade only there.
+// palisade only there, whether they stand or not.
 func (s Stronghold) Gate() []Point {
 	y := s.Tile.Y + StrongholdSize
 	return []Point{{s.Tile.X, y}, {s.Tile.X + 1, y}}
 }
 
-// closePalisade makes the complete ring block walkers, except at the gate, and
-// sends everyone who stands on the wall or is about to cross it another way.
-func (w *World) closePalisade() {
-	gate := w.Stronghold.Gate()
-	for _, p := range w.Palisade {
-		if !slices.Contains(gate, p) {
-			w.wall = append(w.wall, p)
-		}
-	}
+// reroute sends everyone who stands on a walled tile or is about to cross one
+// another way. A unit on a walled tile may walk off it, never back on.
+func (w *World) reroute() {
 	for i := range w.Walkers {
 		if wk := &w.Walkers[i]; w.walled(wk.Tile) || slices.ContainsFunc(wk.Path, w.walled) {
 			wk.Path, wk.Progress = nil, 0 // Tick gives him a new goal
@@ -128,6 +124,9 @@ func (w *World) closePalisade() {
 			continue
 		}
 		k.Progress = 0
+		if k.building() {
+			k.HasTarget, k.Work = false, 0 // he brings the palisade logs back first
+		}
 		if k.Carrying != Nothing {
 			w.haul(k, k.Carrying)
 		} else {
@@ -136,7 +135,7 @@ func (w *World) closePalisade() {
 	}
 }
 
-// walled reports whether the closed palisade blocks p.
+// walled reports whether a raised palisade tile blocks p.
 func (w *World) walled(p Point) bool { return slices.Contains(w.wall, p) }
 
 // Neighbours returns the tiles a walker can step to from p: the walkable tiles

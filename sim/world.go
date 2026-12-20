@@ -52,7 +52,7 @@ type World struct {
 	Palisade   []Point // built palisade tiles around the stronghold
 	rng        *rand.Rand
 	ring       []Point // all palisade tiles, built or not; nil until palisadeRing computes it
-	wall       []Point // palisade tiles that block walkers; none until the ring is complete
+	wall       []Point // raised non-gate palisade tiles that block all units
 }
 
 // Generate makes a w×h map: grass with about 10% water and 20% forest in blobs.

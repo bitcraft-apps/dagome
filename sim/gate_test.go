@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"math/rand/v2"
 	"slices"
 	"testing"
 )
@@ -28,6 +29,124 @@ func onWall(w *World, p Point) bool {
 	return !gate && slices.Contains(w.Palisade, p)
 }
 
+func TestPalisadeBlocksAsItRises(t *testing.T) {
+	t.Run("raised tiles block before the ring is complete", func(t *testing.T) {
+		m, err := Parse(openLand)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{4, 4}, Grain: StartingGrain}}
+		// The north row and the south gate stand; other ring tiles are still gaps.
+		for _, p := range []Point{{3, 3}, {4, 3}, {5, 3}, {6, 3}, {4, 6}, {5, 6}} {
+			w.raise(p)
+		}
+		for _, p := range []Point{{3, 3}, {4, 3}, {5, 3}, {6, 3}} {
+			if !w.walled(p) {
+				t.Fatalf("%v does not block after it was raised", p)
+			}
+		}
+		for _, p := range []Point{{4, 6}, {5, 6}} {
+			if w.walled(p) {
+				t.Errorf("gate tile %v blocks before the ring is complete", p)
+			}
+		}
+		p, ok := w.path(Point{4, 4}, Point{4, 2})
+		if !ok {
+			t.Fatal("no path from the stronghold to the north outside through the gaps")
+		}
+		for _, q := range p {
+			if w.walled(q) {
+				t.Errorf("path %v crosses walled tile %v", p, q)
+			}
+		}
+		if len(p) == 2 {
+			t.Errorf("path %v went straight through the raised north row", p)
+		}
+		p, ok = w.path(Point{4, 7}, Point{4, 4})
+		if !ok {
+			t.Fatal("no path into the stronghold through the raised south gate")
+		}
+		gate := false
+		for _, q := range p {
+			if w.walled(q) {
+				t.Errorf("gate path %v crosses walled tile %v", p, q)
+			}
+			gate = gate || q == (Point{4, 6}) || q == (Point{5, 6})
+		}
+		if !gate {
+			t.Errorf("path %v did not pass through the south gate", p)
+		}
+	})
+
+	t.Run("builder walks off the tile he raised", func(t *testing.T) {
+		w := dutyWorld(t, StartingLogs)
+		tickUntil(t, w, "the first palisade tile", func() bool { return len(w.Palisade) == 1 })
+		k, p := &w.Workers[0], w.Palisade[0]
+		if k.Tile != p || !w.walled(p) {
+			t.Fatalf("worker at %v with tile %v walled=%v, want him on the walled tile %v", k.Tile, p, w.walled(p), p)
+		}
+		for _, q := range k.Path {
+			if w.walled(q) {
+				t.Fatalf("worker path %v after raising steps on walled tile %v", k.Path, q)
+			}
+		}
+		tickUntil(t, w, "the worker off the wall", func() bool { return k.Tile != p })
+		if w.walled(k.Tile) {
+			t.Errorf("worker stepped onto walled tile %v", k.Tile)
+		}
+	})
+
+	t.Run("path crossing a new tile reroutes", func(t *testing.T) {
+		m, err := Parse(openLand)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{4, 4}, Grain: StartingGrain}, rng: rand.New(rand.NewPCG(1, 0))}
+		w.Houses = []House{{Kind: Woodcutter, Tile: Point{4, 1}}}
+		w.Workers = []Worker{{Tile: Point{4, 2}, Path: []Point{{4, 3}, {4, 4}}, Carrying: Log}}
+		w.Walkers = []Walker{{Tile: Point{4, 2}, Path: []Point{{4, 3}, {4, 4}}}}
+		w.raise(Point{4, 3})
+		k, wk := &w.Workers[0], &w.Walkers[0]
+		if slices.ContainsFunc(k.Path, w.walled) {
+			t.Errorf("worker path %v still crosses the new wall", k.Path)
+		}
+		if len(wk.Path) != 0 {
+			t.Errorf("walker path %v after the wall went up, want a new goal", wk.Path)
+		}
+		tickUntil(t, w, "the carried log delivered", func() bool { return k.Carrying == Nothing })
+		if w.Stronghold.Logs != 1 {
+			t.Errorf("%d logs, want the carried log delivered", w.Stronghold.Logs)
+		}
+		for range 100 {
+			w.Tick()
+			if w.walled(k.Tile) {
+				t.Fatalf("worker entered walled tile %v", k.Tile)
+			}
+			if w.walled(wk.Tile) {
+				t.Fatalf("walker entered walled tile %v", wk.Tile)
+			}
+		}
+	})
+
+	t.Run("duty logs return when the wall cuts their path", func(t *testing.T) {
+		m, err := Parse(openLand)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{4, 4}, Grain: StartingGrain}}
+		addDuty(w, Point{4, 2})
+		w.Workers[0] = Worker{Tile: Point{4, 2}, Target: Point{3, 3}, HasTarget: true, Carrying: PalisadeLogs, Path: []Point{{4, 3}, {3, 3}}}
+		w.raise(Point{4, 3})
+		tickUntil(t, w, "the palisade logs back in stock", func() bool { return w.Workers[0].Carrying == Nothing })
+		if w.Stronghold.Logs != PalisadeCost {
+			t.Errorf("%d logs, want the %d carried logs returned", w.Stronghold.Logs, PalisadeCost)
+		}
+		if len(w.Palisade) != 1 {
+			t.Errorf("%d palisade tiles, want only the one that was raised", len(w.Palisade))
+		}
+	})
+}
+
 func TestGate(t *testing.T) {
 	t.Run("woodcutter hauls through the gate", func(t *testing.T) {
 		// The house is north of the stronghold, the gate south of it.
@@ -42,8 +161,14 @@ func TestGate(t *testing.T) {
 .........
 .........
 `, Point{4, 4})
-		if p, _ := w.path(Point{4, 0}, w.Stronghold.Tile); len(p) != 4 {
-			t.Errorf("path %v before the ring is complete, want 4 tiles straight south", p)
+		p, ok := w.path(Point{4, 0}, w.Stronghold.Tile)
+		if !ok {
+			t.Fatal("no path to the stronghold before the ring is complete")
+		}
+		for _, q := range p {
+			if w.walled(q) {
+				t.Errorf("path %v before the ring is complete crosses walled tile %v", p, q)
+			}
 		}
 		if err := w.PlaceHouse(Point{3, 0}); err != nil {
 			t.Fatal(err)
