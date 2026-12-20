@@ -44,6 +44,9 @@ func (w *World) PalisadeStatus() string {
 	return fmt.Sprintf("palisade %d/%d tiles, %d logs each", len(w.Palisade), len(w.palisadeRing()), PalisadeCost)
 }
 
+// PalisadeLeft returns how many tiles of the palisade ring do not stand yet.
+func (w *World) PalisadeLeft() int { return len(w.palisadeRing()) - len(w.Palisade) }
+
 // building reports whether k carries logs from the stronghold to the palisade
 // tile k.Target, or raises it.
 func (k Worker) building() bool { return k.Carrying == PalisadeLogs && k.HasTarget }

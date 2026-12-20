@@ -268,6 +268,38 @@ func (w *World) woodInRange(p Point) int {
 	return total
 }
 
+// DeadEnd reports whether the stronghold can never get a log again: no household
+// carries one or has wood in range, whatever its job is now, and no house that the
+// stock can pay for would have wood in range. Palisade logs on the way count as
+// stock, because a job switch returns them. A field counts as no place for a house,
+// even though it turns back to grass one day.
+func (w *World) DeadEnd() bool {
+	logs := w.Stronghold.Logs
+	for i, h := range w.Houses {
+		if w.Workers[i].Carrying == Log || w.woodInRange(h.Tile) > 0 {
+			return false
+		}
+		if w.Workers[i].Carrying == PalisadeLogs {
+			logs += PalisadeCost
+		}
+	}
+	if logs < HouseCost {
+		return true
+	}
+	need := HouseCost // as in PlaceHouse
+	if logs >= 2*HouseCost {
+		need = 1
+	}
+	for y := range w.Map.H {
+		for x := range w.Map.W {
+			if p := (Point{x, y}); w.checkFree(p) == nil && w.woodInRange(p) >= need {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // nearestTree returns the forest tile with wood nearest to k within WorkRange of
 // house h. On a tie the lowest Y, then the lowest X wins.
 func (w *World) nearestTree(k *Worker, h *House) (tree Point, ok bool) {
