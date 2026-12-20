@@ -158,11 +158,13 @@ even when the element is documented.
 
 ## Palisade
 
-- **In game**: built (STEP-13, STEP-14, STEP-24, STEP-47). A 12-tile ring around
-  the stronghold's 2×2 tiles costs 2 logs per tile and skips water tiles. Only
-  households on stronghold duty raise it (see Stronghold duty). A tile raised on
-  forest clears it to grass, and its wood is lost. The wall appears tile by tile
-  on screen. The complete ring blocks walkers except at the gate (see Gate).
+- **In game**: built (STEP-13, STEP-14, STEP-24, STEP-47, STEP-49). A 12-tile
+  ring around the stronghold's 2×2 tiles costs 2 logs per tile and skips water
+  tiles. Only households on stronghold duty raise it (see Stronghold duty). A
+  tile raised on forest clears it to grass, and its wood is lost. The wall
+  appears tile by tile on screen. Every raised tile blocks all units at once,
+  own workers included; the gate and the gaps not yet raised stay passable (see
+  Gate).
 - **Historical basis**: Piast strongholds were defended by earth-and-timber
   ramparts built from timber boxes or hooked log frames filled with earth and
   stone, with a wooden breastwork on top. A palisade alone stands for this
@@ -171,7 +173,8 @@ even when the element is documented.
   Greater Poland strongholds, with dated timbers.
 - **Invented or simplified**: a single palisade instead of an earth-and-timber
   rampart; the 12-tile ring; 2 logs per tile; trees in its way vanish at once and
-  their wood is not used; no earth or stone; it never needs a repair.
+  their wood is not used; no earth or stone; it never needs a repair; a tile
+  blocks all units at once and never opens again.
 - **Confidence**: inferred.
 
 ## Stronghold duty
@@ -202,15 +205,17 @@ even when the element is documented.
 
 ## Gate
 
-- **In game**: built (STEP-15). Once the palisade ring is complete, walkers
-  path around it and pass only through a fixed two-tile gate on the south side.
-  The gate is raised with the ring, at the same price per tile.
+- **In game**: built (STEP-15). Walkers path around the raised palisade and
+  pass only through a fixed two-tile gate on the south side. The gate is raised
+  with the ring, at the same price per tile, and is passable before and after it
+  stands.
 - **Historical basis**: strongholds were entered through one or a few gates,
   often a timber-lined passage through the rampart.
 - **Evidence**: gate passages found in excavated strongholds of the time.
 - **Invented or simplified**: the gate is always on the south side, is two
-  tiles wide and stands in line with the stronghold; it cannot be closed; the
-  palisade blocks nobody until its last tile stands.
+  tiles wide and stands in line with the stronghold; it cannot be closed; its
+  tiles never block, while every other raised palisade tile blocks all units at
+  once.
 - **Confidence**: documented.
 
 ## Granary
