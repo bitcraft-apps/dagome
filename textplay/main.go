@@ -17,15 +17,15 @@ import (
 	"github.com/bitcraft-apps/dagome/sim"
 )
 
-const help = `commands:
-  house X Y  place a house
+var help = fmt.Sprintf(`commands:
+  house X Y  build a house for %d logs
   field X Y  place a field
-  job X Y    switch the job of the house
+  job X Y    switch the job of the house: woodcutter, farmer, stronghold duty
   wait N     let N ticks pass
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
      w woodcutter house, f farmer house, d house on duty at the stronghold,
      = field
-`
+`, sim.HouseCost)
 
 var terrain = map[sim.Terrain]byte{sim.Grass: '.', sim.Forest: 'F', sim.Water: '~'}
 

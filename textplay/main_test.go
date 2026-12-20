@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -96,6 +97,17 @@ worker 6,3: carries 2 logs
 `
 	if got := screen(w); got != want {
 		t.Errorf("screen is\n%swant\n%s", got, want)
+	}
+}
+
+func TestHelp(t *testing.T) {
+	for _, want := range []string{
+		fmt.Sprintf("house for %d logs", sim.HouseCost),
+		"woodcutter, farmer, stronghold duty",
+	} {
+		if !strings.Contains(help, want) {
+			t.Errorf("want %q in\n%s", want, help)
+		}
 	}
 }
 
