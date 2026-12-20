@@ -1,10 +1,10 @@
 ---
 id: STEP-44
 title: Show the palisade progress
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-19T09:05:43Z'
-updated_date: '2026-12-20T16:24:19Z'
+updated_date: '2026-12-20T18:03:56Z'
 labels: []
 dependencies:
   - STEP-37
@@ -20,6 +20,26 @@ Nothing says how much of the palisade stands or what the rest costs. In the agen
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 TestPalisadeStatus: the text counts the palisade tiles built and needed from an empty to a full ring, also when water shortens the ring
-- [ ] #2 The game window and textplay show the same status
+- [x] #1 TestPalisadeStatus: the text counts the palisade tiles built and needed from an empty to a full ring, also when water shortens the ring
+- [x] #2 The game window and textplay show the same status
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Add PalisadeStatus to sim: tiles built, tiles needed and the logs per tile
+2. Show it under the stocks in the window and in textplay
+3. Test it from an empty to a full ring, with and without water
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+The line also names the price of one tile, because the description asks what the rest costs. The text above the stronghold moved up one tile, so that it no longer covers the ring.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The window and textplay show how many palisade tiles stand, how many the ring needs and that each costs 2 logs, from one PalisadeStatus in sim. TestPalisadeStatus covers an empty to a full ring with and without water. go vet and go test pass, and a picture drawn by the real Draw code shows the line.
+<!-- SECTION:FINAL_SUMMARY:END -->

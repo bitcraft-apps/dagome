@@ -76,6 +76,7 @@ F.......
 	}
 	const want = `logs 7
 grain 2
+palisade 2/12 tiles, 2 logs each
    00000000
    01234567
  0 F.#...=.

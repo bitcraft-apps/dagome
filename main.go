@@ -158,8 +158,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.FillRect(screen, x, y, wallSize, wallSize, fill, false)
 		vector.StrokeRect(screen, x+0.5, y+0.5, wallSize-1, wallSize-1, 1, outline, false)
 	}
-	stock := fmt.Sprintf("logs %d\ngrain %d", g.w.Stronghold.Logs, g.w.Stronghold.Grain)
-	ebitenutil.DebugPrintAt(screen, stock, int(sx), int(sy)-32)
+	stock := fmt.Sprintf("logs %d\ngrain %d\n%s", g.w.Stronghold.Logs, g.w.Stronghold.Grain, g.w.PalisadeStatus())
+	ebitenutil.DebugPrintAt(screen, stock, int(sx), int(sy)-tileSize-48) // three lines above the palisade
 	for _, f := range g.w.Fields {
 		vector.FillRect(screen, float32(f.Tile.X*tileSize), float32(f.Tile.Y*tileSize), tileSize, tileSize, fieldFill, false)
 		ebitenutil.DebugPrintAt(screen, fmt.Sprint(f.Harvests), f.Tile.X*tileSize+3, f.Tile.Y*tileSize-16)
