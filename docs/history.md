@@ -247,8 +247,11 @@ even when the element is documented.
   left; after 3 harvests it turns back to grass. A farmer works the free fields
   already placed before tilling a new one. When he wears out a field and no free
   field stands, his household tills a new one by itself on the free grass tile
-  nearest to its house, other than the tile just worn out. With no field to
-  work the farmer's house shows "no field".
+  nearest to its house, other than the tile just worn out. When a field wears
+  out the screen announces it and the tile of the new field; the help says
+  each farmer works one placed field and worn-out fields renew automatically.
+  With no field to work the farmer's house shows "no field: place a field for
+  this farmer".
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
   few years, then left to rest or go back to bush while new land was cleared,
   sometimes by burning.

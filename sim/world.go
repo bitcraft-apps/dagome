@@ -45,19 +45,21 @@ type Walker struct {
 
 // World is the map, the stronghold, the houses, the fields and everything that moves on it.
 type World struct {
-	Map        Map
-	Stronghold Stronghold
-	Houses     []House
-	Workers    []Worker // one per house, in the same order
-	Fields     []Field
-	Walkers    []Walker
-	Speed      Speed   // ticks per frame
-	Ticks      int     // ticks the world has run
-	Palisade   []Point // built palisade tiles around the stronghold
-	hold       int     // ticks the goal conditions have held
-	rng        *rand.Rand
-	ring       []Point // all palisade tiles, built or not; nil until palisadeRing computes it
-	wall       []Point // raised non-gate palisade tiles that block all units
+	Map              Map
+	Stronghold       Stronghold
+	Houses           []House
+	Workers          []Worker // one per house, in the same order
+	Fields           []Field
+	FieldNotice      string // last field renewal notice shown on screen
+	fieldNoticeUntil int    // tick when FieldNotice clears
+	Walkers          []Walker
+	Speed            Speed   // ticks per frame
+	Ticks            int     // ticks the world has run
+	Palisade         []Point // built palisade tiles around the stronghold
+	hold             int     // ticks the goal conditions have held
+	rng              *rand.Rand
+	ring             []Point // all palisade tiles, built or not; nil until palisadeRing computes it
+	wall             []Point // raised non-gate palisade tiles that block all units
 }
 
 // Generate makes a w×h map: grass with about 10% water and 20% forest in blobs.
@@ -215,6 +217,9 @@ func (w *World) Tick() {
 		w.work(&w.Workers[i], &w.Houses[i])
 	}
 	w.Ticks++
+	if w.FieldNotice != "" && w.Ticks >= w.fieldNoticeUntil {
+		w.FieldNotice = ""
+	}
 	w.updateGoal()
 }
 

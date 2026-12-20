@@ -26,6 +26,7 @@ var help = fmt.Sprintf(`commands:
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
      w woodcutter house, f farmer house, d house on duty at the stronghold,
      n house with no job, = field
+fields: each farmer works one placed field; worn-out fields renew automatically
 `, sim.HouseCost)
 
 var terrain = map[sim.Terrain]byte{sim.Grass: '.', sim.Forest: 'F', sim.Water: '~'}

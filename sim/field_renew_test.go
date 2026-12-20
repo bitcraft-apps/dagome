@@ -116,7 +116,7 @@ func TestFarmersSharePlacedFields(t *testing.T) {
 	for tick := range 4*FieldHarvests*HarvestTicks + 100*TicksPerTile {
 		w.Tick()
 		for i, h := range w.Houses {
-			if h.Stall == "no field" {
+			if h.Stall == "no field: place a field for this farmer" {
 				t.Fatalf("tick %d: house %d at %v shows no field, fields %v", tick+1, i, h.Tile, w.Fields)
 			}
 		}
@@ -214,8 +214,8 @@ func TestFarmerRenewsField(t *testing.T) {
 			}
 		}
 		tick(FieldHarvests*HarvestTicks + 100*TicksPerTile)
-		if h := w.Houses[0]; h.Stall != "no field" {
-			t.Fatalf("after wearing out the only field: stall %q, want %q", h.Stall, "no field")
+		if h := w.Houses[0]; h.Stall != "no field: place a field for this farmer" {
+			t.Fatalf("after wearing out the only field: stall %q, want %q", h.Stall, "no field: place a field for this farmer")
 		}
 		if len(w.Fields) != 0 {
 			t.Fatalf("fields %v, want none", w.Fields)

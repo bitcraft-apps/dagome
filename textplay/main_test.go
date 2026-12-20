@@ -155,10 +155,58 @@ func TestHelp(t *testing.T) {
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
 		"no job, woodcutter, farmer, stronghold duty",
 		"n house with no job",
+		"each farmer works one placed field; worn-out fields renew automatically",
 	} {
 		if !strings.Contains(help, want) {
 			t.Errorf("want %q in\n%s", want, help)
 		}
+	}
+}
+
+func TestFieldRenewalNotice(t *testing.T) {
+	w := &sim.World{
+		Map: parse(t, `
+............
+............
+............
+............
+............
+............
+............
+............
+............
+............
+............
+............
+`),
+		Stronghold: sim.Stronghold{Tile: sim.Point{X: 0, Y: 0}, Logs: 2 * sim.HouseCost},
+	}
+	worn := sim.Point{X: 6, Y: 4}
+	if err := w.PlaceHouse(sim.Point{X: 4, Y: 4}); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PlaceField(worn); err != nil {
+		t.Fatal(err)
+	}
+	if !w.SwitchJob(sim.Point{X: 4, Y: 4}) || !w.SwitchJob(sim.Point{X: 4, Y: 4}) {
+		t.Fatal("switching the house to farming failed")
+	}
+	out := run(w, "wait 10000")
+	if len(w.Fields) != 1 || w.Fields[0].Tile == worn {
+		t.Fatalf("fields %v after the wait, want one renewed field not at %v", w.Fields, worn)
+	}
+	renewed := w.Fields[0].Tile
+	for _, want := range []string{
+		fmt.Sprintf("field %d,%d wore out", worn.X, worn.Y),
+		fmt.Sprintf("new field tilled at %d,%d", renewed.X, renewed.Y),
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("screen after the wait does not show %q:\n%s", want, out)
+		}
+	}
+	out = run(w, fmt.Sprintf("wait %d", sim.FieldNoticeTicks))
+	if strings.Contains(out, "wore out") || w.FieldNotice != "" {
+		t.Errorf("screen still shows the renewal notice after %d ticks:\n%s", sim.FieldNoticeTicks, out)
 	}
 }
 
@@ -195,7 +243,7 @@ F......
 		{"house 0 1", "house 0,1: no job\n"},
 		{"house 0 2", "not enough logs: a house costs 5 logs\n"},
 		{"job 0 1", "house 0,1: woodcutter\n"},
-		{"job 0 1", "house 0,1: farmer, no field\n"},
+		{"job 0 1", "house 0,1: farmer, no field: place a field for this farmer\n"},
 		{"field 0 2", "field 0,2: harvests left 3\n"},
 		{"job 0 1", "house 0,1: duty at the stronghold, no logs\n"},
 		{"job 0 1", "house 0,1: no job\n"},
