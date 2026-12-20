@@ -19,6 +19,9 @@ const (
 // TicksPerTile is how many ticks a walker needs to move one tile.
 const TicksPerTile = 4
 
+// TicksPerSecond is how many ticks run in one real second at 1x.
+const TicksPerSecond = 60
+
 // Speed is how many ticks one frame runs. Speed only changes how many ticks
 // run per frame, so the world is the same at every speed.
 type Speed uint8
