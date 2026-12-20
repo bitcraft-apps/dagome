@@ -61,8 +61,13 @@ func (w *World) renewField(h *House, worn Point) {
 			}
 		}
 	}
-	if ok {
-		_ = w.PlaceField(best)
+	if !ok {
+		return
+	}
+	if err := w.PlaceField(best); err != nil {
+		// The scan just checked this tile, so this should not happen; show the
+		// reason instead of dropping it.
+		h.Stall = err.Error()
 	}
 }
 
