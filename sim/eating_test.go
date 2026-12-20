@@ -31,21 +31,21 @@ FFFFFFFF
 		}
 	}
 
-	tick(449)
+	tick(EatTicks - 1)
 	if got := w.Stronghold.Grain; got != 2 {
-		t.Fatalf("after 449 ticks: %d grain, want 2", got)
+		t.Fatalf("after %d ticks: %d grain, want 2", EatTicks-1, got)
 	}
 	tick(1)
 	if got := w.Stronghold.Grain; got != 1 {
-		t.Fatalf("after 450 ticks: %d grain, want 1", got)
+		t.Fatalf("after %d ticks: %d grain, want 1", EatTicks, got)
 	}
-	tick(449)
+	tick(EatTicks - 1)
 	if got := w.Stronghold.Grain; got != 1 {
-		t.Fatalf("after 899 ticks: %d grain, want 1", got)
+		t.Fatalf("after %d ticks: %d grain, want 1", 2*EatTicks-1, got)
 	}
 	tick(1)
 	if got := w.Stronghold.Grain; got != 0 {
-		t.Fatalf("after 900 ticks: %d grain, want 0", got)
+		t.Fatalf("after %d ticks: %d grain, want 0", 2*EatTicks, got)
 	}
 	if h := w.Houses[0]; h.hungry || h.Stall == "no grain" {
 		t.Fatalf("after the second meal: hungry %v, stall %q; want fed", h.hungry, h.Stall)
@@ -63,15 +63,7 @@ FFFFFFFF
 	}
 
 	// A hungry woodcutter household finishes a load already on the way, then stops working.
-	for range 1000 {
-		if w.Workers[0].Carrying == Nothing {
-			break
-		}
-		w.Tick()
-	}
-	if w.Workers[0].Carrying != Nothing {
-		t.Fatalf("hungry woodcutter still carries %v after 1000 ticks", w.Workers[0].Carrying)
-	}
+	tickUntil(t, w, "the hungry woodcutter to put down his load", func() bool { return w.Workers[0].Carrying == Nothing })
 	frozen := w.Workers[0]
 	beforeWood := totalWood(m)
 	tick(100)
@@ -148,25 +140,12 @@ FFFFFFFFFF
 		t.Fatalf("second house: kind %v, stall %q; want a hungry woodcutter", w.Houses[1].Kind, w.Houses[1].Stall)
 	}
 
-	for range 3000 {
-		w.Tick()
-		if !w.Houses[1].hungry {
-			break
-		}
-	}
-	if w.Houses[1].hungry {
-		t.Fatal("the woodcutter household never ate after the other household switched to farming")
-	}
+	tickUntil(t, w, "the woodcutter household to eat after the other switched to farming", func() bool { return !w.Houses[1].hungry })
 	if h := w.Houses[1]; h.Stall == "no grain" {
 		t.Fatalf("woodcutter stalled with %q after eating", h.Stall)
 	}
 	beforeWood := totalWood(w.Map)
-	for range 500 {
-		w.Tick()
-	}
-	if totalWood(w.Map) >= beforeWood {
-		t.Error("the woodcutter household did not chop wood again after eating")
-	}
+	tickUntil(t, w, "the woodcutter household to chop wood again after eating", func() bool { return totalWood(w.Map) < beforeWood })
 }
 
 func TestOneFarmerFeedsThree(t *testing.T) {
@@ -233,9 +212,9 @@ func TestHungryFarmerSwitchedToWoodcutterDeliversGrain(t *testing.T) {
 	if !w.SwitchJob(house) || !w.SwitchJob(house) {
 		t.Fatal("switching the house to farming failed")
 	}
-	for range 2000 {
+	for range 2 * EatTicks {
 		w.Tick()
-		if w.Workers[0].Carrying == Grain {
+		if w.Workers[0].Carrying == Grain && w.Houses[0].hungry {
 			break
 		}
 	}
@@ -249,7 +228,7 @@ func TestHungryFarmerSwitchedToWoodcutterDeliversGrain(t *testing.T) {
 	if k := w.Workers[0]; k.Carrying != Grain {
 		t.Fatalf("after the switch: carrying %v, want the grain still carried", k.Carrying)
 	}
-	for range 100 {
+	for range 10 * TicksPerTile {
 		w.Tick()
 	}
 	if w.Stronghold.Grain == 0 {

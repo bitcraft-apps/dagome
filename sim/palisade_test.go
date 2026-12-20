@@ -62,9 +62,7 @@ func TestPalisade(t *testing.T) {
 		w.Stronghold.Logs = len(want)*PalisadeCost + HouseCost
 		w.Stronghold.Grain = StartingGrain
 		addDuty(w, Point{5, 6})
-		for range 2000 {
-			w.Tick()
-		}
+		tickUntil(t, w, "the water ring of palisade", func() bool { return len(w.Palisade) == len(want) })
 		if !slices.Equal(w.Palisade, want) || w.Stronghold.Logs != HouseCost {
 			t.Fatalf("water ring: palisade %v and %d logs, want %v and %d logs",
 				w.Palisade, w.Stronghold.Logs, want, HouseCost)

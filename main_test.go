@@ -52,11 +52,11 @@ func TestControls(t *testing.T) {
 
 func TestPlay(t *testing.T) {
 	g := &game{w: sim.NewWorld(1)}
-	if err := g.play(strings.NewReader("house 34 35\njob 34 35\nwait 1500\nhouse 35 35\njob 35 35\njob 35 35\njob 35 35\nwait 3000\n")); err != nil {
+	if err := g.play(strings.NewReader("house 34 35\njob 34 35\nwait 5000\nhouse 35 35\njob 35 35\njob 35 35\nfield 33 35\nhouse 33 34\njob 33 34\njob 33 34\njob 33 34\nwait 80000\n")); err != nil {
 		t.Fatal(err)
 	}
-	if got := g.w.PalisadeStatus(); !strings.HasPrefix(got, "palisade 12/12 ") || g.w.Stronghold.Logs != 11 {
-		t.Errorf("%s and %d logs, want the full ring and 11 logs", got, g.w.Stronghold.Logs)
+	if got := g.w.PalisadeStatus(); !strings.HasPrefix(got, "palisade 12/12 ") || g.w.Stronghold.Logs != 22 {
+		t.Errorf("%s and %d logs, want the full ring and 22 logs", got, g.w.Stronghold.Logs)
 	}
 	if err := g.play(strings.NewReader("house 99 99\n")); err != nil || g.msgLeft == 0 {
 		t.Errorf("a refused house gives error %v and message %q for %d frames, want only a message", err, g.msg, g.msgLeft)

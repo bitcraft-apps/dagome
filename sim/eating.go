@@ -1,7 +1,7 @@
 package sim
 
 // EatTicks is how often a household eats one grain from the stronghold granary.
-const EatTicks = 450
+const EatTicks = 2000
 
 // feed advances every household's eating timer. A household with grain in the
 // granary takes one grain when its meal is due. A household that finds none

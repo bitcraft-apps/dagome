@@ -109,7 +109,7 @@ func (w *World) SwitchJob(p Point) bool {
 }
 
 // ChopTicks is how many ticks a woodcutter needs to chop one wood.
-const ChopTicks = 60
+const ChopTicks = 480
 
 // WorkRange is how far (Manhattan) from his house a woodcutter goes to chop.
 const WorkRange = 6

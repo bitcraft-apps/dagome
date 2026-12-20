@@ -17,7 +17,8 @@ func TestNewWorldHasNoWalkers(t *testing.T) {
 func TestWalkersReachGoals(t *testing.T) {
 	w := NewWorld(seed)
 	w.AddStressWalkers()
-	for range 600 {
+	// 150 tiles of walking, the same distance the old 600-tick run covered.
+	for range 150 * TicksPerTile {
 		w.Tick()
 	}
 	for i, wk := range w.Walkers {
@@ -25,7 +26,7 @@ func TestWalkersReachGoals(t *testing.T) {
 			t.Errorf("walker %d stands on %v, which is not walkable", i, wk.Tile)
 		}
 		if wk.Goals == 0 {
-			t.Errorf("walker %d reached no goal in 600 ticks", i)
+			t.Errorf("walker %d reached no goal in %d ticks", i, 150*TicksPerTile)
 		}
 	}
 }
@@ -34,7 +35,7 @@ func TestSameSeedSamePositions(t *testing.T) {
 	tiles := func() []Point {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		for range 600 {
+		for range 150 * TicksPerTile {
 			w.Tick()
 		}
 		var ps []Point
@@ -53,15 +54,13 @@ func TestSpeed(t *testing.T) {
 	run := func(frames int, s Speed) *World {
 		w := NewWorld(seed)
 		w.AddStressWalkers()
-		for y := 0; y < w.Map.H && len(w.Houses) < 2; y++ {
-			for x := 0; x < w.Map.W && len(w.Houses) < 2; x++ {
-				_ = w.PlaceHouse(Point{x, y})
-			}
+		w.Stronghold.Logs = 2*HouseCost + StartingLogs // place both houses without the wood refusal
+		for _, p := range []Point{{34, 35}, {35, 35}} {
+			_ = w.PlaceHouse(p)
 		}
 		for range 3 { // the first household to stronghold duty
 			w.SwitchJob(w.Houses[0].Tile)
 		}
-		w.Stronghold.Logs = StartingLogs // the houses took them, and the palisade needs some
 		w.Speed = s
 		for range frames {
 			w.Frame()
@@ -85,7 +84,8 @@ func TestSpeed(t *testing.T) {
 	}
 
 	t.Run("same world at every speed", func(t *testing.T) {
-		slow, fast := run(600, Speed1x), run(150, Speed4x)
+		const runTicks = 3 * PalisadeTicks
+		slow, fast := run(runTicks, Speed1x), run(runTicks/4, Speed4x)
 		if len(slow.Houses) != 2 {
 			t.Fatalf("%d houses, want 2", len(slow.Houses))
 		}

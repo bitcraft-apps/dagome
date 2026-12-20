@@ -51,17 +51,17 @@ func TestIdleHouseEats(t *testing.T) {
 			w.Tick()
 		}
 	}
-	tick(449)
+	tick(EatTicks - 1)
 	if got := w.Stronghold.Grain; got != 2 {
-		t.Fatalf("after 449 ticks: %d grain, want 2", got)
+		t.Fatalf("after %d ticks: %d grain, want 2", EatTicks-1, got)
 	}
 	tick(1)
 	if got := w.Stronghold.Grain; got != 1 {
-		t.Fatalf("after 450 ticks: %d grain, want 1", got)
+		t.Fatalf("after %d ticks: %d grain, want 1", EatTicks, got)
 	}
 	tick(EatTicks)
 	if got := w.Stronghold.Grain; got != 0 {
-		t.Fatalf("after 900 ticks: %d grain, want 0", got)
+		t.Fatalf("after %d ticks: %d grain, want 0", 2*EatTicks, got)
 	}
 	if h := w.Houses[0]; h.hungry || h.Stall != "no job" {
 		t.Fatalf("after eating: hungry %v, stall %q; want fed and no job", h.hungry, h.Stall)

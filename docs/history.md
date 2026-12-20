@@ -76,10 +76,10 @@ even when the element is documented.
   from no job to woodcutter to farmer to stronghold duty and back to no job. One
   worker cuts the nearby forest (see Woods) or works a field (see Field) and hauls
   each load to the stronghold, or raises the palisade (see Stronghold duty). Each
-  household eats 1 grain from the stronghold granary every 450 ticks, idle ones
-  too; a household with no grain shows "no grain" and stops working unless it is
-  a farmer household, which keeps working (see Eating). A house whose trees run
-  out later still stalls with "no trees".
+  household eats 1 grain from the stronghold granary every 2000 ticks (about
+  33 s), idle ones too; a household with no grain shows "no grain" and stops
+  working unless it is a farmer household, which keeps working (see Eating). A
+  house whose trees run out later still stalls with "no trees".
 - **Historical basis**: most people lived in open, unfortified settlements
   around the strongholds, in small log houses or partly sunken huts with a
   hearth or a clay or stone oven. A household lived, farmed and gathered wood
@@ -97,7 +97,7 @@ even when the element is documented.
   reachable wood in range than its price while no household has that
   much wood in range, and its end at 10 logs in stock, which have no historical
   source and only prevent a dead end; counting wood shared with another house in
-  full; one tile per building;
+  full; one tile per building; one person walks one tile in 90 ticks (1.5 s);
   the logs are hauled to the stronghold instead of being kept at the house; the
   house has no yard, farm or other buildings; the household burns no wood,
   although a real one needed fuel to cook all year and to heat in the cold;
@@ -109,8 +109,8 @@ even when the element is documented.
 
 - **In game**: built (STEP-5, STEP-6, STEP-7). Among the forest tiles with
   wood within 6 tiles (Manhattan) of his house, the woodcutter walks to the
-  one nearest to himself, chops for 60 ticks, carries one log to the stronghold
-  and starts again. With no forest he can reach in range, the house shows
+  one nearest to himself, chops for 480 ticks (8 s), carries one log to the
+  stronghold and starts again. With no forest he can reach in range, the house shows
   "no trees".
 - **Historical basis**: people felled and gathered wood in the woods near their
   settlement for building, fencing and fuel. Felling with iron axes is well
@@ -119,7 +119,7 @@ even when the element is documented.
   graves; the huge amount of timber in stronghold ramparts and houses shows
   felling on a large scale.
 - **Invented or simplified**: woodcutting as the full-time job of one person;
-  the 6-tile range; 60 ticks per log; one log per trip; free use of any forest
+  the 6-tile range; 480 ticks (8 s) per log; one log per trip; free use of any forest
   (later sources show the ruler's rights over forests, but not how they worked
   in the 10th century).
 - **Confidence**: inferred.
@@ -181,11 +181,11 @@ even when the element is documented.
 
 - **In game**: built (STEP-47). The player gives a household stronghold duty as its
   job. Its worker takes 2 logs from the stronghold, carries them to the next tile of
-  the palisade ring and raises it in 60 ticks, then starts again. He takes logs only
-  if 5 logs, the price of a house, stay in the stronghold; otherwise the house shows
-  "no logs". With every tile raised or in the hands of another household it shows
-  "no wall to build". When the household gets another job, he first brings the logs
-  he carries back to the stronghold.
+  the palisade ring and raises it in 600 ticks (10 s), then starts again. He
+  takes logs only if 5 logs, the price of a house, stay in the stronghold;
+  otherwise the house shows "no logs". With every tile raised or in the hands of
+  another household it shows "no wall to build". When the household gets another
+  job, he first brings the logs he carries back to the stronghold.
 - **Historical basis**: people had to build and repair strongholds for the ruler.
   It was a duty beside their own farming, not a craft. K. Modzelewski derives it
   from the common defence works of the tribes, which the Piast state took over on a
@@ -199,8 +199,9 @@ even when the element is documented.
   built them.
 - **Invented or simplified**: one household does the work of many, while people were
   called up from a wide area; the duty is a full-time job that lasts until the player
-  changes it; 2 logs per trip; 60 ticks per tile; the 5 logs it leaves in the
-  stronghold; timber comes from the shared stock; only building, no repairs.
+  changes it; 2 logs per trip; 600 ticks (10 s) per tile; the 5 logs it leaves
+  in the stronghold; timber comes from the shared stock; only building, no
+  repairs.
 - **Confidence**: inferred.
 
 ## Gate
@@ -222,8 +223,8 @@ even when the element is documented.
 
 - **In game**: built (STEP-17, STEP-18). The stronghold holds the grain stock and
   shows it on screen, starting with 10 grain. Farmer households carry every
-  harvest to it, and every household eats 1 grain from it every 450 ticks (see
-  Eating).
+  harvest to it, and every household eats 1 grain from it every 2000 ticks
+  (about 33 s; see Eating).
 - **Historical basis**: grain was stored in pits and in timber storehouses.
   Settlements probably owed the ruler's strongholds dues in kind.
 - **Evidence**: storage pits and finds of burnt grain at settlements and
@@ -240,8 +241,8 @@ even when the element is documented.
 - **In game**: built (STEP-17, STEP-31, STEP-34). The player places a field
   with a right click on any free grass tile outside the stronghold and its
   palisade ring, at no cost. A field has one farmer at a time. The farmer of a
-  household works the nearest free field to his house for 600 ticks per harvest
-  and carries each harvest to the stronghold; a field becomes free when its
+  household works the nearest free field to his house for 1800 ticks (30 s) per
+  harvest and carries each harvest to the stronghold; a field becomes free when its
   household gets another job. The number over the field is the harvests
   left; after 3 harvests it turns back to grass. A farmer works the free fields
   already placed before tilling a new one. When he wears out a field and no free
@@ -254,8 +255,8 @@ even when the element is documented.
 - **Evidence**: ard parts and iron ard shares found in settlements;
   palaeobotanical studies of crops and weeds; the shifting, extensive farming of
   the early Middle Ages in the region.
-- **Invented or simplified**: exactly 3 harvests; 600 ticks of work and 5 grain
-  per harvest; one tile per field; a free field with no seed grain or draught
+- **Invented or simplified**: exactly 3 harvests; 1800 ticks (30 s) of work and 5
+  grain per harvest; one tile per field; a free field with no seed grain or draught
   animals; a farmer works it at any distance from the house; one farmer per field
   at a time, so other farmers go to the next nearest free field or stall; fields
   placed on grass, not cleared from forest; no seasons; no fallow cycle and no
@@ -267,8 +268,8 @@ even when the element is documented.
 
 - **In game**: built (STEP-17, STEP-18). Grain is the ware a field yields and
   the food every household eats. A farmer carries one harvest, 5 grain, per trip
-  to the stronghold granary, and every household takes 1 grain from it every 450
-  ticks (see Eating).
+  to the stronghold granary, and every household takes 1 grain from it every
+  2000 ticks (about 33 s; see Eating).
 - **Historical basis**: the main crops were millet, wheat, rye and barley, with
   oats; rye grew in importance during the period.
 - **Evidence**: charred grain and seeds from settlement and stronghold
@@ -280,17 +281,18 @@ even when the element is documented.
 ## Eating
 
 - **In game**: built (STEP-18, STEP-47, STEP-53). Every household takes 1 grain
-  from the stronghold granary every 450 ticks, including one with no job. With no
-  grain a household shows "no grain" and stops working until it can eat again,
-  unless it is a farmer household, which keeps working. The stronghold starts with
-  10 grain, so the first households can eat until the first harvest.
+  from the stronghold granary every 2000 ticks (about 33 s), including one with
+  no job. With no grain a household shows "no grain" and stops working until it
+  can eat again, unless it is a farmer household, which keeps working. The
+  stronghold starts with 10 grain, so the first households can eat until the
+  first harvest.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
   the diet, with meat, fish, milk and gathered food on the side.
 - **Evidence**: plant remains and animal bones from settlements; studies of the
   diet from skeletons in 10th-century cemeteries.
 - **Invented or simplified**: households eat only grain; they eat from the
-  shared granary; the 450 ticks and the 1-grain portion; the 10 grain at the
-  start; an idle household still eats and shows "no grain" when hungry; any other
+  shared granary; the 2000 ticks (about 33 s) and the 1-grain portion; the 10 grain
+  at the start; an idle household still eats and shows "no grain" when hungry; any other
   hungry household stops at once, while a hungry farmer household works on at full
   speed, so that the player can always end a shortage.
 - **Confidence**: inferred.
