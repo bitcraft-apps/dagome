@@ -12,7 +12,7 @@ import (
 const PalisadeCost = 2
 
 // PalisadeTicks is how many ticks one palisade tile takes to raise.
-const PalisadeTicks = 60
+const PalisadeTicks = 600
 
 // palisadeRing returns the land tiles one step around the stronghold s, row by row.
 func palisadeRing(m Map, s Stronghold) []Point {

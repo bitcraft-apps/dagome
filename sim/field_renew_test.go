@@ -41,7 +41,8 @@ func TestFarmerUsesPlacedFields(t *testing.T) {
 	}
 
 	workedNear, workedFar, placedGone, renewed := false, false, false, false
-	for tick := range 20000 {
+	const runTicks = 4*FieldHarvests*HarvestTicks + 100*TicksPerTile
+	for tick := range runTicks {
 		w.Tick()
 		farStands := slices.ContainsFunc(w.Fields, func(f Field) bool { return f.Tile == far })
 		placedStands := false
@@ -112,7 +113,7 @@ func TestFarmersSharePlacedFields(t *testing.T) {
 		}
 	}
 
-	for tick := range 20000 {
+	for tick := range 4*FieldHarvests*HarvestTicks + 100*TicksPerTile {
 		w.Tick()
 		for i, h := range w.Houses {
 			if h.Stall == "no field" {
@@ -155,9 +156,10 @@ func TestFarmerRenewsField(t *testing.T) {
 		}
 
 		const minRenewals = 8
+		const runTicks = 3 * minRenewals * FieldHarvests * HarvestTicks
 		renewals, harvests := 0, 0
 		prevTile, prevHarvests := w.Fields[0].Tile, w.Fields[0].Harvests
-		for range 20000 {
+		for range runTicks {
 			w.Tick()
 			if len(w.Fields) != 1 {
 				t.Fatalf("%d fields, want 1: %v", len(w.Fields), w.Fields)
@@ -175,13 +177,13 @@ func TestFarmerRenewsField(t *testing.T) {
 			prevTile, prevHarvests = f.Tile, f.Harvests
 		}
 		if renewals < minRenewals {
-			t.Errorf("%d renewals in 20000 ticks, want at least %d", renewals, minRenewals)
+			t.Errorf("%d renewals in %d ticks, want at least %d", renewals, runTicks, minRenewals)
 		}
 		if harvests < minRenewals*FieldHarvests {
-			t.Errorf("%d harvests in 20000 ticks, want at least %d", harvests, minRenewals*FieldHarvests)
+			t.Errorf("%d harvests in %d ticks, want at least %d", harvests, runTicks, minRenewals*FieldHarvests)
 		}
 		if w.Stronghold.Grain < HarvestGrain*minRenewals {
-			t.Errorf("%d grain in 20000 ticks, want at least %d", w.Stronghold.Grain, HarvestGrain*minRenewals)
+			t.Errorf("%d grain in %d ticks, want at least %d", w.Stronghold.Grain, runTicks, HarvestGrain*minRenewals)
 		}
 	})
 
@@ -223,13 +225,14 @@ func TestFarmerRenewsField(t *testing.T) {
 			t.Fatalf("placing a field again: %v", err)
 		}
 		grain := w.Stronghold.Grain
-		tick(HarvestTicks + 20*TicksPerTile)
+		const settleTicks = HarvestTicks + 20*TicksPerTile
+		tick(settleTicks)
 		if h, k := w.Houses[0], w.Workers[0]; h.Stall != "" || k.Target != field {
 			t.Errorf("stall %q, target %v; want the farmer working %v", h.Stall, k.Target, field)
 		}
-		// The one household eats at most twice in 680 ticks.
-		if w.Stronghold.Grain < grain+HarvestGrain-2 || w.Stronghold.Grain > grain+HarvestGrain {
-			t.Errorf("%d grain, want between %d and %d after the harvest and meals", w.Stronghold.Grain, grain+HarvestGrain-2, grain+HarvestGrain)
+		maxMeals := (settleTicks + EatTicks - 1) / EatTicks
+		if w.Stronghold.Grain < grain+HarvestGrain-maxMeals || w.Stronghold.Grain > grain+HarvestGrain {
+			t.Errorf("%d grain, want between %d and %d after the harvest and meals", w.Stronghold.Grain, grain+HarvestGrain-maxMeals, grain+HarvestGrain)
 		}
 	})
 

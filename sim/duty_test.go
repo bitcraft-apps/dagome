@@ -36,16 +36,16 @@ func dutyWorld(t *testing.T, logs int) *World {
 	return w
 }
 
-// tickUntil runs w until done reports true and fails the test after 2000 ticks.
+// tickUntil runs w until done reports true and fails the test after 100000 ticks.
 func tickUntil(t *testing.T, w *World, what string, done func() bool) {
 	t.Helper()
-	for range 2000 {
+	for range 100000 {
 		if done() {
 			return
 		}
 		w.Tick()
 	}
-	t.Fatalf("after 2000 ticks: not %s", what)
+	t.Fatalf("after 100000 ticks: not %s", what)
 }
 
 // allLogs returns the logs of w in stock, in the workers' hands and in the palisade.
@@ -83,7 +83,7 @@ func TestStrongholdDuty(t *testing.T) {
 		for i := range w.Houses {
 			w.Houses[i].Kind = Duty
 		}
-		for range 3000 {
+		for range 4 * ringTiles * (PalisadeTicks + 4*TicksPerTile) {
 			tiles := len(w.Palisade)
 			before := slices.Clone(w.Workers)
 			w.Tick()
@@ -120,7 +120,7 @@ func TestDutyKeepsHousePrice(t *testing.T) {
 	h := &w.Houses[0]
 	wait := func() {
 		t.Helper()
-		for range 1000 {
+		for range PalisadeTicks + 10*TicksPerTile {
 			w.Tick()
 			if w.Stronghold.Logs < HouseCost {
 				t.Fatalf("%d logs, want at least %d", w.Stronghold.Logs, HouseCost)
@@ -174,9 +174,7 @@ func TestHungryDuty(t *testing.T) {
 	w.Stronghold.Grain = 0
 	h, k := &w.Houses[0], &w.Workers[0]
 	tickUntil(t, w, "hungry", func() bool { return h.hungry })
-	for range 100 {
-		w.Tick() // a load on the way still gets to its tile
-	}
+	tickUntil(t, w, "a load on the way at its tile", func() bool { return k.Carrying == Nothing || len(k.Path) == 0 })
 	tiles, work, at := len(w.Palisade), k.Work, k.Tile
 	for range 500 {
 		w.Tick()
@@ -186,7 +184,7 @@ func TestHungryDuty(t *testing.T) {
 			h.Stall, len(w.Palisade), k.Work, k.Tile, "no grain", tiles, work, at)
 	}
 	w.Stronghold.Grain = 1
-	for range 200 {
+	for range PalisadeTicks + 10*TicksPerTile {
 		w.Tick()
 	}
 	if h.Stall != "" || len(w.Palisade) <= tiles {

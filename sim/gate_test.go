@@ -181,7 +181,7 @@ func TestGate(t *testing.T) {
 		// The ring surrounds the stronghold, so a log that gets there without
 		// a step on the wall came through the gate.
 		deliveries := 0
-		for i := range 1000 {
+		for i := range 6 * (ChopTicks + 20*TicksPerTile) {
 			carrying := k.Carrying == Log
 			w.Tick()
 			if carrying && k.Carrying == Nothing {
@@ -193,7 +193,7 @@ func TestGate(t *testing.T) {
 			if onWall(w, k.Tile) {
 				t.Fatalf("woodcutter on wall tile %v", k.Tile)
 			}
-			if i == 100 && deliveries != 1 {
+			if i == 20*TicksPerTile && deliveries != 1 {
 				t.Errorf("%d logs delivered after closing, want the 1 he carried", deliveries)
 			}
 		}

@@ -36,7 +36,7 @@ const (
 var players = []player{
 	{name: "sensible", wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer, duty}},
 	{name: "late", start: 5000, wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer, duty}},
-	{name: "woodcutters", wood: 50, jobs: []sim.HouseKind{cutter, cutter, cutter}, ringFirst: true},
+	{name: "woodcutters", wood: 50, jobs: []sim.HouseKind{cutter, cutter, farmer}, ringFirst: true},
 	{name: "fast", jobs: []sim.HouseKind{cutter, cutter, farmer, cutter, cutter, farmer, cutter, duty}},
 }
 

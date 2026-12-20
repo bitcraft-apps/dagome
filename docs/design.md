@@ -128,7 +128,7 @@ players are:
 
 - **sensible** builds near trees, then gives out a farmer and stronghold duty
 - **late** plays the same, but waits 5000 ticks before the first house
-- **woodcutters** builds only woodcutters until he can pay for the whole ring
+- **woodcutters** builds two woodcutters and a farmer, then waits until he can pay for the whole ring before giving out stronghold duty
 - **fast** builds as fast as the stock allows and ignores the trees
 
 The scenario has no goal in the game yet, so the report measures the palisade ring:

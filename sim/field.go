@@ -6,7 +6,7 @@ import "slices"
 const FieldHarvests = 3
 
 // HarvestTicks is how many ticks a farmer works a field for one harvest.
-const HarvestTicks = 600
+const HarvestTicks = 1800
 
 // HarvestGrain is how much grain one harvest brings to the stronghold.
 const HarvestGrain = 5

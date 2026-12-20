@@ -17,7 +17,7 @@ const (
 )
 
 // TicksPerTile is how many ticks a walker needs to move one tile.
-const TicksPerTile = 4
+const TicksPerTile = 90
 
 // TicksPerSecond is how many ticks run in one real second at 1x.
 const TicksPerSecond = 60

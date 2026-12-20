@@ -18,7 +18,7 @@ func parse(t *testing.T, s string) sim.Map {
 }
 
 func TestTextPlay(t *testing.T) {
-	const commands = "house 28 28\njob 28 28\nwait 400\n"
+	const commands = "house 28 28\njob 28 28\nwait 5000\n"
 	texts := [2]string{}
 	for i := range texts {
 		var out strings.Builder
@@ -35,7 +35,7 @@ func TestTextPlay(t *testing.T) {
 	if !ok {
 		t.Fatalf("the text does not repeat the commands:\n%s", texts[0])
 	}
-	cutter, waited, ok := strings.Cut(rest, "\n> wait 400\n")
+	cutter, waited, ok := strings.Cut(rest, "\n> wait 5000\n")
 	if !ok {
 		t.Fatalf("the text does not repeat the commands:\n%s", texts[0])
 	}

@@ -236,12 +236,7 @@ F..........
 		t.Fatalf("placing a house near trees: %v", err)
 	}
 	w.SwitchJob(near)
-	for range 1000 {
-		w.Tick()
-	}
-	if w.Stronghold.Logs != TreeWood {
-		t.Errorf("stronghold has %d logs, want the %d from the forest tile", w.Stronghold.Logs, TreeWood)
-	}
+	tickUntil(t, w, "all the wood from the forest tile", func() bool { return w.Stronghold.Logs == TreeWood })
 }
 
 func TestFarmhouseOnOpenLand(t *testing.T) {
@@ -323,7 +318,11 @@ F.......
 	}
 
 	const trip = 4*TicksPerTile + ChopTicks + 4*TicksPerTile // walk there, chop once, walk to the stronghold
-	tick(trip)
+	tick(trip - 1)
+	if w.Stronghold.Logs != 0 || k.Carrying != Log {
+		t.Fatalf("after %d ticks: %d logs and carrying %v; want the first log still on the way", trip-1, w.Stronghold.Logs, k.Carrying)
+	}
+	tick(1)
 	if got := m.Wood[near.Y*m.W+near.X]; got != TreeWood-1 {
 		t.Errorf("wood on %v = %d, want %d", near, got, TreeWood-1)
 	}
@@ -366,12 +365,7 @@ F.......
 		}
 		w.SwitchJob(house)
 		left := w.Stronghold.Logs
-		for range 1000 {
-			w.Tick()
-		}
-		if w.Stronghold.Logs <= left {
-			t.Errorf("stronghold has %d logs after 1000 ticks, want more than %d", w.Stronghold.Logs, left)
-		}
+		tickUntil(t, w, "the woodcutter to bring a log", func() bool { return w.Stronghold.Logs > left })
 	})
 }
 
@@ -423,7 +417,7 @@ func TestWoodcutterRange(t *testing.T) {
 	}
 	w.SwitchJob(house)
 	k, h := &w.Workers[0], &w.Houses[0]
-	for range 1000 {
+	for range TreeWood * (ChopTicks + 10*TicksPerTile) {
 		w.Tick()
 	}
 	if k.HasTarget || k.Tile != house || h.Stall != "no trees" {

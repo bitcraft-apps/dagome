@@ -115,7 +115,7 @@ func TestDeadEndNamesPlayerSeedAndLastLog(t *testing.T) {
 		}
 	}
 	p := player{name: "stuck"}
-	r := p.play(newWorld(), 1000)
+	r := p.play(newWorld(), 10*sim.TicksPerTile+sim.ChopTicks)
 	if !r.deadEnd {
 		t.Fatal("want a dead end")
 	}
