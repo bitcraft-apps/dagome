@@ -39,6 +39,8 @@ A Dagome step, on top of that guide:
 - has an imperative title, without a `STEP-` prefix and without a trailing period
 - names its headless test as acceptance criterion #1: `TestName: <observable assertion>`;
   a tooling step names the check that proves it, such as a CI run or a command
+- for a behaviour change, words criterion #1 so that its test fails on the current code;
+  name the starting stock or state when the result depends on it
 - depends on the previous step only when it builds on it
 - carries no assignee, labels, priority or due date unless the user gives them
 

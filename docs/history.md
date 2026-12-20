@@ -6,7 +6,8 @@ This file holds one section for every game element, built or queued, and says
 what is documented, what is inferred and what is invented.
 
 Every pull request that adds or changes a game element updates its section in
-the same commit.
+the same commit. One that removes an element deletes its section, and the
+sections it touched name what is now missing as a simplification.
 
 Each section has these fields:
 
