@@ -38,6 +38,30 @@ scope only when a playtest shows that the MVP has too few interesting choices.
 
 Bug fixes, refactors and tools are not features, so the scope does not limit them.
 
+## Controls and HUD
+
+The owner chose this on 2026-12-20. It replaces the debug text in the window and
+is in the MVP scope, but no HUD task starts before the playtest of milestone 1 is
+recorded. The order is: playtest, plain HUD, pixel art.
+
+- **Model:** Warcraft 2. A fixed panel at the side of the map holds the stocks, the
+  speed and the buttons. It covers no map tile. Windows that open on the map, as in
+  Settlers 2, were rejected because they hide the economy the player watches.
+- **Build:** click a button such as House, then click the map. Right click or Esc
+  cancels.
+- **Selected house:** a click on a house shows its job and why it is stuck, with a
+  button for each job.
+- **First version:** only what the rules already allow, drawn as plain shapes.
+- **Not in the first version:** destroying a house is a new rule and needs its own
+  design review. The playtest shows if it is missed. A build queue makes no sense
+  while a house stands as soon as it is paid for.
+- **Art:** pixel art in a Piast style, for example carved wood, linen and iron, only
+  when the game is fun.
+- **Library:** try `ebitenui` before writing our own buttons.
+
+Until then, add debug text only when the playtest needs it. STEP-44 is the last one
+planned.
+
 ## Design rules
 
 Each rule ends with its source (see Sources) or with *Dagome*, which marks our
