@@ -108,13 +108,15 @@ even when the element is documented.
 
 ## Woods
 
-- **In game**: built (STEP-5, STEP-6, STEP-7, STEP-66, STEP-70, STEP-71, STEP-85). Among the forest tiles with
+- **In game**: built (STEP-5, STEP-6, STEP-7, STEP-66, STEP-70, STEP-71, STEP-81, STEP-85). Among the forest tiles with
   wood within 6 tiles (Manhattan) of his house, the woodcutter walks to the
-  one nearest to himself, chops for 480 ticks (8 s), carries one log to the
-  stronghold and starts again. So after each delivery he goes to the one nearest
-  the stronghold, and his house says so when selected. Selecting a woodcutter
-  shows the wood left within the 6-tile range. With no forest he can reach
-  in range, the house gets a "!" and, when selected, says "no trees within 6 tiles".
+  one nearest to himself; a chop takes 480 ticks (8 s), and he carries one log
+  to the stronghold and starts again. So after each delivery he goes to the one
+  nearest the stronghold, and his house says so when selected. A selected
+  woodcutter also shows his current activity: "walking to wood", "chopping" or
+  "carrying a log", and the wood left within the 6-tile range. With no forest he
+  can reach in range, the house gets a "!" and, when selected, says "no trees
+  within 6 tiles".
 - **Historical basis**: people felled and gathered wood in the woods near their
   settlement for building, fencing and fuel. Felling with iron axes is well
   attested.
@@ -122,7 +124,7 @@ even when the element is documented.
   graves; the huge amount of timber in stronghold ramparts and houses shows
   felling on a large scale.
 - **Invented or simplified**: woodcutting as the full-time job of one person;
-  the 6-tile range; 480 ticks (8 s) per log; one log per trip; free use of any forest
+  the 6-tile range; a chop takes 480 ticks (8 s); one log per trip; free use of any forest
   (later sources show the ruler's rights over forests, but not how they worked
   in the 10th century).
 - **Confidence**: inferred.
