@@ -90,7 +90,8 @@ F.......
 grain 2
 palisade 2/12 tiles, 2 logs each
 tick 0
-goal: households fed 6 (need %d), hold 0/%d ticks
+goal: households fed 6 (need %d)
+hold 0/%d ticks
 the hold waits for the full palisade
    00000000
    01234567
