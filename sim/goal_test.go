@@ -89,6 +89,31 @@ func TestScenarioGoal(t *testing.T) {
 	}
 }
 
+func TestGoalStatus(t *testing.T) {
+	w := goalWorld(t)
+	w.Tick()
+	status := w.Status()
+	var fedLine, holdLine string
+	for _, line := range strings.Split(status, "\n") {
+		if strings.HasPrefix(line, "goal: households fed ") {
+			fedLine = line
+		}
+		if strings.HasPrefix(line, "hold ") {
+			holdLine = line
+		}
+	}
+	want := fmt.Sprintf("hold %d/%d ticks", 1, GoalHoldTicks)
+	if holdLine != want {
+		t.Errorf("hold line is %q, want %q in the status:\n%s", holdLine, want, status)
+	}
+	if fedLine == "" {
+		t.Errorf("no fed households line in the status:\n%s", status)
+	}
+	if strings.Contains(fedLine, "hold ") {
+		t.Errorf("fed line %q contains the hold\n%s", fedLine, status)
+	}
+}
+
 func TestGoalLineWaitsForRing(t *testing.T) {
 	w := goalWorld(t)
 	ring := w.Palisade
@@ -102,7 +127,7 @@ func TestGoalLineWaitsForRing(t *testing.T) {
 	} {
 		w.Palisade = tt.palisade
 		w.Tick()
-		want := fmt.Sprintf("goal: households fed %d (need %d), hold %d/%d ticks%s",
+		want := fmt.Sprintf("goal: households fed %d (need %d)\nhold %d/%d ticks%s",
 			GoalHouseholds, GoalHouseholds, tt.hold, GoalHoldTicks, tt.note)
 		if got := w.Status(); !strings.HasSuffix(got, want) {
 			t.Errorf("with %d of %d palisade tiles: status does not end with %q:\n%s", len(tt.palisade), len(ring), want, got)
@@ -191,7 +216,8 @@ func TestWinStays(t *testing.T) {
 		status := w.Status()
 		for _, want := range []string{
 			fmt.Sprintf("win: goal met at tick %d;", GoalHoldTicks),
-			fmt.Sprintf("households fed %d (need %d), hold %d/%d ticks", w.FedHouseholds(), GoalHouseholds, hold, GoalHoldTicks),
+			fmt.Sprintf("households fed %d (need %d)", w.FedHouseholds(), GoalHouseholds),
+			fmt.Sprintf("hold %d/%d ticks", hold, GoalHoldTicks),
 		} {
 			if !strings.Contains(status, want) {
 				t.Errorf("%s: status does not show %q:\n%s", when, want, status)

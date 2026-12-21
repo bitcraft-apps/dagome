@@ -9,6 +9,8 @@ import (
 	"github.com/ebitenui/ebitenui/event"
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"golang.org/x/image/font/basicfont"
 
 	"github.com/bitcraft-apps/dagome/sim"
 )
@@ -241,6 +243,29 @@ func TestPanelFits(t *testing.T) {
 	w, h := g.ui.Container.PreferredSize()
 	if maxW, maxH := g.Layout(0, 0); w > maxW || h > maxH {
 		t.Errorf("the panel needs a window of %dx%d px, want at most %dx%d:\n%s", w, h, maxW, maxH, g.facts.Label)
+	}
+}
+
+func TestGoalLinesFitPanel(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	if err := g.play(strings.NewReader(winScript)); err != nil {
+		t.Fatal(err)
+	}
+	panel := g.panelText()
+	var face text.Face = text.NewGoXFace(basicfont.Face7x13)
+	maxWidth := float64(panelWidth - 2*panelPad)
+	lines := 0
+	for _, line := range strings.Split(panel, "\n") {
+		if !strings.HasPrefix(line, "goal: households fed ") && !strings.HasPrefix(line, "hold ") {
+			continue
+		}
+		lines++
+		if w, _ := text.Measure(line, face, 0); w > maxWidth {
+			t.Errorf("the panel line %q is %.0f px wide, want at most %.0f px so it does not wrap", line, w, maxWidth)
+		}
+	}
+	if lines != 2 {
+		t.Errorf("the panel has %d goal lines, want the fed and hold lines:\n%s", lines, panel)
 	}
 }
 
