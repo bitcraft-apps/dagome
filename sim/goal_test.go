@@ -216,6 +216,49 @@ func TestIdleWithoutGrainLine(t *testing.T) {
 	check("fed again", "")
 }
 
+func TestGrainZeroRecoveryRule(t *testing.T) {
+	w := goalWorld(t)
+	for i := range w.Houses {
+		w.SetJob(w.Houses[i].Tile, Duty)
+	}
+	if !w.Select(w.Houses[0].Tile) {
+		t.Fatal("selecting the first house failed")
+	}
+	starve(t, w)
+	status, panel, ok := strings.Cut(w.Status(), "\n\nselected house")
+	if !ok {
+		t.Fatalf("status has no selected-house panel:\n%s", w.Status())
+	}
+	for _, want := range []string{
+		"4 households idle with no grain",
+		"a hungry farmer household keeps working",
+		"switching a house to farmer is free",
+	} {
+		if !strings.Contains(status, want) {
+			t.Errorf("status does not show %q:\n%s", want, status)
+		}
+	}
+	for _, want := range []string{
+		"no grain",
+		"a hungry farmer household keeps working",
+		"switching a house to farmer is free",
+	} {
+		if !strings.Contains(panel, want) {
+			t.Errorf("selected-house panel does not show %q:\n%s", want, panel)
+		}
+	}
+	logs := w.Stronghold.Logs
+	if !w.SetJob(w.Houses[0].Tile, Farmer) {
+		t.Fatal("switching the selected house to farmer failed")
+	}
+	if w.Stronghold.Logs != logs {
+		t.Errorf("switching a house to farmer changed logs from %d to %d, want no cost", logs, w.Stronghold.Logs)
+	}
+	if got := Farmer.rule(); !strings.Contains(got, "a hungry farmer household keeps working") {
+		t.Errorf("farmer rule %q does not say a hungry farmer household keeps working", got)
+	}
+}
+
 func TestHoldResetsBeforeWin(t *testing.T) {
 	for name, stop := range map[string]func(*World){
 		"hungry household": func(w *World) { starve(t, w) },

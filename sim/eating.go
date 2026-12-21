@@ -3,6 +3,13 @@ package sim
 // EatTicks is how often a household eats one grain from the stronghold granary.
 const EatTicks = 2000
 
+// hungryFarmerRule tells the player that a hungry farmer household keeps working.
+const hungryFarmerRule = "a hungry farmer household keeps working"
+
+// grainRecovery tells the player the way back from an empty granary. Switching a
+// house job costs no logs.
+const grainRecovery = hungryFarmerRule + "; switching a house to farmer is free"
+
 // feed advances every household's eating timer. A household with grain in the
 // granary takes one grain when its meal is due. A household that finds none
 // becomes hungry and stops working, except a farmer household, which keeps
