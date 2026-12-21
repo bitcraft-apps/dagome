@@ -188,13 +188,14 @@ even when the element is documented.
   job. Its worker takes 2 logs from the stronghold, carries them to the next tile of
   the palisade ring and raises it in 600 ticks (10 s), then starts again. He
   takes logs only if 5 logs, the price of a house, stay in the stronghold;
-  otherwise the house gets a "!" and, when selected, says "needs 7 logs in stock: 5
-  kept for a house". With every tile raised or in the hands of another household it
-  says "no wall to build". When the household gets another job, he first brings the logs he
-  carries back to the stronghold. A selected house on duty, the selected stronghold
-  and a selected ring tile say that duty builds the palisade and any house can take
-  it, that the household takes 2 logs from the stronghold for each palisade tile
-  and raises it, and that a raised tile clears any forest on it and that wood is lost.
+  otherwise the house gets a "!" and, when selected, says "needs 7 logs in stock: 2
+  for the next tile and 5 kept for a house". With every tile raised or in the hands of
+  another household it says "no wall to build". When the household gets another job, he
+  first brings the logs he carries back to the stronghold. A selected house on duty, the
+  selected stronghold and a selected ring tile say that duty builds the palisade and any
+  house can take it, that the household takes 2 logs from the stronghold for each
+  palisade tile and raises it, and that a raised tile clears any forest on it and that
+  wood is lost.
 - **Historical basis**: people had to build and repair strongholds for the ruler.
   It was a duty beside their own farming, not a craft. K. Modzelewski derives it
   from the common defence works of the tribes, which the Piast state took over on a

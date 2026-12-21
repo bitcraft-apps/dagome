@@ -143,10 +143,10 @@ func TestDutyKeepsHousePrice(t *testing.T) {
 	}
 }
 
-func TestDutyReserveStall(t *testing.T) {
-	w := dutyWorld(t, PalisadeCost+HouseCost-1)
+func TestDutyStallNamesTilePrice(t *testing.T) {
+	w := dutyWorld(t, 6)
 	w.Tick()
-	want := fmt.Sprintf("needs %d logs in stock: %d kept for a house", PalisadeCost+HouseCost, HouseCost)
+	want := fmt.Sprintf("needs %d logs in stock: %d for the next tile and %d kept for a house", PalisadeCost+HouseCost, PalisadeCost, HouseCost)
 	if got := w.Houses[0].Stall; got != want {
 		t.Errorf("stall %q with %d logs, want %q", got, w.Stronghold.Logs, want)
 	}
