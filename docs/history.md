@@ -263,7 +263,8 @@ even when the element is documented.
   out the screen announces it and the field the farmer moves to or the tile of
   the new field; a selected farmer house, and the panel while Field is picked,
   says that each farmer works any free placed field first and a worn-out field
-  renews only when no placed field is free.
+  renews only when no placed field is free. A selected farmer house also says
+  that a hungry farmer household keeps working.
   Fields belong to no house. When no free field is left the farmer's house gets
   a "!" and, when selected, says "no free field left: place one; any farmer works any field".
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
@@ -297,13 +298,16 @@ even when the element is documented.
 
 ## Eating
 
-- **In game**: built (STEP-18, STEP-47, STEP-53, STEP-65, STEP-70, STEP-71, STEP-79). Every household takes
+- **In game**: built (STEP-18, STEP-47, STEP-53, STEP-65, STEP-70, STEP-71, STEP-76, STEP-79). Every household takes
   1 grain from the stronghold granary every 2000 ticks (about 33 s), including
   one with no job. With no grain a household stops working until it can eat again,
   and its house gets a "!" and, when selected, says "no grain", unless it is a farmer
-  household, which keeps working.
+  household, which keeps working. The farmer rule says that a hungry farmer
+  household keeps working.
   A selected house states that each household eats 1 grain every 2000 ticks. The
-  screen says, during a shortage, how many households are idle with no grain. The stronghold
+  screen says, during a shortage, how many households are idle with no grain, and
+  with grain at 0 the status and the selected-house panel say "a hungry farmer
+  household keeps working; switching a house to farmer is free". The stronghold
   starts with 10 grain, so the first households can eat until the first harvest. A newly
   built household starts unfed and counts as fed only after its first meal; if that meal
   finds no grain, it stays unfed until it eats.

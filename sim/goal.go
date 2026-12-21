@@ -75,6 +75,9 @@ func (w *World) Status() string {
 		}
 		s += fmt.Sprintf("\n%d %s idle with no grain", n, unit)
 	}
+	if w.Stronghold.Grain == 0 {
+		s += "\n" + grainRecovery
+	}
 	if w.resetAt > 0 && w.Ticks < w.resetAt+FieldNoticeTicks {
 		s += fmt.Sprintf("\nhold reset at tick %d: no grain, fed %d (need %d)", w.resetAt, w.resetFed, GoalHouseholds)
 	}
@@ -99,6 +102,9 @@ func (w *World) Status() string {
 		}
 		if h.Stall != "" && h.Stall != h.Kind.String() {
 			s += "\n" + h.Stall
+		}
+		if w.Stronghold.Grain == 0 {
+			s += "\n" + grainRecovery
 		}
 		s += fmt.Sprintf("\n%s\neach household eats 1 grain every %d ticks", h.Kind.rule(), EatTicks)
 	}

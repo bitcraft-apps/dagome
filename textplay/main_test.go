@@ -178,6 +178,40 @@ func TestSeedFlagUsage(t *testing.T) {
 	}
 }
 
+func TestGrainZeroRecoveryOnScreen(t *testing.T) {
+	w := &sim.World{
+		Map: parse(t, `
+............
+............
+............
+............
+............
+............
+............
+`),
+		Stronghold: sim.Stronghold{Tile: sim.Point{X: 0, Y: 0}, Logs: 2 * sim.HouseCost},
+	}
+	house := sim.Point{X: 4, Y: 4}
+	if err := w.PlaceHouse(house); err != nil {
+		t.Fatal(err)
+	}
+	if !w.SetJob(house, sim.Duty) {
+		t.Fatal("switching the house to duty failed")
+	}
+	w.Select(house)
+	out := run(w, fmt.Sprintf("wait %d", sim.EatTicks))
+	for _, want := range []string{
+		"1 household idle with no grain",
+		"a hungry farmer household keeps working",
+		"switching a house to farmer is free",
+		"selected house 4,4: duty at the stronghold\nno grain",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("screen does not show %q:\n%s", want, out)
+		}
+	}
+}
+
 func TestFieldRenewalNotice(t *testing.T) {
 	w := &sim.World{
 		Map: parse(t, `
