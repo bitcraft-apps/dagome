@@ -25,8 +25,9 @@ var help = fmt.Sprintf(`commands:
   job X Y JOB  give the house a job: none, woodcutter, farmer or duty (at the stronghold);
                %s
   select X Y   show the job of the house, why it is stuck and the rules for it,
-               the harvests left on the field, or how the palisade is built if the
-               stronghold or a tile of the ring around it is at X Y
+               the wood left in a woodcutter's range, the harvests left on the field,
+               or how the palisade is built if the stronghold or a tile of the ring
+               around it is at X Y
   wait N       let N ticks pass
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
      w woodcutter house, f farmer house, d house on duty at the stronghold,

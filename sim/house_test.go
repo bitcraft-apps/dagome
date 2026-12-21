@@ -444,6 +444,83 @@ func TestWoodcutterRange(t *testing.T) {
 	}
 }
 
+func TestWoodcutterShowsWoodLeftInRange(t *testing.T) {
+	w := NewWorld(2)
+	house := Point{31, 34}
+	if err := w.PlaceHouse(house); err != nil {
+		t.Fatal(err)
+	}
+	if !w.SetJob(house, Woodcutter) {
+		t.Fatal("switching the house to woodcutting failed")
+	}
+	if !w.Select(house) {
+		t.Fatal("the woodcutter house cannot be selected")
+	}
+	want := fmt.Sprintf("40 wood left within %d tiles", WorkRange)
+	if got := w.Status(); !strings.Contains(got, want) {
+		t.Fatalf("selected woodcutter does not show %q:\n%s", want, got)
+	}
+	tickUntil(t, w, "the woodcutter to chop wood", func() bool {
+		return w.woodInRange(house) < 40
+	})
+	if got := w.woodInRange(house); got != 39 {
+		t.Fatalf("%d wood left in range after the first chop, want 39", got)
+	}
+	want = fmt.Sprintf("39 wood left within %d tiles", WorkRange)
+	if got := w.Status(); !strings.Contains(got, want) {
+		t.Errorf("after a chop the selected woodcutter does not show %q:\n%s", want, got)
+	}
+}
+
+func TestSeed2WoodDepletionRecovery(t *testing.T) {
+	w := NewWorld(2)
+	w.Stronghold.Grain = 1000 // food is not what this test checks
+	home := Point{31, 34}
+	if err := w.PlaceHouse(home); err != nil {
+		t.Fatal(err)
+	}
+	if !w.SetJob(home, Woodcutter) {
+		t.Fatal("switching the house to woodcutting failed")
+	}
+	tickUntil(t, w, "the woodcutter on seed 2 to exhaust the wood in his range", func() bool {
+		return w.woodInRange(home) == 0 && w.Houses[0].Stall != ""
+	})
+	if w.DeadEnd() {
+		t.Fatalf("seed 2 reports a dead end after local exhaustion with %d logs and %d wood left", w.Stronghold.Logs, totalWood(w.Map))
+	}
+	if !w.SetJob(home, Farmer) {
+		t.Fatal("changing the exhausted woodcutter's job failed")
+	}
+	next, ok := Point{}, false
+	for y := range w.Map.H {
+		for x := range w.Map.W {
+			p := Point{x, y}
+			if !ok && w.checkFree(p) == nil && w.woodInRange(p) >= HouseCost {
+				next, ok = p, true
+			}
+		}
+	}
+	if !ok {
+		t.Fatal("no free tile near remaining forest on seed 2")
+	}
+	if err := w.PlaceHouse(next); err != nil {
+		t.Fatalf("building a house at %v near remaining forest: %v", next, err)
+	}
+	if !w.SetJob(next, Woodcutter) {
+		t.Fatal("switching the new house to woodcutting failed")
+	}
+	if w.DeadEnd() {
+		t.Fatal("seed 2 reports a dead end after building near remaining forest")
+	}
+	before := w.Stronghold.Logs
+	tickUntil(t, w, "the new woodcutter near remaining forest to bring a log", func() bool {
+		return w.Stronghold.Logs > before
+	})
+	if w.DeadEnd() {
+		t.Fatal("seed 2 reports a dead end after a new log arrived")
+	}
+}
+
 func TestNoTreesMessage(t *testing.T) {
 	m, err := Parse(`
 ........
