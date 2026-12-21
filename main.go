@@ -14,10 +14,14 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/ebitenui/ebitenui"
+	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
+	"golang.org/x/image/font/basicfont"
 
 	"github.com/bitcraft-apps/dagome/command"
 	"github.com/bitcraft-apps/dagome/sim"
@@ -29,6 +33,8 @@ const (
 	walkerOff  = (tileSize - walkerSize) / 2 // centres the walker in its tile
 	wallOff    = 1                           // shows the ground around a palisade segment
 	wallSize   = tileSize - 2*wallOff
+	panelWidth = 288 // the panel at the right side of the map
+	panelPad   = 8   // the empty edge inside the panel
 )
 
 var colors = map[sim.Terrain]color.RGBA{
@@ -49,6 +55,7 @@ var (
 	logFill        = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
 	palisadeFill   = color.RGBA{0x5a, 0x3a, 0x1e, 0xff} // dark brown
 	gateFill       = color.RGBA{0xd9, 0xb3, 0x7a, 0xff} // light tan
+	panelFill      = color.RGBA{0x24, 0x20, 0x1c, 0xff} // near black
 )
 
 // msgFrames is how long a placement error stays on screen: 2 s at 60 frames per second.
@@ -81,7 +88,8 @@ on a house, cycle its job: no job, woodcutter, farmer, stronghold duty, no job
 after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house
 right click: place a field
 each farmer works one placed field; worn-out fields renew automatically
-Space: pause or resume   1, 2, 3: speed 1x, 2x, 4x`, sim.HouseCost, sim.WorkRange)
+Space: pause or resume
+1, 2, 3: speed 1x, 2x, 4x`, sim.HouseCost, sim.WorkRange)
 
 type game struct {
 	w       *sim.World
@@ -90,18 +98,36 @@ type game struct {
 	msg     string        // the last placement error
 	msgLeft int           // frames until msg is hidden
 	resume  sim.Speed     // the speed Space goes back to; never Paused
+	ui      *ebitenui.UI  // the panel
+	facts   *widget.Text  // the text at the top of the panel, set before each frame
+}
+
+// newGame returns a game that shows w, with the controls at the bottom of the panel.
+func newGame(w *sim.World) *game {
+	var face text.Face = text.NewGoXFace(basicfont.Face7x13)
+	label := func(s string) *widget.Text {
+		return widget.NewText(widget.TextOpts.Text(s, &face, color.White), widget.TextOpts.MaxWidth(panelWidth-2*panelPad))
+	}
+	g := &game{w: w, resume: sim.Speed1x, facts: label("")}
+	root := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(
+		widget.GridLayoutOpts.Columns(1),
+		widget.GridLayoutOpts.Stretch([]bool{true}, []bool{true, false}),
+		widget.GridLayoutOpts.Padding(&widget.Insets{Left: w.Map.W*tileSize + panelPad, Right: panelPad, Top: panelPad, Bottom: panelPad}),
+	)))
+	root.AddChild(g.facts, label(strings.ReplaceAll(controls, "\n", "\n\n"))) // the lines wrap, so set them apart
+	g.ui = &ebitenui.UI{Container: root}
+	return g
 }
 
 func (g *game) Update() error {
 	g.keys()
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		if p := cursorTile(); !g.w.SwitchJob(p) {
-			g.show(g.w.PlaceHouse(p))
+	for _, b := range []ebiten.MouseButton{ebiten.MouseButtonLeft, ebiten.MouseButtonRight} {
+		if inpututil.IsMouseButtonJustPressed(b) {
+			x, y := ebiten.CursorPosition()
+			g.click(b, x, y)
 		}
 	}
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
-		g.show(g.w.PlaceField(cursorTile()))
-	}
+	g.ui.Update()
 	if g.msgLeft > 0 {
 		g.msgLeft--
 	}
@@ -109,9 +135,17 @@ func (g *game) Update() error {
 	return nil
 }
 
-func cursorTile() sim.Point {
-	x, y := ebiten.CursorPosition()
-	return sim.Point{X: x / tileSize, Y: y / tileSize}
+// click does what button b does at x, y in the window. A click in the panel does nothing.
+func (g *game) click(b ebiten.MouseButton, x, y int) {
+	if x >= g.w.Map.W*tileSize {
+		return
+	}
+	p := sim.Point{X: x / tileSize, Y: y / tileSize}
+	if b == ebiten.MouseButtonRight {
+		g.show(g.w.PlaceField(p))
+	} else if !g.w.SwitchJob(p) {
+		g.show(g.w.PlaceHouse(p))
+	}
 }
 
 // show puts a placement error on screen. A nil error, from a placement that
@@ -167,9 +201,6 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.FillRect(screen, x, y, wallSize, wallSize, fill, false)
 		vector.StrokeRect(screen, x+0.5, y+0.5, wallSize-1, wallSize-1, 1, outline, false)
 	}
-	status := g.w.Status()
-	lines := strings.Count(status, "\n") + 1
-	ebitenutil.DebugPrintAt(screen, status, int(sx), int(sy)-tileSize-16*lines) // above the palisade
 	for _, f := range g.w.Fields {
 		vector.FillRect(screen, float32(f.Tile.X*tileSize), float32(f.Tile.Y*tileSize), tileSize, tileSize, fieldFill, false)
 		ebitenutil.DebugPrintAt(screen, fmt.Sprint(f.Harvests), f.Tile.X*tileSize+3, f.Tile.Y*tileSize-16)
@@ -186,9 +217,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, fill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, outline, false)
 		if h.Stall != "" {
-			// Under the house, but kept on screen at the map's edges. A debug
+			// Under the house, but kept on the map at its edges. A debug
 			// character is 6×16 px.
-			b := screen.Bounds()
+			b := g.terrain.Bounds()
 			x := min(max(h.Tile.X*tileSize-12, 0), b.Dx()-6*len(h.Stall))
 			y := min((h.Tile.Y+1)*tileSize, b.Dy()-16)
 			ebitenutil.DebugPrintAt(screen, h.Stall, x, y)
@@ -217,12 +248,23 @@ func (g *game) Draw(screen *ebiten.Image) {
 		x, y := between(wk.Tile, wk.Path, wk.Progress)
 		vector.FillRect(screen, x*tileSize+walkerOff, y*tileSize+walkerOff, walkerSize, walkerSize, walkerColors[wk.Kind], false)
 	}
-	ebitenutil.DebugPrint(screen, fmt.Sprintf("FPS: %.1f\nTPS: %.1f\nSpeed: %s",
-		ebiten.ActualFPS(), ebiten.ActualTPS(), speedLabels[g.w.Speed]))
-	ebitenutil.DebugPrintAt(screen, controls, 100, 0) // right of the FPS, TPS and speed
-	if g.msgLeft > 0 {
-		ebitenutil.DebugPrintAt(screen, g.msg, 4, screen.Bounds().Dy()-20)
+	px := float32(g.w.Map.W * tileSize)
+	vector.FillRect(screen, px, 0, panelWidth, float32(screen.Bounds().Dy()), panelFill, false)
+	g.facts.Label = g.panelText()
+	g.ui.Draw(screen)
+}
+
+// panelText returns what the panel shows above the controls. The frame rates
+// matter only in the stress test.
+func (g *game) panelText() string {
+	s := "speed " + speedLabels[g.w.Speed] + "\n" + g.w.Status()
+	if len(g.w.Walkers) > 0 {
+		s = fmt.Sprintf("FPS %.1f\nTPS %.1f\n", ebiten.ActualFPS(), ebiten.ActualTPS()) + s
 	}
+	if g.msgLeft > 0 {
+		s += "\n\n" + g.msg
+	}
+	return s
 }
 
 // between returns the position in tiles of something on tile that has
@@ -238,7 +280,7 @@ func between(tile sim.Point, path []sim.Point, progress int) (x, y float32) {
 }
 
 func (g *game) Layout(int, int) (int, int) {
-	return g.w.Map.W * tileSize, g.w.Map.H * tileSize
+	return g.w.Map.W*tileSize + panelWidth, g.w.Map.H * tileSize
 }
 
 // picture is a game that saves one frame to file and ends.
@@ -287,7 +329,7 @@ func main() {
 	if *stress {
 		w.AddStressWalkers()
 	}
-	g := &game{w: w, resume: sim.Speed1x}
+	g := newGame(w)
 	var run ebiten.Game = g
 	if *file != "" {
 		if err := g.play(os.Stdin); err != nil {
@@ -296,7 +338,7 @@ func main() {
 		run = picture{g, *file}
 	}
 	ebiten.SetWindowTitle("Dagome")
-	ebiten.SetWindowSize(w.Map.W*tileSize, w.Map.H*tileSize)
+	ebiten.SetWindowSize(g.Layout(0, 0))
 	if err := ebiten.RunGame(run); err != nil {
 		log.Fatal(err)
 	}

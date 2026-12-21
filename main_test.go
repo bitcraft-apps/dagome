@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hajimehoshi/ebiten/v2"
+
 	"github.com/bitcraft-apps/dagome/sim"
 )
 
@@ -76,16 +78,18 @@ func TestPlay(t *testing.T) {
 	}
 }
 
+// winScript plays map 1 to the win.
+const winScript = "house 34 35\njob 34 35\nwait 5000\nhouse 35 35\njob 35 35\njob 35 35\nfield 33 35\nhouse 33 34\njob 33 34\njob 33 34\njob 33 34\nwait 80000\nhouse 34 36\njob 34 36\njob 34 36\nfield 33 36\nwait 20000\n"
+
 func TestWindowShowsWinStatus(t *testing.T) {
 	g := &game{w: sim.NewWorld(1)}
-	const script = "house 34 35\njob 34 35\nwait 5000\nhouse 35 35\njob 35 35\njob 35 35\nfield 33 35\nhouse 33 34\njob 33 34\njob 33 34\njob 33 34\nwait 80000\nhouse 34 36\njob 34 36\njob 34 36\nfield 33 36\nwait 20000\n"
-	if err := g.play(strings.NewReader(script)); err != nil {
+	if err := g.play(strings.NewReader(winScript)); err != nil {
 		t.Fatal(err)
 	}
 	if !g.w.Won() {
 		t.Fatal("the window script did not reach the win")
 	}
-	status := g.w.Status()
+	status := g.panelText()
 	for _, want := range []string{
 		"tick 105000",
 		fmt.Sprintf("each household eats 1 grain every %d ticks", sim.EatTicks),
@@ -94,7 +98,74 @@ func TestWindowShowsWinStatus(t *testing.T) {
 		"win:",
 	} {
 		if !strings.Contains(status, want) {
-			t.Errorf("window status does not show %q:\n%s", want, status)
+			t.Errorf("the panel does not show %q:\n%s", want, status)
 		}
+	}
+}
+
+func TestPanelLayout(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	mapW := g.w.Map.W * tileSize
+	if w, _ := g.Layout(0, 0); w <= mapW {
+		t.Fatalf("window is %d px wide, want more than the map's %d px", w, mapW)
+	}
+	g.Draw(ebiten.NewImage(g.Layout(0, 0)))
+	for _, c := range g.ui.Container.Children() {
+		if x := c.GetWidget().Rect.Min.X; x < mapW {
+			t.Errorf("panel text starts at x = %d, want %d or more", x, mapW)
+		}
+	}
+	if g.facts.Label != g.panelText() {
+		t.Errorf("the panel draws %q, want %q", g.facts.Label, g.panelText())
+	}
+	x, y := 34*tileSize, 35*tileSize // free grass
+	for _, b := range []ebiten.MouseButton{ebiten.MouseButtonLeft, ebiten.MouseButtonRight} {
+		g.click(b, mapW, y)
+		if len(g.w.Houses) != 0 || len(g.w.Fields) != 0 || g.msgLeft != 0 {
+			t.Errorf("a click in the panel gives %d houses, %d fields and message %q, want nothing", len(g.w.Houses), len(g.w.Fields), g.msg)
+		}
+	}
+	g.click(ebiten.MouseButtonLeft, x, y)
+	g.click(ebiten.MouseButtonRight, x-tileSize, y)
+	if len(g.w.Houses) != 1 || len(g.w.Fields) != 1 {
+		t.Errorf("clicks on the map give %d houses and %d fields, want 1 of each", len(g.w.Houses), len(g.w.Fields))
+	}
+}
+
+func TestPanelFits(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	const noFarmers = "job 35 35\njob 35 35\njob 34 36\njob 34 36\n"
+	if err := g.play(strings.NewReader(winScript + noFarmers)); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; !strings.Contains(g.w.Status(), "hold reset"); i++ {
+		if i == 200000 {
+			t.Fatal("hunger did not reset the hold")
+		}
+		g.w.Tick()
+	}
+	g.w.AddStressWalkers()
+	g.w.FieldNotice = "field 33,35 wore out; new field tilled at 33,36"
+	g.show(fmt.Errorf("not enough wood: a house needs %d wood in range or %d logs in stock", sim.HouseCost, 2*sim.HouseCost))
+	g.facts.Label = g.panelText()
+	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "palisade 12/12", "goal:", "hold 0/", "hold reset", "idle", "win:", g.w.FieldNotice, g.msg} {
+		if !strings.Contains(g.facts.Label, want) {
+			t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
+		}
+	}
+	w, h := g.ui.Container.PreferredSize()
+	if maxW, maxH := g.Layout(0, 0); w > maxW || h > maxH {
+		t.Errorf("the panel needs a window of %dx%d px, want at most %dx%d:\n%s", w, h, maxW, maxH, g.facts.Label)
+	}
+}
+
+func TestFrameRatesOnlyInStressTest(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	if s := g.panelText(); strings.Contains(s, "FPS") || strings.Contains(s, "TPS") {
+		t.Errorf("frame rates without stress walkers:\n%s", s)
+	}
+	g.w.AddStressWalkers()
+	if s := g.panelText(); !strings.Contains(s, "FPS") || !strings.Contains(s, "TPS") {
+		t.Errorf("no frame rates with stress walkers:\n%s", s)
 	}
 }
