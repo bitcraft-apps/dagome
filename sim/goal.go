@@ -94,6 +94,9 @@ func (w *World) Status() string {
 	}
 	if h := w.SelectedHouse(); h != nil {
 		s += fmt.Sprintf("\n\nselected house %d,%d: %v", h.Tile.X, h.Tile.Y, h.Kind)
+		if h.Kind == Woodcutter {
+			s += fmt.Sprintf("\n%d wood left within %d tiles", w.woodInRange(h.Tile), WorkRange)
+		}
 		if h.Stall != "" && h.Stall != h.Kind.String() {
 			s += "\n" + h.Stall
 		}
