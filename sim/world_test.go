@@ -58,9 +58,7 @@ func TestSpeed(t *testing.T) {
 		for _, p := range []Point{{34, 35}, {35, 35}} {
 			_ = w.PlaceHouse(p)
 		}
-		for range 3 { // the first household to stronghold duty
-			w.SwitchJob(w.Houses[0].Tile)
-		}
+		w.SetJob(w.Houses[0].Tile, Duty)
 		w.Speed = s
 		for range frames {
 			w.Frame()

@@ -152,7 +152,7 @@ func TestDutyReserveStall(t *testing.T) {
 	}
 }
 
-func TestSwitchJobReturnsPalisadeLogs(t *testing.T) {
+func TestSetJobReturnsPalisadeLogs(t *testing.T) {
 	const logs = StartingLogs
 	for _, tt := range []struct {
 		name string
@@ -166,7 +166,7 @@ func TestSwitchJobReturnsPalisadeLogs(t *testing.T) {
 			w := dutyWorld(t, logs)
 			h, k := &w.Houses[0], &w.Workers[0]
 			tickUntil(t, w, tt.name, func() bool { return tt.when(w, k) })
-			w.SwitchJob(h.Tile)
+			w.SetJob(h.Tile, NoJob)
 			if h.Kind != NoJob || len(w.Palisade) != 0 {
 				t.Fatalf("job %v and %d tiles, want no job and none", h.Kind, len(w.Palisade))
 			}

@@ -25,7 +25,7 @@ FFFFFFFF
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)
 	}
-	w.SwitchJob(house) // a woodcutter, so the test checks he stops and resumes
+	w.SetJob(house, Woodcutter) // a woodcutter, so the test checks he stops and resumes
 	tick := func(n int) {
 		for range n {
 			w.Tick()
@@ -125,7 +125,7 @@ FFFFFFFFFF
 			t.Fatal(err)
 		}
 	}
-	w.SwitchJob(cuthouse)
+	w.SetJob(cuthouse, Woodcutter)
 	if err := w.PlaceField(field); err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +137,7 @@ FFFFFFFFFF
 			t.Fatalf("with 0 grain, house %d: hungry %v, stall %q; want hungry and %q", i, h.hungry, h.Stall, "no grain")
 		}
 	}
-	if !w.SwitchJob(farmhouse) || !w.SwitchJob(farmhouse) || w.Houses[0].Kind != Farmer {
+	if !w.SetJob(farmhouse, Farmer) {
 		t.Fatal("switching the first house to farming failed")
 	}
 	if w.Houses[1].Kind != Woodcutter || w.Houses[1].Stall != "no grain" {
@@ -169,9 +169,7 @@ func TestFarmerFeedRatio(t *testing.T) {
 			if err := w.PlaceHouse(p); err != nil {
 				t.Fatalf("placing a house at %v: %v", p, err)
 			}
-			for w.Houses[i].Kind != jobs[i] {
-				w.SwitchJob(p)
-			}
+			w.SetJob(p, jobs[i])
 		}
 		if err := w.PlaceField(Point{31, 34}); err != nil {
 			t.Fatal(err)
@@ -219,7 +217,7 @@ func TestHungryFarmerSwitchedToWoodcutterDeliversGrain(t *testing.T) {
 	if err := w.PlaceField(field); err != nil {
 		t.Fatal(err)
 	}
-	if !w.SwitchJob(house) || !w.SwitchJob(house) {
+	if !w.SetJob(house, Farmer) {
 		t.Fatal("switching the house to farming failed")
 	}
 	for range 2 * EatTicks {
@@ -232,7 +230,7 @@ func TestHungryFarmerSwitchedToWoodcutterDeliversGrain(t *testing.T) {
 		t.Fatalf("before the switch: carrying %v, hungry %v, %d grain; want a hungry farmer carrying grain",
 			k.Carrying, h.hungry, w.Stronghold.Grain)
 	}
-	if !w.SwitchJob(house) || !w.SwitchJob(house) || !w.SwitchJob(house) || w.Houses[0].Kind != Woodcutter {
+	if !w.SetJob(house, Woodcutter) {
 		t.Fatal("switching the house back to woodcutting failed")
 	}
 	if k := w.Workers[0]; k.Carrying != Grain {

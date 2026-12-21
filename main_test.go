@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ebitenui/ebitenui/event"
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/bitcraft-apps/dagome/sim"
@@ -43,8 +44,7 @@ func TestPlaceMessage(t *testing.T) {
 func TestControls(t *testing.T) {
 	for _, want := range []string{
 		"left click", "right click", "Space", "1, 2, 3",
-		"no job, woodcutter, farmer, stronghold duty, no job",
-		"each farmer works one placed field; worn-out fields renew automatically",
+		"select it", "Esc",
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
 	} {
 		if !strings.Contains(controls, want) {
@@ -53,16 +53,9 @@ func TestControls(t *testing.T) {
 	}
 }
 
-func TestWoodcutterHelp(t *testing.T) {
-	want := fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house", sim.WorkRange)
-	if !strings.Contains(controls, want) {
-		t.Errorf("want %q in\n%s", want, controls)
-	}
-}
-
 func TestPlay(t *testing.T) {
 	g := &game{w: sim.NewWorld(1)}
-	if err := g.play(strings.NewReader("house 34 35\njob 34 35\nwait 5000\nhouse 35 35\njob 35 35\njob 35 35\nfield 33 35\nhouse 33 34\njob 33 34\njob 33 34\njob 33 34\nwait 80000\n")); err != nil {
+	if err := g.play(strings.NewReader("house 34 35\njob 34 35 woodcutter\nwait 5000\nhouse 35 35\njob 35 35 farmer\nfield 33 35\nhouse 33 34\njob 33 34 duty\nwait 80000\n")); err != nil {
 		t.Fatal(err)
 	}
 	if got := g.w.PalisadeStatus(); !strings.HasPrefix(got, "palisade 12/12 ") || g.w.Stronghold.Logs != 21 {
@@ -71,7 +64,7 @@ func TestPlay(t *testing.T) {
 	if err := g.play(strings.NewReader("house 99 99\n")); err != nil || g.msgLeft == 0 {
 		t.Errorf("a refused house gives error %v and message %q for %d frames, want only a message", err, g.msg, g.msgLeft)
 	}
-	for _, line := range []string{"dig 1 1", "job 0 0"} {
+	for _, line := range []string{"dig 1 1", "job 0 0 farmer", "select 0 0"} {
 		if err := g.play(strings.NewReader(line)); err == nil {
 			t.Errorf("%q gives no error", line)
 		}
@@ -79,7 +72,7 @@ func TestPlay(t *testing.T) {
 }
 
 // winScript plays map 1 to the win.
-const winScript = "house 34 35\njob 34 35\nwait 5000\nhouse 35 35\njob 35 35\njob 35 35\nfield 33 35\nhouse 33 34\njob 33 34\njob 33 34\njob 33 34\nwait 80000\nhouse 34 36\njob 34 36\njob 34 36\nfield 33 36\nwait 20000\n"
+const winScript = "house 34 35\njob 34 35 woodcutter\nwait 5000\nhouse 35 35\njob 35 35 farmer\nfield 33 35\nhouse 33 34\njob 33 34 duty\nwait 80000\nhouse 34 36\njob 34 36 farmer\nfield 33 36\nwait 20000\n"
 
 func TestWindowShowsWinStatus(t *testing.T) {
 	g := &game{w: sim.NewWorld(1)}
@@ -92,7 +85,6 @@ func TestWindowShowsWinStatus(t *testing.T) {
 	status := g.panelText()
 	for _, want := range []string{
 		"tick 105000",
-		fmt.Sprintf("each household eats 1 grain every %d ticks", sim.EatTicks),
 		fmt.Sprintf("households fed %d (need %d)", sim.GoalHouseholds, sim.GoalHouseholds),
 		fmt.Sprintf("hold %d/%d ticks", sim.GoalHoldTicks, sim.GoalHoldTicks),
 		"win:",
@@ -134,7 +126,7 @@ func TestPanelLayout(t *testing.T) {
 
 func TestPanelFits(t *testing.T) {
 	g := newGame(sim.NewWorld(1))
-	const noFarmers = "job 35 35\njob 35 35\njob 34 36\njob 34 36\n"
+	const noFarmers = "job 35 35 none\njob 34 36 none\nselect 33 34\n"
 	if err := g.play(strings.NewReader(winScript + noFarmers)); err != nil {
 		t.Fatal(err)
 	}
@@ -147,8 +139,8 @@ func TestPanelFits(t *testing.T) {
 	g.w.AddStressWalkers()
 	g.w.FieldNotice = "field 33,35 wore out; new field tilled at 33,36"
 	g.show(fmt.Errorf("not enough wood: a house needs %d wood in range or %d logs in stock", sim.HouseCost, 2*sim.HouseCost))
-	g.facts.Label = g.panelText()
-	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "palisade 12/12", "goal:", "hold 0/", "hold reset", "idle", "win:", g.w.FieldNotice, g.msg} {
+	g.setPanel()
+	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "palisade 12/12", "goal:", "hold 0/", "hold reset", "idle", "win:", "selected house", g.w.FieldNotice, g.msg} {
 		if !strings.Contains(g.facts.Label, want) {
 			t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
 		}
@@ -167,5 +159,54 @@ func TestFrameRatesOnlyInStressTest(t *testing.T) {
 	g.w.AddStressWalkers()
 	if s := g.panelText(); !strings.Contains(s, "FPS") || !strings.Contains(s, "TPS") {
 		t.Errorf("no frame rates with stress walkers:\n%s", s)
+	}
+}
+
+func TestSelectHouse(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	const eating, onDuty = "each household eats", "logs from the stronghold for each palisade tile"
+	rules := []string{"waits until you give it one", "a woodcutter chops the wood nearest", "each farmer works one placed field", onDuty}
+	g.setPanel()
+	for _, rule := range append(rules, eating, "no job") {
+		if text := g.facts.Label + controls; strings.Contains(text, rule) {
+			t.Errorf("with no house selected the panel shows %q:\n%s", rule, text)
+		}
+	}
+	if g.jobs.GetWidget().IsVisible() {
+		t.Error("the job buttons show with no house selected")
+	}
+	click := func(p sim.Point) { g.click(ebiten.MouseButtonLeft, p.X*tileSize, p.Y*tileSize) }
+	first, second := sim.Point{X: 34, Y: 35}, sim.Point{X: 35, Y: 35}
+	click(first)
+	click(second)
+	if len(g.w.Houses) != 2 || g.w.Selected != nil {
+		t.Fatalf("clicks on empty land give %d houses and selection %v, want 2 and none", len(g.w.Houses), g.w.Selected)
+	}
+	click(first)
+	h := &g.w.Houses[0]
+	if g.w.SelectedHouse() != h || h.Kind != sim.NoJob {
+		t.Fatalf("a click on a house selects %v and gives it the job %v, want the house with no job", g.w.Selected, h.Kind)
+	}
+	for _, job := range []sim.HouseKind{sim.Duty, sim.Farmer, sim.Woodcutter, sim.NoJob} {
+		g.buttons[job].Click()
+		event.ExecuteDeferred()
+		g.setPanel()
+		if h.Kind != job || g.w.Houses[1].Kind != sim.NoJob {
+			t.Errorf("the button %v gives the jobs %v and %v, want only the selected house changed", job, h.Kind, g.w.Houses[1].Kind)
+		}
+		for _, want := range []string{"selected house 34,35: " + job.String(), h.Stall, rules[job], eating} {
+			if !strings.Contains(g.facts.Label, want) {
+				t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
+			}
+		}
+		if !g.jobs.GetWidget().IsVisible() || g.buttons[job].Image() != currentJobImage {
+			t.Errorf("the button %v does not show as the current job", job)
+		}
+	}
+	g.w.Selected = nil // as Esc does
+	g.buttons[sim.Farmer].Click()
+	event.ExecuteDeferred()
+	if h.Kind != sim.NoJob {
+		t.Errorf("a button with no house selected gives the job %v", h.Kind)
 	}
 }

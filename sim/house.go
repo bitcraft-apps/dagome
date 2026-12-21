@@ -15,8 +15,24 @@ const (
 	Woodcutter
 	Farmer
 	Duty // stronghold duty: raises the palisade
-	jobCount
 )
+
+func (k HouseKind) String() string {
+	return [...]string{"no job", "woodcutter", "farmer", "duty at the stronghold"}[k]
+}
+
+// rule tells the player what a household with job k does.
+func (k HouseKind) rule() string {
+	switch k {
+	case Woodcutter:
+		return fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house", WorkRange)
+	case Farmer:
+		return "each farmer works one placed field; worn-out fields renew automatically"
+	case Duty:
+		return fmt.Sprintf("a household on duty takes %d logs from the stronghold for each palisade tile and raises it", PalisadeCost)
+	}
+	return "a household with no job waits until you give it one"
+}
 
 // HouseCost is how many logs a new house costs from the stronghold stock.
 const HouseCost = 5
@@ -84,17 +100,42 @@ func (w *World) checkFree(p Point) error {
 	return nil
 }
 
-// SwitchJob gives the household of the house at p its next job: from no job to
-// woodcutter to farmer to stronghold duty and back to no job. A load on the way
-// to the stronghold still gets there, and logs for the palisade go back to it. It
-// reports whether a house stands at p.
-func (w *World) SwitchJob(p Point) bool {
-	i := slices.IndexFunc(w.Houses, func(h House) bool { return h.Tile == p })
+// houseAt returns the index of the house at p, or -1 if none stands there.
+func (w *World) houseAt(p Point) int {
+	return slices.IndexFunc(w.Houses, func(h House) bool { return h.Tile == p })
+}
+
+// Select selects the house at p, so that Status describes it. It reports whether
+// a house stands at p; if not, the selection stays.
+func (w *World) Select(p Point) bool {
+	if w.houseAt(p) < 0 {
+		return false
+	}
+	w.Selected = &p
+	return true
+}
+
+// SelectedHouse returns the selected house, or nil if none is selected.
+func (w *World) SelectedHouse() *House {
+	if w.Selected == nil {
+		return nil
+	}
+	return &w.Houses[w.houseAt(*w.Selected)]
+}
+
+// SetJob gives the household of the house at p the job. A load on the way to the
+// stronghold still gets there, and logs for the palisade go back to it. The job it
+// already has changes nothing. It reports whether a house stands at p.
+func (w *World) SetJob(p Point, job HouseKind) bool {
+	i := w.houseAt(p)
 	if i < 0 {
 		return false
 	}
 	h, k := &w.Houses[i], &w.Workers[i]
-	h.Kind = (h.Kind + 1) % jobCount
+	if h.Kind == job {
+		return true
+	}
+	h.Kind = job
 	if k.building() {
 		k.Progress, k.HasTarget = 0, false
 		w.haul(k, PalisadeLogs)
