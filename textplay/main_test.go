@@ -79,7 +79,7 @@ F.......
 		Workers: []sim.Worker{
 			{Tile: sim.Point{X: 5, Y: 4}, Carrying: sim.Log},
 			{Tile: sim.Point{X: 5, Y: 2}, Carrying: sim.Grain},
-			// The second covers the first, but not the wood left on the tile.
+			// The second covers the first, who chops here.
 			{HasTarget: true},
 			{Path: []sim.Point{{X: 1, Y: 0}}, Carrying: sim.Log},
 			{Tile: sim.Point{X: 6, Y: 3}, Carrying: sim.PalisadeLogs},
@@ -106,7 +106,6 @@ house 0,2: woodcutter
 house 1,2: woodcutter
 house 7,3: duty at the stronghold, %s
 house 4,0: no job
-wood left at 0,0: 5
 worker 0,0: carries a log
 worker 4,0: carries nothing
 worker 5,2: carries grain
@@ -239,7 +238,7 @@ F......
 		{"field 0 0", "cannot build on forest\n"},
 		{"field 9 9", "tile 9,9 is outside the map\n"},
 		{"job 0 1 farmer", "no house stands here\n"},
-		{"select 0 1", "no house stands here\n"},
+		{"select 0 1", "no house or field is here\n"},
 		{"job", help},
 		{"job 0 1", help},
 		{"job 0 1 miner", help},
@@ -266,6 +265,7 @@ F......
 		{"job 0 1 duty", "house 0,1: duty at the stronghold, " + dutyStall + "\n"},
 		{"select 0 1", "selected house 0,1: duty at the stronghold\n" + dutyStall + "\n"},
 		{"job 0 1 none", "house 0,1: no job\n"},
+		{"select 0 2", "selected field 0,2: harvests left 3\n"},
 	} {
 		if got := run(w, tt.line); !strings.Contains(got, tt.want) {
 			t.Errorf("%q prints\n%swant %q in it", tt.line, got, tt.want)

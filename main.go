@@ -18,7 +18,6 @@ import (
 	uiimage "github.com/ebitenui/ebitenui/image"
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
@@ -57,6 +56,7 @@ var (
 	palisadeFill   = color.RGBA{0x5a, 0x3a, 0x1e, 0xff} // dark brown
 	gateFill       = color.RGBA{0xd9, 0xb3, 0x7a, 0xff} // light tan
 	selectedLine   = color.RGBA{0x40, 0xf0, 0xff, 0xff} // cyan
+	signFill       = color.RGBA{0xc8, 0x10, 0x10, 0xff} // red
 	panelFill      = color.RGBA{0x24, 0x20, 0x1c, 0xff} // near black
 )
 
@@ -97,7 +97,7 @@ var speedKeys = []struct {
 
 // controls tells the player what the mouse and the keys do.
 var controls = fmt.Sprintf(`left click: build a house for %d logs
-on a house: select it, then set its job here
+on a house or field: select it; a house gets its job here
 Esc: clear the selection
 right click: place a field
 Space: pause or resume
@@ -243,7 +243,6 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	for _, f := range g.w.Fields {
 		vector.FillRect(screen, float32(f.Tile.X*tileSize), float32(f.Tile.Y*tileSize), tileSize, tileSize, fieldFill, false)
-		ebitenutil.DebugPrintAt(screen, fmt.Sprint(f.Harvests), f.Tile.X*tileSize+3, f.Tile.Y*tileSize-16)
 	}
 	for _, h := range g.w.Houses {
 		hx, hy := float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize)
@@ -256,19 +255,11 @@ func (g *game) Draw(screen *ebiten.Image) {
 		}
 		vector.FillRect(screen, hx, hy, tileSize, tileSize, fill, false)
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, outline, false)
-		if h.Stall != "" {
-			// Under the house, but kept on the map at its edges. A debug
-			// character is 6×16 px.
-			b := g.terrain.Bounds()
-			x := min(max(h.Tile.X*tileSize-12, 0), b.Dx()-6*len(h.Stall))
-			y := min((h.Tile.Y+1)*tileSize, b.Dy()-16)
-			ebitenutil.DebugPrintAt(screen, h.Stall, x, y)
-		}
 	}
 	if p := g.w.Selected; p != nil { // after all houses, so that no neighbour covers it
 		vector.StrokeRect(screen, float32(p.X*tileSize), float32(p.Y*tileSize), tileSize, tileSize, 2, selectedLine, false)
 	}
-	for i, k := range g.w.Workers {
+	for _, k := range g.w.Workers {
 		x, y := between(k.Tile, k.Path, k.Progress)
 		cx, cy := (x+0.5)*tileSize, (y+0.5)*tileSize
 		vector.FillCircle(screen, cx, cy, tileSize/3, cutterFill, true)
@@ -281,10 +272,10 @@ func (g *game) Draw(screen *ebiten.Image) {
 		case sim.Grain:
 			vector.FillCircle(screen, cx, cy, tileSize/6, grainFill, true)
 		}
-		if k.Working() && g.w.Houses[i].Kind == sim.Woodcutter {
-			m := g.w.Map
-			wood := m.Wood[k.Tile.Y*m.W+k.Tile.X]
-			ebitenutil.DebugPrintAt(screen, fmt.Sprint(wood), k.Tile.X*tileSize+3, k.Tile.Y*tileSize-16)
+	}
+	for _, h := range g.w.Houses { // after the workers: an idle one stands on his house
+		if h.Stuck() {
+			drawSign(screen, float32(h.Tile.X*tileSize), float32(h.Tile.Y*tileSize))
 		}
 	}
 	for _, wk := range g.w.Walkers {
@@ -295,6 +286,14 @@ func (g *game) Draw(screen *ebiten.Image) {
 	vector.FillRect(screen, px, 0, panelWidth, float32(screen.Bounds().Dy()), panelFill, false)
 	g.setPanel()
 	g.ui.Draw(screen)
+}
+
+// drawSign draws a "!" inside the tile at x, y, so that it stays on the map at the
+// edges and covers no neighbour. The colour of the house shows at both sides.
+func drawSign(screen *ebiten.Image, x, y float32) {
+	vector.FillRect(screen, x+3, y+1, 6, 10, signFill, false)
+	vector.FillRect(screen, x+5, y+2, 2, 5, color.White, false)
+	vector.FillRect(screen, x+5, y+8, 2, 2, color.White, false)
 }
 
 // setPanel sets the text of the panel and shows the job buttons for the selected
@@ -372,7 +371,7 @@ func (g *game) play(in io.Reader) error {
 	lines := bufio.NewScanner(in)
 	for lines.Scan() {
 		err := command.Run(g.w, lines.Text())
-		if err == command.ErrUnknown || err == command.ErrNoHouse {
+		if err == command.ErrUnknown || err == command.ErrNoHouse || err == command.ErrNothing {
 			return fmt.Errorf("%q: %w", lines.Text(), err)
 		}
 		if err != nil {

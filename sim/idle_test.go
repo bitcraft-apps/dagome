@@ -130,3 +130,41 @@ F.........
 		t.Error("an idle house near trees is a dead end, want a possible woodcutter")
 	}
 }
+
+func TestStuckMarker(t *testing.T) {
+	w, house := idleWorld(t, 2*HouseCost, 1)
+	h := &w.Houses[0]
+	check := func(name string, want bool) {
+		t.Helper()
+		if h.Stuck() != want {
+			t.Errorf("%s: marker %v with job %v and stall %q, want %v", name, h.Stuck(), h.Kind, h.Stall, want)
+		}
+	}
+	check("a new house", true)
+	w.SetJob(house, Woodcutter)
+	check("a woodcutter with trees", false)
+	for i := 0; w.Workers[0].Carrying != Log; i++ {
+		if i == EatTicks {
+			t.Fatal("the woodcutter brings no log")
+		}
+		w.Tick()
+	}
+	w.SetJob(house, NoJob)
+	check("no job, but a load on the way", true)
+	w.SetJob(house, Farmer)
+	for w.Workers[0].Carrying != Nothing {
+		w.Tick()
+	}
+	check("a farmer with no field", true)
+	if err := w.PlaceField(Point{0, 2}); err != nil {
+		t.Fatal(err)
+	}
+	for range 10 * TicksPerTile { // he walks home before he looks again
+		w.Tick()
+	}
+	check("a farmer with a field", false)
+	w.SetJob(house, Woodcutter)
+	w.Stronghold.Grain, h.hungry = 0, true
+	w.Tick()
+	check("a hungry woodcutter", true)
+}

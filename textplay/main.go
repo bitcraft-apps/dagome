@@ -22,7 +22,8 @@ var help = fmt.Sprintf(`commands:
   house X Y    build a house for %d logs
   field X Y    place a field
   job X Y JOB  give the house a job: none, woodcutter, farmer or duty (at the stronghold)
-  select X Y   show the job of the house, why it is stuck and the rules for it
+  select X Y   show the job of the house, why it is stuck and the rules for it,
+               or the harvests left on the field
   wait N       let N ticks pass
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
      w woodcutter house, f farmer house, d house on duty at the stronghold,
@@ -65,7 +66,8 @@ func run(w *sim.World, line string) string {
 	}
 }
 
-// screen returns what the game window draws, as text.
+// screen returns what the game window draws, as text. The window marks a stuck
+// house with a sign only; the reason and the harvests left are a click away there.
 func screen(w *sim.World) string {
 	var b strings.Builder
 	b.WriteString(w.Status())
@@ -127,29 +129,18 @@ func drawMap(b *strings.Builder, w *sim.World) {
 	}
 }
 
-// workers returns one line for each worker, and one for the wood left on each
-// tile where a woodcutter chops. The window draws all workers alike, so the lines
-// are sorted, not in the order of the houses, which would tell who lives where.
-// Of workers drawn in exactly the same spot only the last one shows; the wood
-// left is drawn above the tile, so no worker on the tile hides it.
+// workers returns one line for each worker. The window draws all workers alike, so
+// the lines are sorted, not in the order of the houses, which would tell who lives
+// where. Of workers drawn in exactly the same spot only the last one shows.
 func workers(w *sim.World) []string {
 	spots := map[sim.Point]string{} // by the drawn position, in steps of 1/TicksPerTile tile
-	wood := map[sim.Point]int{}
-	for i, k := range w.Workers {
+	for _, k := range w.Workers {
 		spot := sim.Point{X: k.Tile.X * sim.TicksPerTile, Y: k.Tile.Y * sim.TicksPerTile}
 		if len(k.Path) > 0 {
 			spot.X += k.Progress * (k.Path[0].X - k.Tile.X)
 			spot.Y += k.Progress * (k.Path[0].Y - k.Tile.Y)
 		}
 		spots[spot] = fmt.Sprintf("worker %d,%d: carries %s\n", k.Tile.X, k.Tile.Y, loads[k.Carrying])
-		if k.Working() && w.Houses[i].Kind == sim.Woodcutter {
-			wood[k.Tile] = w.Map.Wood[k.Tile.Y*w.Map.W+k.Tile.X]
-		}
 	}
-	lines := slices.Collect(maps.Values(spots))
-	for p, n := range wood {
-		lines = append(lines, fmt.Sprintf("wood left at %d,%d: %d\n", p.X, p.Y, n))
-	}
-	slices.Sort(lines)
-	return lines
+	return slices.Sorted(maps.Values(spots))
 }

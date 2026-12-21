@@ -46,6 +46,10 @@ type House struct {
 	hungry bool   // true when the last meal found the granary empty
 }
 
+// Stuck reports whether h gets the sign on the map: it does no work or has no job. It
+// has no Stall if its worker still brings in a load after it lost its job.
+func (h House) Stuck() bool { return h.Stall != "" || h.Kind == NoJob }
+
 // PlaceHouse adds a house with no job at p for HouseCost logs. It returns an error
 // and adds nothing if p is not free grass, if the stronghold has fewer than
 // HouseCost logs, or if paying would leave less than the price of another house
@@ -105,10 +109,10 @@ func (w *World) houseAt(p Point) int {
 	return slices.IndexFunc(w.Houses, func(h House) bool { return h.Tile == p })
 }
 
-// Select selects the house at p, so that Status describes it. It reports whether
-// a house stands at p; if not, the selection stays.
+// Select selects the house or field at p, so that Status describes it. It reports
+// whether one is at p; if not, the selection stays.
 func (w *World) Select(p Point) bool {
-	if w.houseAt(p) < 0 {
+	if w.houseAt(p) < 0 && w.fieldAt(p) < 0 {
 		return false
 	}
 	w.Selected = &p
@@ -117,10 +121,12 @@ func (w *World) Select(p Point) bool {
 
 // SelectedHouse returns the selected house, or nil if none is selected.
 func (w *World) SelectedHouse() *House {
-	if w.Selected == nil {
-		return nil
+	if w.Selected != nil {
+		if i := w.houseAt(*w.Selected); i >= 0 {
+			return &w.Houses[i]
+		}
 	}
-	return &w.Houses[w.houseAt(*w.Selected)]
+	return nil
 }
 
 // SetJob gives the household of the house at p the job. A load on the way to the
