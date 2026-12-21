@@ -369,6 +369,46 @@ F.......
 	})
 }
 
+func TestSelectedWoodcutterShowsActivity(t *testing.T) {
+	m, err := Parse(`
+........
+........
+........
+.....F..
+........
+........
+F.......
+........
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{6, 6}, Logs: HouseCost, Grain: StartingGrain}}
+	house := Point{2, 2}
+	if err := w.PlaceHouse(house); err != nil {
+		t.Fatal(err)
+	}
+	w.SetJob(house, Woodcutter)
+	if !w.Select(house) {
+		t.Fatal("selecting the woodcutter house failed")
+	}
+	k := &w.Workers[0]
+	check := func(want string) {
+		t.Helper()
+		if got := w.Status(); !strings.Contains(got, "now: "+want) {
+			t.Errorf("selected woodcutter status:\n%s\nwant it to show %q", got, "now: "+want)
+		}
+	}
+	check("walking to wood")
+	tickUntil(t, w, "the woodcutter to reach the tree", func() bool { return k.Tile == k.Target })
+	check("chopping")
+	tickUntil(t, w, "the woodcutter to chop a log", func() bool { return k.Carrying == Log })
+	check("carrying a log")
+	if got := w.Status(); !strings.Contains(got, fmt.Sprintf("a chop takes %d ticks", ChopTicks)) {
+		t.Errorf("selected woodcutter status does not name the chop time:\n%s", got)
+	}
+}
+
 func TestHaulLogs(t *testing.T) {
 	m, err := Parse(`
 .....

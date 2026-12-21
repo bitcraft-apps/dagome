@@ -25,7 +25,7 @@ func (k HouseKind) String() string {
 func (k HouseKind) rule() string {
 	switch k {
 	case Woodcutter:
-		return fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house", WorkRange)
+		return fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house; a chop takes %d ticks", WorkRange, ChopTicks)
 	case Farmer:
 		return FieldRule
 	case Duty:
@@ -190,6 +190,24 @@ type Worker struct {
 // Working reports whether k stands on his target tile and works on it.
 func (k Worker) Working() bool {
 	return k.Carrying == Nothing && k.HasTarget && len(k.Path) == 0 && k.Tile == k.Target
+}
+
+// activity returns what this woodcutter does now: walking to wood, chopping or
+// carrying a log. It returns "" when he has no work or finishes another job's load.
+func (k Worker) activity() string {
+	switch {
+	case k.Carrying == Log:
+		return "carrying a log"
+	case k.Carrying != Nothing:
+		return ""
+	case !k.HasTarget:
+		return ""
+	case len(k.Path) > 0:
+		return "walking to wood"
+	case k.Working():
+		return "chopping"
+	}
+	return ""
 }
 
 // work moves k, the worker of house h, one tick forward: walk, put a load
