@@ -29,7 +29,7 @@ func (k HouseKind) rule() string {
 	case Farmer:
 		return FieldRule
 	case Duty:
-		return fmt.Sprintf("a household on duty takes %d logs from the stronghold for each palisade tile and raises it", PalisadeCost)
+		return fmt.Sprintf("%s: the household takes %d logs from the stronghold for each palisade tile and raises it; a raised tile clears any forest on it and that wood is lost", DutyRule, PalisadeCost)
 	}
 	return "a household with no job waits until you give it one"
 }
@@ -85,8 +85,7 @@ func (w *World) checkFree(p Point) error {
 		return errors.New("cannot build on water")
 	case m.Tiles[p.Y*m.W+p.X] == Forest:
 		return errors.New("cannot build on forest")
-	case p.X >= w.Stronghold.Tile.X && p.X < w.Stronghold.Tile.X+StrongholdSize &&
-		p.Y >= w.Stronghold.Tile.Y && p.Y < w.Stronghold.Tile.Y+StrongholdSize:
+	case w.Stronghold.covers(p):
 		return errors.New("the stronghold stands here")
 	case slices.Contains(w.palisadeRing(), p):
 		return errors.New("the palisade ring goes here")
@@ -109,11 +108,14 @@ func (w *World) houseAt(p Point) int {
 	return slices.IndexFunc(w.Houses, func(h House) bool { return h.Tile == p })
 }
 
-// Select selects the house or field at p, so that Status describes it. It reports
-// whether one is at p; if not, the selection stays.
+// Select selects the house, field, stronghold or palisade ring tile at p, so that
+// Status describes it. It reports whether one is at p; if not, the selection stays.
 func (w *World) Select(p Point) bool {
-	if w.houseAt(p) < 0 && w.fieldAt(p) < 0 {
+	if w.houseAt(p) < 0 && w.fieldAt(p) < 0 && w.selectedPalisade(p) == "" {
 		return false
+	}
+	if w.Stronghold.covers(p) {
+		p = w.Stronghold.Tile
 	}
 	w.Selected = &p
 	return true

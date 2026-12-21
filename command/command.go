@@ -13,7 +13,7 @@ import (
 var (
 	ErrUnknown = errors.New("unknown command")
 	ErrNoHouse = errors.New("no house stands here")
-	ErrNothing = errors.New("no house or field is here")
+	ErrNothing = errors.New("no house, field, stronghold or palisade ring is here")
 )
 
 var jobs = map[string]sim.HouseKind{"none": sim.NoJob, "woodcutter": sim.Woodcutter, "farmer": sim.Farmer, "duty": sim.Duty}

@@ -19,9 +19,7 @@ func palisadeRing(m Map, s Stronghold) []Point {
 	var ring []Point
 	for y := s.Tile.Y - 1; y <= s.Tile.Y+StrongholdSize; y++ {
 		for x := s.Tile.X - 1; x <= s.Tile.X+StrongholdSize; x++ {
-			inside := x >= s.Tile.X && x < s.Tile.X+StrongholdSize &&
-				y >= s.Tile.Y && y < s.Tile.Y+StrongholdSize
-			if p := (Point{x, y}); !inside && m.Walkable(p) {
+			if p := (Point{x, y}); !s.covers(p) && m.Walkable(p) {
 				ring = append(ring, p)
 			}
 		}
@@ -42,6 +40,32 @@ func (w *World) palisadeRing() []Point {
 // what each one costs.
 func (w *World) PalisadeStatus() string {
 	return fmt.Sprintf("palisade %d/%d tiles, %d logs each", len(w.Palisade), len(w.palisadeRing()), PalisadeCost)
+}
+
+// DutyRule tells the player what stronghold duty is for and who can do it.
+const DutyRule = "duty builds the palisade and any house can take it"
+
+// selectedPalisade describes the stronghold or the ring tile at p: how much of the
+// palisade stands, whether the tile is gate or wall, and how the palisade is built.
+// It is empty if p is neither.
+func (w *World) selectedPalisade(p Point) string {
+	var s string
+	switch {
+	case w.Stronghold.covers(p):
+		s = "selected stronghold"
+	case slices.Contains(w.palisadeRing(), p):
+		role, state := "wall", "not raised yet"
+		if slices.Contains(w.Stronghold.Gate(), p) {
+			role = "gate"
+		}
+		if slices.Contains(w.Palisade, p) {
+			state = "raised"
+		}
+		s = fmt.Sprintf("selected palisade tile %d,%d: %s, %s", p.X, p.Y, role, state)
+	default:
+		return ""
+	}
+	return fmt.Sprintf("%s\n%d of %d palisade tiles raised\n%s", s, len(w.Palisade), len(w.palisadeRing()), Duty.rule())
 }
 
 // PalisadeLeft returns how many tiles of the palisade ring do not stand yet.

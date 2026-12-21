@@ -55,6 +55,8 @@ STEP-72. Pixel art comes after it.
   that does nothing keeps it.
 - **Selected house:** a click on a house shows its job and why it is stuck, with a
   button for each job.
+- **Selected stronghold or palisade ring tile:** a click shows how much of the
+  palisade stands, whether the tile is gate or wall, and how duty builds it.
 - **Map signs:** the map shows no words or numbers. A stuck house, or one with no job,
   gets only a "!"; the reason is in the panel when the house is selected. An icon for
   each cause was rejected as hard to read at this size, and a list of all problems in

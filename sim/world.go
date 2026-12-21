@@ -53,7 +53,7 @@ type World struct {
 	FieldNotice      string // last field renewal notice shown on screen
 	fieldNoticeUntil int    // tick when FieldNotice clears
 	Walkers          []Walker
-	Selected         *Point  // tile of the house or field the player selected; nil when none
+	Selected         *Point  // tile of the house, field, stronghold or palisade ring the player selected; nil when none
 	Speed            Speed   // ticks per frame
 	Ticks            int     // ticks the world has run
 	Palisade         []Point // built palisade tiles around the stronghold
