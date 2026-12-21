@@ -53,7 +53,7 @@ func TestTextPlay(t *testing.T) {
 }
 
 // dutyStall is what a house on duty shows when the stronghold has too few logs.
-var dutyStall = fmt.Sprintf("needs %d logs in stock: %d kept for a house", sim.PalisadeCost+sim.HouseCost, sim.HouseCost)
+var dutyStall = fmt.Sprintf("needs %d logs in stock: %d for the next tile and %d kept for a house", sim.PalisadeCost+sim.HouseCost, sim.PalisadeCost, sim.HouseCost)
 
 func TestScreen(t *testing.T) {
 	stall := fmt.Sprintf("no trees within %d tiles", sim.WorkRange)
