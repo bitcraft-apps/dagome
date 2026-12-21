@@ -43,7 +43,7 @@ Bug fixes, refactors and tools are not features, so the scope does not limit the
 
 The owner chose this on 2026-12-20 and added the map signs and the rules text on
 2026-12-21. It replaces the debug text in the window and is in the MVP scope. The
-playtest of milestone 1 is recorded, so the plain HUD is next, in STEP-69 to
+playtest of milestone 1 is recorded, and the plain HUD was built in STEP-69 to
 STEP-72. Pixel art comes after it.
 
 - **Model:** Warcraft 2. A fixed panel at the side of the map holds the stocks, the

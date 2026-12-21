@@ -61,10 +61,10 @@ even when the element is documented.
 ## House
 
 - **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13, STEP-17, STEP-18,
-  STEP-30, STEP-42, STEP-47, STEP-53, STEP-70, STEP-71) as a house in an open settlement. The player places it with
-  a left click on any free grass tile outside the stronghold and its palisade
-  ring, for 5 logs from the stronghold stock; with fewer than 5 logs the
-  placement is refused and the screen says why. With fewer than 10 logs, so that
+  STEP-30, STEP-42, STEP-47, STEP-53, STEP-70, STEP-71, STEP-72) as a house in an open settlement. The player picks
+  House in the panel, which then shows the price, and places it with a left click
+  on any free grass tile outside the stronghold and its palisade ring, for 5 logs
+  from the stronghold stock; with fewer than 5 logs the placement is refused and the screen says why. With fewer than 10 logs, so that
   paying would leave less than the price of another house, a placement is also
   refused, with the reason on screen, when less than 5 reachable wood stands
   within 6 tiles of the tile and no household already on the map has
@@ -241,9 +241,9 @@ even when the element is documented.
 
 ## Field
 
-- **In game**: built (STEP-17, STEP-31, STEP-34, STEP-57, STEP-70, STEP-71). The player places a field
-  with a right click on any free grass tile outside the stronghold and its
-  palisade ring, at no cost. A field has one farmer at a time. The farmer of a
+- **In game**: built (STEP-17, STEP-31, STEP-34, STEP-57, STEP-70, STEP-71, STEP-72). The player picks Field
+  in the panel and places it with a left click on any free grass tile outside the
+  stronghold and its palisade ring, at no cost. A field has one farmer at a time. The farmer of a
   household works the nearest free field to his house for 1800 ticks (30 s) per
   harvest and carries each harvest of 4 grain to the stronghold, so one farmer
   feeds about two households; a field becomes free when its
@@ -253,8 +253,8 @@ even when the element is documented.
   field stands, his household tills a new one by itself on the free grass tile
   nearest to its house, other than the tile just worn out. When a field wears
   out the screen announces it and the tile of the new field; a selected
-  farmer house says that each farmer works one placed field and worn-out fields
-  renew automatically.
+  farmer house, and the panel while Field is picked, says that each farmer
+  works one placed field and worn-out fields renew automatically.
   Fields belong to no house. When no free field is left the farmer's house gets
   a "!" and, when selected, says "no free field left: place one; any farmer works any field".
 - **Historical basis**: fields were tilled with an ard (radło) and used for a

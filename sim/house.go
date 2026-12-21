@@ -27,7 +27,7 @@ func (k HouseKind) rule() string {
 	case Woodcutter:
 		return fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house", WorkRange)
 	case Farmer:
-		return "each farmer works one placed field; worn-out fields renew automatically"
+		return FieldRule
 	case Duty:
 		return fmt.Sprintf("a household on duty takes %d logs from the stronghold for each palisade tile and raises it", PalisadeCost)
 	}
