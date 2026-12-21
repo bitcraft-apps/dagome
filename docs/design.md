@@ -41,17 +41,24 @@ Bug fixes, refactors and tools are not features, so the scope does not limit the
 
 ## Controls and HUD
 
-The owner chose this on 2026-12-20. It replaces the debug text in the window and
-is in the MVP scope, but no HUD task starts before the playtest of milestone 1 is
-recorded. The order is: playtest, plain HUD, pixel art.
+The owner chose this on 2026-12-20 and added the map signs and the rules text on
+2026-12-21. It replaces the debug text in the window and is in the MVP scope. The
+playtest of milestone 1 is recorded, so the plain HUD is next, in STEP-69 to
+STEP-72. Pixel art comes after it.
 
 - **Model:** Warcraft 2. A fixed panel at the side of the map holds the stocks, the
   speed and the buttons. It covers no map tile. Windows that open on the map, as in
   Settlers 2, were rejected because they hide the economy the player watches.
 - **Build:** click a button such as House, then click the map. Right click or Esc
-  cancels.
+  cancels. Build mode ends after one placement.
 - **Selected house:** a click on a house shows its job and why it is stuck, with a
   button for each job.
+- **Map signs:** the map shows no words or numbers. A stuck house, or one with no job,
+  gets only a "!"; the reason is in the panel when the house is selected. An icon for
+  each cause was rejected as hard to read at this size, and a list of all problems in
+  the panel because it is a text log again.
+- **Rules text:** a rule shows only where it matters, for example the price while House
+  is picked. A help screen and hover tooltips were rejected.
 - **First version:** only what the rules already allow, drawn as plain shapes.
 - **Not in the first version:** destroying a house is a new rule and needs its own
   design review. The playtest shows if it is missed. A build queue makes no sense
@@ -60,8 +67,7 @@ recorded. The order is: playtest, plain HUD, pixel art.
   when the game is fun.
 - **Library:** try `ebitenui` before writing our own buttons.
 
-Until then, add debug text only when the playtest needs it. STEP-44 is the last one
-planned.
+Add no more debug text to the map.
 
 ## Design rules
 
