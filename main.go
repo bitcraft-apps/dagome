@@ -313,7 +313,11 @@ func (g *game) Draw(screen *ebiten.Image) {
 		vector.StrokeRect(screen, hx+0.5, hy+0.5, tileSize-1, tileSize-1, 1, outline, false)
 	}
 	if p := g.w.Selected; p != nil { // after all houses, so that no neighbour covers it
-		vector.StrokeRect(screen, float32(p.X*tileSize), float32(p.Y*tileSize), tileSize, tileSize, 2, selectedLine, false)
+		size := float32(tileSize)
+		if *p == g.w.Stronghold.Tile {
+			size = ss
+		}
+		vector.StrokeRect(screen, float32(p.X*tileSize), float32(p.Y*tileSize), size, size, 2, selectedLine, false)
 	}
 	for _, k := range g.w.Workers {
 		x, y := between(k.Tile, k.Path, k.Progress)

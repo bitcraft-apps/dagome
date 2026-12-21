@@ -160,13 +160,16 @@ even when the element is documented.
 
 ## Palisade
 
-- **In game**: built (STEP-13, STEP-14, STEP-24, STEP-47, STEP-49). A 12-tile
+- **In game**: built (STEP-13, STEP-14, STEP-24, STEP-47, STEP-49, STEP-75). A 12-tile
   ring around the stronghold's 2×2 tiles costs 2 logs per tile and skips water
   tiles. Only households on stronghold duty raise it (see Stronghold duty). A
   tile raised on forest clears it to grass, and its wood is lost. The wall
   appears tile by tile on screen. Every raised tile blocks all units at once,
   own workers included; the gate and the gaps not yet raised stay passable (see
-  Gate).
+  Gate). A left click on the stronghold or on a ring tile, raised or not, selects
+  it, and the panel shows how many palisade tiles are raised and the rule of
+  stronghold duty; for a ring tile it also says whether the tile is gate or wall
+  and whether it is raised.
 - **Historical basis**: Piast strongholds were defended by earth-and-timber
   ramparts built from timber boxes or hooked log frames filled with earth and
   stone, with a wooden breastwork on top. A palisade alone stands for this
@@ -181,14 +184,17 @@ even when the element is documented.
 
 ## Stronghold duty
 
-- **In game**: built (STEP-47, STEP-71). The player gives a household stronghold duty as its
+- **In game**: built (STEP-47, STEP-71, STEP-75). The player gives a household stronghold duty as its
   job. Its worker takes 2 logs from the stronghold, carries them to the next tile of
   the palisade ring and raises it in 600 ticks (10 s), then starts again. He
   takes logs only if 5 logs, the price of a house, stay in the stronghold;
   otherwise the house gets a "!" and, when selected, says "needs 7 logs in stock: 5
   kept for a house". With every tile raised or in the hands of another household it
   says "no wall to build". When the household gets another job, he first brings the logs he
-  carries back to the stronghold.
+  carries back to the stronghold. A selected house on duty, the selected stronghold
+  and a selected ring tile say that duty builds the palisade and any house can take
+  it, that the household takes 2 logs from the stronghold for each palisade tile
+  and raises it, and that a raised tile clears any forest on it and that wood is lost.
 - **Historical basis**: people had to build and repair strongholds for the ruler.
   It was a duty beside their own farming, not a craft. K. Modzelewski derives it
   from the common defence works of the tribes, which the Piast state took over on a

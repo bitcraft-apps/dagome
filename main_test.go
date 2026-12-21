@@ -437,3 +437,26 @@ func TestSelectField(t *testing.T) {
 		t.Error("the job buttons show for a field")
 	}
 }
+
+func TestSelectStronghold(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	s := g.w.Stronghold.Tile
+	for _, tt := range []struct {
+		p    sim.Point
+		want string
+	}{
+		{sim.Point{X: s.X + 1, Y: s.Y + 1}, "selected stronghold"},
+		{g.w.Stronghold.Gate()[0], "gate, not raised yet"},
+	} {
+		clickTile(g, ebiten.MouseButtonLeft, tt.p)
+		g.setPanel()
+		for _, want := range []string{tt.want, sim.DutyRule} {
+			if !strings.Contains(g.facts.Label, want) {
+				t.Errorf("after a click on %v the panel does not show %q:\n%s", tt.p, want, g.facts.Label)
+			}
+		}
+		if g.jobs.GetWidget().IsVisible() {
+			t.Errorf("the job buttons show for %v", tt.p)
+		}
+	}
+}

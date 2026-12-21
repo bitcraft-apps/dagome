@@ -19,6 +19,12 @@ type Stronghold struct {
 	Grain int // the one grain stock of the world
 }
 
+// covers reports whether p is one of the tiles of the stronghold s.
+func (s Stronghold) covers(p Point) bool {
+	return p.X >= s.Tile.X && p.X < s.Tile.X+StrongholdSize &&
+		p.Y >= s.Tile.Y && p.Y < s.Tile.Y+StrongholdSize
+}
+
 // strongholdSpot is where the stronghold should stand on a 64×64 map: near the centre.
 var strongholdSpot = Point{31, 31}
 

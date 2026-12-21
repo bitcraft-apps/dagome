@@ -3,6 +3,7 @@ package sim
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -137,5 +138,63 @@ FFFFF.FFFFFF
 	}
 	if len(w.Palisade) != ring {
 		t.Fatalf("after 100000 ticks: %d palisade tiles and %d logs, want the full ring of %d", len(w.Palisade), w.Stronghold.Logs, ring)
+	}
+}
+
+func TestSelectShowsPalisadeRule(t *testing.T) {
+	m, err := Parse(`
+......
+.F....
+......
+......
+......
+.....~
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Tile: Point{2, 2}}}
+	forest := Point{1, 1}
+	w.raise(forest)
+	w.raise(Point{2, 4})
+	if m.Tiles[1*m.W+1] != Grass || m.Wood[1*m.W+1] != 0 {
+		t.Error("a raised tile keeps its forest, but the rule says that it is cleared")
+	}
+	for _, tt := range []struct {
+		p    Point
+		want string
+	}{
+		{Point{2, 2}, "selected stronghold\n"},
+		{Point{3, 3}, "selected stronghold\n"},
+		{forest, "selected palisade tile 1,1: wall, raised\n"},
+		{Point{4, 1}, "selected palisade tile 4,1: wall, not raised yet\n"},
+		{Point{2, 4}, "selected palisade tile 2,4: gate, raised\n"},
+		{Point{3, 4}, "selected palisade tile 3,4: gate, not raised yet\n"},
+	} {
+		w.Selected = nil
+		if !w.Select(tt.p) {
+			t.Fatalf("%v cannot be selected", tt.p)
+		}
+		if w.Stronghold.covers(tt.p) && *w.Selected != w.Stronghold.Tile {
+			t.Errorf("selecting %v selects %v, want the top-left tile of the stronghold", tt.p, *w.Selected)
+		}
+		_, got, _ := strings.Cut(w.Status(), "\n\n") // the lines above always show the progress
+		for _, want := range []string{
+			tt.want,
+			"2 of 12 palisade tiles raised",
+			"any house can take it",
+			fmt.Sprintf("takes %d logs from the stronghold for each palisade tile", PalisadeCost),
+			"clears any forest on it and that wood is lost",
+		} {
+			if !strings.Contains(got, want) {
+				t.Errorf("selecting %v does not show %q:\n%s", tt.p, want, got)
+			}
+		}
+	}
+	before := *w.Selected
+	for _, p := range []Point{{0, 0}, {5, 5}, {-1, 2}} {
+		if w.Select(p) || *w.Selected != before {
+			t.Errorf("%v has nothing on it, but the selection is %v", p, *w.Selected)
+		}
 	}
 }

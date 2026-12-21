@@ -161,6 +161,7 @@ func TestHelp(t *testing.T) {
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
 		sim.FieldRule,
 		"job X Y JOB", "none, woodcutter, farmer or duty",
+		"duty builds the palisade and any house can take it",
 		"select X Y",
 		"n house with no job",
 	} {
@@ -240,7 +241,7 @@ F......
 		{"field 0 0", "cannot build on forest\n"},
 		{"field 9 9", "tile 9,9 is outside the map\n"},
 		{"job 0 1 farmer", "no house stands here\n"},
-		{"select 0 1", "no house or field is here\n"},
+		{"select 0 1", "no house, field, stronghold or palisade ring is here\n"},
 		{"job", help},
 		{"job 0 1", help},
 		{"job 0 1 miner", help},
@@ -268,6 +269,8 @@ F......
 		{"select 0 1", "selected house 0,1: duty at the stronghold\n" + dutyStall + "\n"},
 		{"job 0 1 none", "house 0,1: no job\n"},
 		{"select 0 2", "selected field 0,2: harvests left 3\n"},
+		{"select 4 2", "selected stronghold\n0 of 12 palisade tiles raised\nduty builds the palisade"},
+		{"select 3 3", "selected palisade tile 3,3: gate, not raised yet\n"},
 	} {
 		if got := run(w, tt.line); !strings.Contains(got, tt.want) {
 			t.Errorf("%q prints\n%swant %q in it", tt.line, got, tt.want)
