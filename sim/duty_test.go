@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -128,8 +129,8 @@ func TestDutyKeepsHousePrice(t *testing.T) {
 		}
 	}
 	wait()
-	if len(w.Palisade) != 1 || h.Stall != "no logs" {
-		t.Fatalf("%d tiles, stall %q; want 1 tile and %q", len(w.Palisade), h.Stall, "no logs")
+	if len(w.Palisade) != 1 || h.Stall == "" {
+		t.Fatalf("%d tiles, stall %q; want 1 tile and a stall", len(w.Palisade), h.Stall)
 	}
 	w.Stronghold.Logs++
 	w.Tick()
@@ -139,6 +140,15 @@ func TestDutyKeepsHousePrice(t *testing.T) {
 	wait()
 	if len(w.Palisade) != 2 || w.Stronghold.Logs != HouseCost {
 		t.Errorf("%d tiles and %d logs, want 2 and %d", len(w.Palisade), w.Stronghold.Logs, HouseCost)
+	}
+}
+
+func TestDutyReserveStall(t *testing.T) {
+	w := dutyWorld(t, PalisadeCost+HouseCost-1)
+	w.Tick()
+	want := fmt.Sprintf("needs %d logs in stock: %d kept for a house", PalisadeCost+HouseCost, HouseCost)
+	if got := w.Houses[0].Stall; got != want {
+		t.Errorf("stall %q with %d logs, want %q", got, w.Stronghold.Logs, want)
 	}
 }
 

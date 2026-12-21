@@ -51,6 +51,9 @@ func TestTextPlay(t *testing.T) {
 	}
 }
 
+// dutyStall is what a house on duty shows when the stronghold has too few logs.
+var dutyStall = fmt.Sprintf("needs %d logs in stock: %d kept for a house", sim.PalisadeCost+sim.HouseCost, sim.HouseCost)
+
 func TestScreen(t *testing.T) {
 	stall := fmt.Sprintf("no trees within %d tiles", sim.WorkRange)
 	w := &sim.World{
@@ -61,7 +64,7 @@ F.......
 ........
 .......~
 `),
-		Stronghold: sim.Stronghold{Tile: sim.Point{X: 3, Y: 1}, Logs: 7, Grain: 2},
+		Stronghold: sim.Stronghold{Tile: sim.Point{X: 3, Y: 1}, Logs: 6, Grain: 2},
 		Palisade:   []sim.Point{{X: 2, Y: 0}, {X: 3, Y: 3}},
 		Fields:     []sim.Field{{Tile: sim.Point{X: 6, Y: 0}, Harvests: 2}},
 		Houses: []sim.House{
@@ -69,7 +72,7 @@ F.......
 			{Kind: sim.Farmer, Tile: sim.Point{X: 7, Y: 2}},
 			{Kind: sim.Woodcutter, Tile: sim.Point{X: 0, Y: 2}},
 			{Kind: sim.Woodcutter, Tile: sim.Point{X: 1, Y: 2}},
-			{Kind: sim.Duty, Tile: sim.Point{X: 7, Y: 3}, Stall: "no logs"},
+			{Kind: sim.Duty, Tile: sim.Point{X: 7, Y: 3}, Stall: dutyStall},
 			{Kind: sim.NoJob, Tile: sim.Point{X: 4, Y: 0}, Stall: "no job"},
 		},
 		Workers: []sim.Worker{
@@ -82,7 +85,7 @@ F.......
 			{Tile: sim.Point{X: 4, Y: 0}},
 		},
 	}
-	want := fmt.Sprintf(`logs 7
+	want := fmt.Sprintf(`logs 6
 grain 2
 each household eats 1 grain every %d ticks
 palisade 2/12 tiles, 2 logs each
@@ -100,7 +103,7 @@ house 0,4: woodcutter, %s
 house 7,2: farmer
 house 0,2: woodcutter
 house 1,2: woodcutter
-house 7,3: duty at the stronghold, no logs
+house 7,3: duty at the stronghold, %s
 house 4,0: no job
 wood left at 0,0: 5
 worker 0,0: carries a log
@@ -108,7 +111,7 @@ worker 4,0: carries nothing
 worker 5,2: carries grain
 worker 5,4: carries a log
 worker 6,3: carries 2 logs
-`, sim.EatTicks, sim.GoalHouseholds, sim.GoalHoldTicks, stall)
+`, sim.EatTicks, sim.GoalHouseholds, sim.GoalHoldTicks, stall, dutyStall)
 	if got := screen(w); got != want {
 		t.Errorf("screen is\n%swant\n%s", got, want)
 	}
@@ -260,7 +263,7 @@ F......
 		{"job 0 1", "house 0,1: woodcutter\n"},
 		{"job 0 1", "house 0,1: farmer, no field: place a field for this farmer\n"},
 		{"field 0 2", "field 0,2: harvests left 3\n"},
-		{"job 0 1", "house 0,1: duty at the stronghold, no logs\n"},
+		{"job 0 1", "house 0,1: duty at the stronghold, " + dutyStall + "\n"},
 		{"job 0 1", "house 0,1: no job\n"},
 	} {
 		if got := run(w, tt.line); !strings.Contains(got, tt.want) {

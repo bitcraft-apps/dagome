@@ -64,7 +64,7 @@ func (w *World) nextWall() (p Point, stall string) {
 	case i < 0:
 		return Point{}, "no wall to build"
 	case w.Stronghold.Logs < PalisadeCost+HouseCost:
-		return Point{}, "no logs"
+		return Point{}, fmt.Sprintf("needs %d logs in stock: %d kept for a house", PalisadeCost+HouseCost, HouseCost)
 	}
 	return ring[i], ""
 }
