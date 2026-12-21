@@ -1,6 +1,9 @@
 package sim
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // GoalHouseholds is how many households must be fed at once for the scenario
 // goal. Balance runs set it (STEP-57).
@@ -37,6 +40,47 @@ func (w *World) idleWithoutGrain() int {
 // GoalHold returns how many ticks the goal conditions have held so far.
 func (w *World) GoalHold() int { return w.hold }
 
+// GoalState is the goal as the panel and textplay show it, with one hint line.
+type GoalState struct {
+	Fed              int
+	Need             int
+	PalisadeComplete bool
+	Hold             int
+	HoldTicks        int
+	Reset            bool // a hold reset is inside its notice window
+	Won              bool
+	Hint             string
+}
+
+// Goal returns the goal state and the one hint line. Hint priority: won, hold
+// reset, no grain, incomplete palisade, hold running, then the fed count.
+func (w *World) Goal() GoalState {
+	g := GoalState{
+		Fed:              w.FedHouseholds(),
+		Need:             GoalHouseholds,
+		PalisadeComplete: w.PalisadeLeft() == 0,
+		Hold:             w.hold,
+		HoldTicks:        GoalHoldTicks,
+		Reset:            w.resetAt > 0 && w.Ticks < w.resetAt+FieldNoticeTicks,
+		Won:              w.Won(),
+	}
+	switch {
+	case g.Won:
+		g.Hint = "Goal met. Keep building"
+	case g.Reset:
+		g.Hint = "Hold reset: too few households fed"
+	case w.Stronghold.Grain == 0:
+		g.Hint = "No grain: switch a house to farmer"
+	case !g.PalisadeComplete:
+		g.Hint = "Finish the palisade"
+	case g.Hold > 0:
+		g.Hint = "Hold steady"
+	default:
+		g.Hint = fmt.Sprintf("%d of %d households fed", min(g.Fed, g.Need), g.Need)
+	}
+	return g
+}
+
 // Won reports whether the scenario goal has been met: the ring was complete and
 // GoalHouseholds households stayed fed for GoalHoldTicks. A win is never lost.
 func (w *World) Won() bool { return w.wonAt > 0 }
@@ -47,7 +91,7 @@ func (w *World) updateGoal() {
 	fed := w.FedHouseholds()
 	if w.PalisadeLeft() != 0 || fed < GoalHouseholds {
 		if w.hold > 0 && fed < GoalHouseholds {
-			w.resetAt, w.resetFed = w.Ticks, fed
+			w.resetAt = w.Ticks
 		}
 		w.hold = 0
 		return
@@ -60,59 +104,52 @@ func (w *World) updateGoal() {
 	}
 }
 
-// Status returns the stock, palisade, tick, goal, idle household and win lines, the
-// notices and the selected house, field, stronghold or ring tile that the window shows.
+// Status returns the idle household, notice and selected house, field,
+// stronghold or ring tile lines that the window shows below the goal and stock
+// blocks.
 func (w *World) Status() string {
-	s := fmt.Sprintf("logs %d\ngrain %d\n%s\ntick %d\ngoal: households fed %d (need %d)\nhold %d/%d ticks",
-		w.Stronghold.Logs, w.Stronghold.Grain, w.PalisadeStatus(), w.Ticks,
-		w.FedHouseholds(), GoalHouseholds, w.hold, GoalHoldTicks)
-	if !w.Won() {
-		s += fmt.Sprintf("\nthe hold needs the full palisade and %d fed households at once and resets to 0 if either condition fails", GoalHouseholds)
-	}
+	var lines, sel []string
 	if n := w.idleWithoutGrain(); n > 0 {
 		unit := "households"
 		if n == 1 {
 			unit = "household"
 		}
-		s += fmt.Sprintf("\n%d %s idle with no grain", n, unit)
-	}
-	if w.Stronghold.Grain == 0 {
-		s += "\n" + grainRecovery
-	}
-	if w.resetAt > 0 && w.Ticks < w.resetAt+FieldNoticeTicks {
-		s += fmt.Sprintf("\nhold reset at tick %d: no grain, fed %d (need %d)", w.resetAt, w.resetFed, GoalHouseholds)
-	}
-	if w.Won() {
-		s += fmt.Sprintf("\nwin: goal met at tick %d; you can keep building", w.wonAt)
+		lines = append(lines, fmt.Sprintf("%d %s idle with no grain", n, unit))
 	}
 	if w.FieldNotice != "" {
-		s += "\n" + w.FieldNotice
+		lines = append(lines, w.FieldNotice)
 	}
 	if w.Selected != nil {
 		if i := w.fieldAt(*w.Selected); i >= 0 {
 			f := w.Fields[i]
-			s += fmt.Sprintf("\n\nselected field %d,%d: harvests left %d", f.Tile.X, f.Tile.Y, f.Harvests)
+			sel = append(sel, fmt.Sprintf("selected field %d,%d: harvests left %d", f.Tile.X, f.Tile.Y, f.Harvests))
 		} else if p := w.selectedPalisade(*w.Selected); p != "" {
-			s += "\n\n" + p
+			sel = append(sel, p)
 		}
 	}
 	if h := w.SelectedHouse(); h != nil {
-		s += fmt.Sprintf("\n\nselected house %d,%d: %v", h.Tile.X, h.Tile.Y, h.Kind)
+		sel = append(sel, fmt.Sprintf("selected house %d,%d: %v", h.Tile.X, h.Tile.Y, h.Kind))
 		if h.Kind == Woodcutter {
-			s += fmt.Sprintf("\n%d wood left within %d tiles", w.woodInRange(h.Tile), WorkRange)
+			sel = append(sel, fmt.Sprintf("%d wood left within %d tiles", w.woodInRange(h.Tile), WorkRange))
 			if h.Stall == "" {
 				if a := w.Workers[w.houseAt(h.Tile)].activity(); a != "" {
-					s += "\nnow: " + a
+					sel = append(sel, "now: "+a)
 				}
 			}
 		}
 		if h.Stall != "" && h.Stall != h.Kind.String() {
-			s += "\n" + h.Stall
+			sel = append(sel, h.Stall)
 		}
 		if w.Stronghold.Grain == 0 {
-			s += "\n" + grainRecovery
+			sel = append(sel, grainRecovery)
 		}
-		s += fmt.Sprintf("\n%s\neach household eats 1 grain every %d ticks", h.Kind.rule(), EatTicks)
+		sel = append(sel, fmt.Sprintf("%s\neach household eats 1 grain every %d ticks", h.Kind.rule(), EatTicks))
 	}
-	return s
+	if len(sel) > 0 {
+		if len(lines) > 0 {
+			lines = append(lines, "")
+		}
+		lines = append(lines, sel...)
+	}
+	return strings.Join(lines, "\n")
 }

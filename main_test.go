@@ -223,16 +223,52 @@ func TestSpeedButtons(t *testing.T) {
 		press(g.speeds[i%len(g.speeds)])
 		g.setPanel()
 		if g.w.Speed != want {
-			t.Errorf("the button %s sets the speed %s", speedLabels[want], speedLabels[g.w.Speed])
+			t.Errorf("the button %d sets the speed %d, want %d", i%len(g.speeds), g.w.Speed, want)
 		}
 		for j, b := range g.speeds {
 			if got := b.Image() == currentImage; got != (speeds[j] == want) {
-				t.Errorf("at speed %s the button %s shows as current: %v", speedLabels[want], speedLabels[speeds[j]], got)
+				t.Errorf("at speed %d the button %d shows as current: %v", want, j, got)
 			}
 		}
 	}
 	if g.resume != sim.Speed4x {
-		t.Errorf("after the pause button Space goes back to %s, want 4x", speedLabels[g.resume])
+		t.Errorf("after the pause button Space goes back to speed %d, want %d", g.resume, sim.Speed4x)
+	}
+}
+
+func TestSpeedNoText(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	img := ebiten.NewImage(g.Layout(0, 0))
+	g.Draw(img)
+	glyphs := map[*ebiten.Image]bool{}
+	for j, b := range g.speeds {
+		gi := b.GraphicImage()
+		if gi == nil || gi.Idle == nil || gi.Idle.Bounds().Empty() {
+			t.Errorf("the speed button %d has no drawn glyph", j)
+			continue
+		}
+		if glyphs[gi.Idle] {
+			t.Errorf("the speed button %d shares its glyph with another speed", j)
+		}
+		glyphs[gi.Idle] = true
+		if txt := b.Text(); txt != nil && txt.Label != "" {
+			t.Errorf("the speed button %d has a word label %q, want a drawn glyph", j, txt.Label)
+		}
+	}
+	if len(glyphs) != len(speeds) {
+		t.Errorf("%d distinct speed glyphs, want %d", len(glyphs), len(speeds))
+	}
+	for i, want := range speeds {
+		press(g.speeds[i])
+		g.setPanel()
+		if s := g.panelText(); strings.Contains(s, "speed") {
+			t.Errorf("at speed %d the panel prints a speed line:\n%s", want, s)
+		}
+		for j, b := range g.speeds {
+			if got := b.Image() == currentImage; got != (speeds[j] == want) {
+				t.Errorf("at speed %d the button %d shows as current: %v", want, j, got)
+			}
+		}
 	}
 }
 
@@ -265,15 +301,14 @@ func TestWindowShowsWinStatus(t *testing.T) {
 	if !g.w.Won() {
 		t.Fatal("the window script did not reach the win")
 	}
+	goal := g.w.Goal()
+	if !goal.Won || goal.Hint != "Goal met. Keep building" || goal.Fed != sim.GoalHouseholds || goal.Need != sim.GoalHouseholds || !goal.PalisadeComplete || goal.Hold != sim.GoalHoldTicks {
+		t.Errorf("the won goal state is %+v, want the full win block", goal)
+	}
 	status := g.panelText()
-	for _, want := range []string{
-		"tick 105000",
-		fmt.Sprintf("households fed %d (need %d)", sim.GoalHouseholds, sim.GoalHouseholds),
-		fmt.Sprintf("hold %d/%d ticks", sim.GoalHoldTicks, sim.GoalHoldTicks),
-		"win:",
-	} {
-		if !strings.Contains(status, want) {
-			t.Errorf("the panel does not show %q:\n%s", want, status)
+	for _, gone := range []string{"tick ", "goal: households fed", "hold 2000/2000 ticks", "the hold needs", "win:", "palisade ", "logs ", "grain "} {
+		if strings.Contains(status, gone) {
+			t.Errorf("the panel still shows the old goal text %q:\n%s", gone, status)
 		}
 	}
 }
@@ -316,7 +351,7 @@ func TestPanelFits(t *testing.T) {
 	if err := g.play(strings.NewReader(winScript + noFarmers)); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; !strings.Contains(g.w.Status(), "hold reset"); i++ {
+	for i := 0; !g.w.Goal().Reset; i++ {
 		if i == 200000 {
 			t.Fatal("hunger did not reset the hold")
 		}
@@ -327,9 +362,20 @@ func TestPanelFits(t *testing.T) {
 	g.show(fmt.Errorf("not enough wood: a house needs %d wood in range or %d logs in stock", sim.HouseCost, 2*sim.HouseCost))
 	g.picked = buildings[1] // the longer rule
 	g.setPanel()
-	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "palisade 12/12", "goal:", "hold 0/", "hold reset", "idle", "win:", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
+	if goal := g.w.Goal(); !goal.Reset || goal.Hold != 0 {
+		t.Errorf("goal at the reset is %+v, want the reset notice and an empty hold", goal)
+	}
+	if s := g.w.Stocks(); s.Grain != 0 || !s.NoGrain {
+		t.Errorf("stocks at the reset = %+v, want an empty granary with the zero-grain flag", s)
+	}
+	for _, want := range []string{"FPS", "idle", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
 		if !strings.Contains(g.facts.Label, want) {
 			t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
+		}
+	}
+	for _, line := range strings.Split(g.facts.Label, "\n") {
+		if strings.HasPrefix(line, "logs ") || strings.HasPrefix(line, "grain ") {
+			t.Errorf("the panel text still shows the old stock line %q:\n%s", line, g.facts.Label)
 		}
 	}
 	w, h := g.ui.Container.PreferredSize()
@@ -338,26 +384,30 @@ func TestPanelFits(t *testing.T) {
 	}
 }
 
-func TestGoalLinesFitPanel(t *testing.T) {
-	g := newGame(sim.NewWorld(1))
-	if err := g.play(strings.NewReader(winScript)); err != nil {
-		t.Fatal(err)
-	}
-	panel := g.panelText()
+func TestGoalHintsFitPanel(t *testing.T) {
 	var face text.Face = text.NewGoXFace(basicfont.Face7x13)
 	maxWidth := float64(panelWidth - 2*panelPad)
-	lines := 0
-	for _, line := range strings.Split(panel, "\n") {
-		if !strings.HasPrefix(line, "goal: households fed ") && !strings.HasPrefix(line, "hold ") {
-			continue
-		}
-		lines++
+	hints := []string{
+		"Goal met. Keep building",
+		"Hold reset: too few households fed",
+		"No grain: switch a house to farmer",
+		"Finish the palisade",
+		"Hold steady",
+		fmt.Sprintf("%d of %d households fed", sim.GoalHouseholds, sim.GoalHouseholds),
+		"Found the stronghold",
+	}
+	for _, line := range hints {
 		if w, _ := text.Measure(line, face, 0); w > maxWidth {
-			t.Errorf("the panel line %q is %.0f px wide, want at most %.0f px so it does not wrap", line, w, maxWidth)
+			t.Errorf("the goal text %q is %.0f px wide, want at most %.0f px so it does not wrap", line, w, maxWidth)
 		}
 	}
-	if lines != 2 {
-		t.Errorf("the panel has %d goal lines, want the fed and hold lines:\n%s", lines, panel)
+}
+
+func TestGoalBlockSpace(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	g.Draw(ebiten.NewImage(g.Layout(0, 0)))
+	if y := g.facts.GetWidget().Rect.Min.Y; y < panelTop {
+		t.Errorf("the panel text starts at y = %d, want %d or more below the goal block", y, panelTop)
 	}
 }
 

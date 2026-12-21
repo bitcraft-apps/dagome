@@ -107,118 +107,79 @@ func TestScenarioGoal(t *testing.T) {
 	if got := w.FedHouseholds(); got != GoalHouseholds {
 		t.Errorf("fed households %d, want %d", got, GoalHouseholds)
 	}
-	status := w.Status()
-	for _, want := range []string{
-		fmt.Sprintf("tick %d", GoalHoldTicks),
-		fmt.Sprintf("households fed %d (need %d)", GoalHouseholds, GoalHouseholds),
-		fmt.Sprintf("hold %d/%d ticks", GoalHoldTicks, GoalHoldTicks),
-		"win:",
-	} {
-		if !strings.Contains(status, want) {
-			t.Errorf("status does not show %q:\n%s", want, status)
-		}
+	g := w.Goal()
+	if !g.Won || g.Hold != GoalHoldTicks || g.Fed != GoalHouseholds || g.Need != GoalHouseholds {
+		t.Errorf("goal = %+v, want a won goal at full hold with %d of %d fed", g, GoalHouseholds, GoalHouseholds)
+	}
+	if g.Hint != "Goal met. Keep building" {
+		t.Errorf("win hint = %q, want the win hint", g.Hint)
 	}
 }
 
-func TestGoalStatus(t *testing.T) {
+func TestGoalState(t *testing.T) {
 	w := goalWorld(t)
-	w.Tick()
-	status := w.Status()
-	var fedLine, holdLine string
-	for _, line := range strings.Split(status, "\n") {
-		if strings.HasPrefix(line, "goal: households fed ") {
-			fedLine = line
-		}
-		if strings.HasPrefix(line, "hold ") {
-			holdLine = line
-		}
+	g := w.Goal()
+	if g.Fed != GoalHouseholds || g.Need != GoalHouseholds || !g.PalisadeComplete || g.Hold != 0 || g.HoldTicks != GoalHoldTicks || g.Reset || g.Won {
+		t.Fatalf("fresh goal = %+v, want all fed, palisade complete, hold 0/%d", g, GoalHoldTicks)
 	}
-	want := fmt.Sprintf("hold %d/%d ticks", 1, GoalHoldTicks)
-	if holdLine != want {
-		t.Errorf("hold line is %q, want %q in the status:\n%s", holdLine, want, status)
+	if want := fmt.Sprintf("%d of %d households fed", GoalHouseholds, GoalHouseholds); g.Hint != want {
+		t.Errorf("fresh hint = %q, want %q", g.Hint, want)
 	}
-	if fedLine == "" {
-		t.Errorf("no fed households line in the status:\n%s", status)
-	}
-	if strings.Contains(fedLine, "hold ") {
-		t.Errorf("fed line %q contains the hold\n%s", fedLine, status)
-	}
-}
 
-func TestHoldRuleShown(t *testing.T) {
-	rule := fmt.Sprintf("the hold needs the full palisade and %d fed households at once and resets to 0 if either condition fails", GoalHouseholds)
-	check := func(when string, w *World, shown bool) {
-		t.Helper()
-		status := w.Status()
-		if got := strings.Contains(status, rule); got != shown {
-			t.Errorf("%s: status shows the hold rule = %v, want %v:\n%s", when, got, shown, status)
-		}
+	w.Houses[0].unfed = true
+	if g := w.Goal(); g.Fed != GoalHouseholds-1 || g.Hint != fmt.Sprintf("%d of %d households fed", GoalHouseholds-1, GoalHouseholds) {
+		t.Errorf("one unfed household: goal = %+v, want the fed hint with %d of %d", g, GoalHouseholds-1, GoalHouseholds)
 	}
-	w := goalWorld(t)
+	w.Houses[0].unfed = false
+
 	w.Tick()
-	check("hold running", w, true)
+	if g := w.Goal(); g.Hold != 1 || g.Hint != "Hold steady" {
+		t.Errorf("hold running: goal = %+v, want hold 1 and the hold hint", g)
+	}
+
 	w.Palisade = w.Palisade[1:]
 	w.Tick()
-	check("ring incomplete", w, true)
+	if g := w.Goal(); g.PalisadeComplete || g.Hold != 0 || g.Hint != "Finish the palisade" {
+		t.Errorf("ring incomplete: goal = %+v, want incomplete palisade, hold 0 and the palisade hint", g)
+	}
+	w.Stronghold.Grain = 0
+	if g := w.Goal(); g.Hint != "No grain: switch a house to farmer" {
+		t.Errorf("no grain with an incomplete ring: hint = %q, want the grain hint to win", g.Hint)
+	}
+
 	w = goalWorld(t)
-	starve(t, w)
-	check("too few fed", w, true)
+	for range 10 {
+		w.Tick()
+	}
+	if g := w.Goal(); g.Reset {
+		t.Fatalf("goal shows a reset while the hold runs: %+v", g)
+	}
+	w.Stronghold.Grain = 0
+	w.Houses[0].eat = EatTicks - 1
+	w.Tick()
+	if g := w.Goal(); !g.Reset || g.Hold != 0 || g.Hint != "Hold reset: too few households fed" {
+		t.Errorf("after the reset: goal = %+v, want the reset hint to win with hold 0", g)
+	}
+	for range FieldNoticeTicks - 1 {
+		w.Tick()
+	}
+	if g := w.Goal(); !g.Reset {
+		t.Errorf("the reset notice ended before %d ticks: %+v", FieldNoticeTicks-1, g)
+	}
+	w.Tick()
+	if g := w.Goal(); g.Reset || g.Hint != "No grain: switch a house to farmer" {
+		t.Errorf("after the reset window: goal = %+v, want no reset and the grain hint", g)
+	}
+
 	w = goalWorld(t)
 	for range GoalHoldTicks {
 		w.Tick()
 	}
-	check("after the win", w, false)
-}
-
-func TestGoalLineWaitsForRing(t *testing.T) {
-	w := goalWorld(t)
-	ring := w.Palisade
-	rule := fmt.Sprintf("\nthe hold needs the full palisade and %d fed households at once and resets to 0 if either condition fails", GoalHouseholds)
-	for _, tt := range []struct {
-		palisade []Point
-		hold     int
-	}{
-		{ring[1:], 0},
-		{ring, 1},
-	} {
-		w.Palisade = tt.palisade
-		w.Tick()
-		want := fmt.Sprintf("goal: households fed %d (need %d)\nhold %d/%d ticks%s",
-			GoalHouseholds, GoalHouseholds, tt.hold, GoalHoldTicks, rule)
-		if got := w.Status(); !strings.HasSuffix(got, want) {
-			t.Errorf("with %d of %d palisade tiles: status does not end with %q:\n%s", len(tt.palisade), len(ring), want, got)
-		}
-	}
-}
-
-func TestHoldResetNotice(t *testing.T) {
-	w := goalWorld(t)
-	hunger := func(i int) { // household i finds no grain in the next tick
-		w.Stronghold.Grain = 0
-		w.Houses[i].eat = EatTicks - 1
-		w.Tick()
-	}
-	for range 10 {
-		w.Tick()
-	}
-	if got := w.Status(); strings.Contains(got, "hold reset") {
-		t.Fatalf("status shows a reset while the hold runs:\n%s", got)
-	}
-	hunger(0)
-	if got := w.GoalHold(); got != 0 {
-		t.Fatalf("hold %d with a hungry household, want 0", got)
-	}
-	want := fmt.Sprintf("\nhold reset at tick 11: no grain, fed %d (need %d)", GoalHouseholds-1, GoalHouseholds)
-	hunger(1) // the hold is 0 already, so this is no new reset
-	for range FieldNoticeTicks - 2 {
-		w.Tick()
-	}
-	if got := w.Status(); !strings.Contains(got, want) {
-		t.Errorf("status %d ticks after the reset does not show %q:\n%s", FieldNoticeTicks-1, want, got)
-	}
+	w.Stronghold.Grain = 0
+	w.Houses[0].eat = EatTicks - 1
 	w.Tick()
-	if got := w.Status(); strings.Contains(got, "hold reset") {
-		t.Errorf("status still shows the reset after %d ticks:\n%s", FieldNoticeTicks, got)
+	if g := w.Goal(); !g.Won || g.Hint != "Goal met. Keep building" {
+		t.Errorf("after a win and a later shortage: goal = %+v, want the win hint to win", g)
 	}
 }
 
@@ -235,9 +196,9 @@ func TestIdleWithoutGrainLine(t *testing.T) {
 	}
 	check("all fed", "")
 	starve(t, w) // the farmers go hungry too, but keep working
-	check("two hungry woodcutters", "\n2 households idle with no grain")
+	check("two hungry woodcutters", "2 households idle with no grain")
 	w.SetJob(w.Houses[0].Tile, Farmer)
-	check("one of them a farmer now", "\n1 household idle with no grain")
+	check("one of them a farmer now", "1 household idle with no grain")
 	w.Stronghold.Grain = GoalHouseholds
 	w.Tick()
 	check("fed again", "")
@@ -252,26 +213,29 @@ func TestGrainZeroRecoveryRule(t *testing.T) {
 		t.Fatal("selecting the first house failed")
 	}
 	starve(t, w)
-	status, panel, ok := strings.Cut(w.Status(), "\n\nselected house")
-	if !ok {
-		t.Fatalf("status has no selected-house panel:\n%s", w.Status())
+	status := w.Status()
+	if !strings.Contains(status, "\n\nselected house") {
+		t.Fatalf("status has no selected-house panel:\n%s", status)
 	}
-	for _, want := range []string{
-		"4 households idle with no grain",
-		"a hungry farmer household keeps working",
-		"switching a house to farmer is free",
-	} {
-		if !strings.Contains(status, want) {
-			t.Errorf("status does not show %q:\n%s", want, status)
+	top, _, _ := strings.Cut(status, "\n\nselected house")
+	if !strings.Contains(top, "4 households idle with no grain") {
+		t.Errorf("status does not show the idle count:\n%s", status)
+	}
+	for _, gone := range []string{"a hungry farmer household keeps working", "switching a house to farmer is free"} {
+		if strings.Contains(top, gone) {
+			t.Errorf("status still shows the recovery prose %q above the selection:\n%s", gone, status)
 		}
+	}
+	if got := w.Goal().Hint; got != "No grain: switch a house to farmer" {
+		t.Errorf("goal hint = %q, want the no-grain hint", got)
 	}
 	for _, want := range []string{
 		"no grain",
 		"a hungry farmer household keeps working",
 		"switching a house to farmer is free",
 	} {
-		if !strings.Contains(panel, want) {
-			t.Errorf("selected-house panel does not show %q:\n%s", want, panel)
+		if !strings.Contains(status, want) {
+			t.Errorf("selected-house panel does not show %q:\n%s", want, status)
 		}
 	}
 	logs := w.Stronghold.Logs
@@ -309,18 +273,15 @@ func TestWinStays(t *testing.T) {
 	}
 	check := func(when string, hold int) {
 		t.Helper()
-		if !w.Won() {
-			t.Errorf("%s: the win is lost", when)
+		g := w.Goal()
+		if !g.Won || !w.Won() {
+			t.Errorf("%s: the win is lost: %+v", when, g)
 		}
-		status := w.Status()
-		for _, want := range []string{
-			fmt.Sprintf("win: goal met at tick %d;", GoalHoldTicks),
-			fmt.Sprintf("households fed %d (need %d)", w.FedHouseholds(), GoalHouseholds),
-			fmt.Sprintf("hold %d/%d ticks", hold, GoalHoldTicks),
-		} {
-			if !strings.Contains(status, want) {
-				t.Errorf("%s: status does not show %q:\n%s", when, want, status)
-			}
+		if g.Fed != w.FedHouseholds() || g.Need != GoalHouseholds || g.Hold != hold || g.HoldTicks != GoalHoldTicks {
+			t.Errorf("%s: goal = %+v, want fed %d of %d at hold %d/%d", when, g, w.FedHouseholds(), GoalHouseholds, hold, GoalHoldTicks)
+		}
+		if g.Hint != "Goal met. Keep building" {
+			t.Errorf("%s: hint = %q, want the win hint", when, g.Hint)
 		}
 	}
 	check("at the win", GoalHoldTicks)

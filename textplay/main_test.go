@@ -86,13 +86,13 @@ F.......
 			{Tile: sim.Point{X: 4, Y: 0}},
 		},
 	}
-	want := fmt.Sprintf(`logs 6
+	want := fmt.Sprintf(`Found the stronghold
+households fed %d/%d
+palisade incomplete
+hold 0/%d
+Finish the palisade
+logs 6
 grain 2
-palisade 2/12 tiles, 2 logs each
-tick 0
-goal: households fed 6 (need %d)
-hold 0/%d ticks
-the hold needs the full palisade and %d fed households at once and resets to 0 if either condition fails
    00000000
    01234567
  0 F.#.n.=.
@@ -112,7 +112,7 @@ worker 4,0: carries nothing
 worker 5,2: carries grain
 worker 5,4: carries a log
 worker 6,3: carries 2 logs
-`, sim.GoalHouseholds, sim.GoalHoldTicks, sim.GoalHouseholds, stall, dutyStall)
+`, sim.GoalHouseholds, sim.GoalHouseholds, sim.GoalHoldTicks, stall, dutyStall)
 	if got := screen(w); got != want {
 		t.Errorf("screen is\n%swant\n%s", got, want)
 	}
@@ -143,15 +143,25 @@ func TestWinStatus(t *testing.T) {
 	if !w.Won() {
 		t.Fatal("not won after the first meal and the hold time")
 	}
+	g := w.Goal()
+	if !g.Won || g.Fed != sim.GoalHouseholds || g.Need != sim.GoalHouseholds || g.Hold != sim.GoalHoldTicks || !g.PalisadeComplete {
+		t.Fatalf("goal = %+v, want a won goal with the full palisade and hold", g)
+	}
 	out := screen(w)
 	for _, want := range []string{
-		fmt.Sprintf("tick %d", sim.EatTicks+sim.GoalHoldTicks),
-		fmt.Sprintf("households fed %d (need %d)", sim.GoalHouseholds, sim.GoalHouseholds),
-		fmt.Sprintf("hold %d/%d ticks", sim.GoalHoldTicks, sim.GoalHoldTicks),
-		"win:",
+		"Found the stronghold\n",
+		fmt.Sprintf("households fed %d/%d\n", sim.GoalHouseholds, sim.GoalHouseholds),
+		"palisade complete\n",
+		fmt.Sprintf("hold %d/%d\n", sim.GoalHoldTicks, sim.GoalHoldTicks),
+		"Goal met. Keep building\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("screen does not show %q:\n%s", want, out)
+		}
+	}
+	for _, gone := range []string{"tick ", "goal: households fed", "hold 2000/2000 ticks", "the hold needs", "win:"} {
+		if strings.Contains(out, gone) {
+			t.Errorf("screen still shows the old goal text %q:\n%s", gone, out)
 		}
 	}
 }
@@ -201,6 +211,7 @@ func TestGrainZeroRecoveryOnScreen(t *testing.T) {
 	w.Select(house)
 	out := run(w, fmt.Sprintf("wait %d", sim.EatTicks))
 	for _, want := range []string{
+		"grain 0 (no grain)\n",
 		"1 household idle with no grain",
 		"a hungry farmer household keeps working",
 		"switching a house to farmer is free",

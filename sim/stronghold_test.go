@@ -145,3 +145,14 @@ func TestUntouchedWorld(t *testing.T) {
 			s.Logs, s.Grain, len(w.Palisade), StartingLogs, StartingGrain)
 	}
 }
+
+func TestStockState(t *testing.T) {
+	w := NewWorld(seed)
+	if s := w.Stocks(); s.Logs != StartingLogs || s.Grain != StartingGrain || s.NoGrain {
+		t.Errorf("start stocks = %+v, want %d logs, %d grain and no warning", s, StartingLogs, StartingGrain)
+	}
+	w.Stronghold.Logs, w.Stronghold.Grain = 7, 0
+	if s := w.Stocks(); s.Logs != 7 || s.Grain != 0 || !s.NoGrain {
+		t.Errorf("empty granary stocks = %+v, want 7 logs, 0 grain and the zero-grain flag", s)
+	}
+}

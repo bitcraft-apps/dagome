@@ -19,7 +19,7 @@ the player can keep building after the goal is met: the win stays, even when the
 economy later fails. Enemies, if they ever come, are another mode and not part of
 the MVP.
 
-## MVP: "Found the gród"
+## MVP: "Found the stronghold"
 
 A peaceful scenario. The player wins when, at the same time:
 
@@ -44,7 +44,8 @@ Bug fixes, refactors and tools are not features, so the scope does not limit the
 The owner chose this on 2026-12-20 and added the map signs and the rules text on
 2026-12-21. It replaces the debug text in the window and is in the MVP scope. The
 playtest of milestone 1 is recorded, and the plain HUD was built in STEP-69 to
-STEP-72. Pixel art comes after it.
+STEP-72; the goal block, stock icons and drawn speed controls came in STEP-86 to
+STEP-88. Pixel art comes after it.
 
 - **Model:** Warcraft 2. A fixed panel at the side of the map holds the stocks, the
   speed and the buttons. It covers no map tile. Windows that open on the map, as in
@@ -53,6 +54,20 @@ STEP-72. Pixel art comes after it.
   cancels. Build mode ends after one placement. A refused placement keeps its reason
   in the panel until the next click on the map or panel action; a click in the panel
   that does nothing keeps it.
+- **Goal readout:** the top of the panel shows the goal as a block: the "Found the
+  stronghold" header, household pips with an X/Y count, a palisade done/missing
+  marker, a hold bar and one hint line. The hint names the first thing that holds the
+  goal back, in priority order: won, hold reset, no grain, incomplete palisade, hold
+  running, then the fed count. A reset shows for the same notice window as a field
+  notice. The bar has no tick or second numbers and the standing rules paragraph is
+  gone.
+- **Stocks:** the panel shows logs and grain below the goal block as icons with
+  counts. An empty granary shows its count in the warning colour with a warning
+  mark, and the goal hint says to switch a house to farmer. The recovery sentence
+  stays only in the selected-house text when grain is zero, where the rule matters.
+- **Speed:** the panel shows pause, 1x, 2x and 4x as drawn glyphs (pause bars and
+  one, two and three play marks) with the current speed highlighted. No speed text
+  line is printed; Space and the 1, 2 and 3 keys still change speed.
 - **Selected house:** a click on a house shows its job and why it is stuck, with a
   button for each job.
 - **Selected stronghold or palisade ring tile:** a click shows how much of the
