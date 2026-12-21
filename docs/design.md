@@ -44,7 +44,8 @@ Bug fixes, refactors and tools are not features, so the scope does not limit the
 The owner chose this on 2026-12-20 and added the map signs and the rules text on
 2026-12-21. It replaces the debug text in the window and is in the MVP scope. The
 playtest of milestone 1 is recorded, and the plain HUD was built in STEP-69 to
-STEP-72. Pixel art comes after it.
+STEP-72; the goal block, stock icons and drawn speed controls came in STEP-86 to
+STEP-88. Pixel art comes after it.
 
 - **Model:** Warcraft 2. A fixed panel at the side of the map holds the stocks, the
   speed and the buttons. It covers no map tile. Windows that open on the map, as in
@@ -64,6 +65,9 @@ STEP-72. Pixel art comes after it.
   counts. An empty granary shows its count in the warning colour with a warning
   mark, and the goal hint says to switch a house to farmer. The recovery sentence
   stays only in the selected-house text when grain is zero, where the rule matters.
+- **Speed:** the panel shows pause, 1x, 2x and 4x as drawn glyphs (pause bars and
+  one, two and three play marks) with the current speed highlighted. No speed text
+  line is printed; Space and the 1, 2 and 3 keys still change speed.
 - **Selected house:** a click on a house shows its job and why it is stuck, with a
   button for each job.
 - **Selected stronghold or palisade ring tile:** a click shows how much of the

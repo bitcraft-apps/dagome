@@ -90,13 +90,6 @@ var walkerColors = map[sim.Kind]color.RGBA{
 	sim.StressCarrier: {0xf5, 0xd0, 0x40, 0xff},
 }
 
-var speedLabels = map[sim.Speed]string{
-	sim.Paused:  "paused",
-	sim.Speed1x: "1x",
-	sim.Speed2x: "2x",
-	sim.Speed4x: "4x",
-}
-
 var speedKeys = []struct {
 	key   ebiten.Key
 	speed sim.Speed
@@ -166,6 +159,17 @@ func newGame(w *sim.World) *game {
 		in.AddChild(b)
 		return b
 	}
+	speedButton := func(in *widget.Container, s sim.Speed, click func()) *widget.Button {
+		b := widget.NewButton(
+			widget.ButtonOpts.Image(buttonImage),
+			widget.ButtonOpts.Graphic(&widget.GraphicImage{Idle: speedGlyph(s)}),
+			widget.ButtonOpts.GraphicPadding(*widget.NewInsetsSimple(4)),
+			widget.ButtonOpts.DisableDefaultKeys(), // Space pauses the game
+			widget.ButtonOpts.ClickedHandler(func(*widget.ButtonClickedEventArgs) { click() }),
+		)
+		in.AddChild(b)
+		return b
+	}
 	g.jobs = group(1)
 	for job := sim.NoJob; job <= sim.Duty; job++ {
 		g.buttons = append(g.buttons, button(g.jobs, job.String(), func() {
@@ -185,7 +189,7 @@ func newGame(w *sim.World) *game {
 		}))
 	}
 	for _, s := range speeds {
-		g.speeds = append(g.speeds, button(speedRow, speedLabels[s], func() {
+		g.speeds = append(g.speeds, speedButton(speedRow, s, func() {
 			if g.w.Speed != s {
 				g.setSpeed(s)
 				g.msg = ""
@@ -519,20 +523,61 @@ func mark(b *widget.Button, current bool) {
 	}
 }
 
-// panelText returns the text the panel shows below the goal block. The frame
-// rates matter only in the stress test.
+// panelText returns the text the panel shows below the goal and stock blocks.
+// The frame rates matter only in the stress test.
 func (g *game) panelText() string {
-	s := "speed " + speedLabels[g.w.Speed] + "\n" + g.w.Status()
+	s := g.w.Status()
 	if len(g.w.Walkers) > 0 {
-		s = fmt.Sprintf("FPS %.1f\nTPS %.1f\n", ebiten.ActualFPS(), ebiten.ActualTPS()) + s
+		s = fmt.Sprintf("FPS %.1f\nTPS %.1f", ebiten.ActualFPS(), ebiten.ActualTPS()) + joinBlock(s)
 	}
 	if g.picked != nil {
-		s += "\n\n" + g.picked.rule + "\nclick free grass to place it; right click or Esc cancels"
+		s = joinBlock(s) + g.picked.rule + "\nclick free grass to place it; right click or Esc cancels"
 	}
 	if g.msg != "" {
-		s += "\n\n" + g.msg
+		s = joinBlock(s) + g.msg
 	}
 	return s
+}
+
+// joinBlock separates two blocks of panel text with an empty line, if both have text.
+func joinBlock(s string) string {
+	if s == "" {
+		return ""
+	}
+	return s + "\n\n"
+}
+
+// speedGlyph draws the icon of one speed: pause bars, or one, two and three play
+// marks for 1x, 2x and 4x.
+func speedGlyph(s sim.Speed) *ebiten.Image {
+	img := ebiten.NewImage(26, 12)
+	switch s {
+	case sim.Paused:
+		vector.FillRect(img, 8, 0, 4, 12, linen, false)
+		vector.FillRect(img, 14, 0, 4, 12, linen, false)
+	case sim.Speed1x:
+		drawPlayMark(img, 9)
+	case sim.Speed2x:
+		drawPlayMark(img, 5)
+		drawPlayMark(img, 13)
+	case sim.Speed4x:
+		drawPlayMark(img, 1)
+		drawPlayMark(img, 7)
+		drawPlayMark(img, 13)
+	}
+	return img
+}
+
+// drawPlayMark draws one right-pointing play triangle with its base at x.
+func drawPlayMark(dst *ebiten.Image, x float32) {
+	var p vector.Path
+	p.MoveTo(x, 0)
+	p.LineTo(x+8, 6)
+	p.LineTo(x, 12)
+	p.Close()
+	opts := &vector.DrawPathOptions{}
+	opts.ColorScale.ScaleWithColor(linen)
+	vector.FillPath(dst, &p, nil, opts)
 }
 
 // between returns the position in tiles of something on tile that has

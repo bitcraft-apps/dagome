@@ -223,16 +223,52 @@ func TestSpeedButtons(t *testing.T) {
 		press(g.speeds[i%len(g.speeds)])
 		g.setPanel()
 		if g.w.Speed != want {
-			t.Errorf("the button %s sets the speed %s", speedLabels[want], speedLabels[g.w.Speed])
+			t.Errorf("the button %d sets the speed %d, want %d", i%len(g.speeds), g.w.Speed, want)
 		}
 		for j, b := range g.speeds {
 			if got := b.Image() == currentImage; got != (speeds[j] == want) {
-				t.Errorf("at speed %s the button %s shows as current: %v", speedLabels[want], speedLabels[speeds[j]], got)
+				t.Errorf("at speed %d the button %d shows as current: %v", want, j, got)
 			}
 		}
 	}
 	if g.resume != sim.Speed4x {
-		t.Errorf("after the pause button Space goes back to %s, want 4x", speedLabels[g.resume])
+		t.Errorf("after the pause button Space goes back to speed %d, want %d", g.resume, sim.Speed4x)
+	}
+}
+
+func TestSpeedNoText(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	img := ebiten.NewImage(g.Layout(0, 0))
+	g.Draw(img)
+	glyphs := map[*ebiten.Image]bool{}
+	for j, b := range g.speeds {
+		gi := b.GraphicImage()
+		if gi == nil || gi.Idle == nil || gi.Idle.Bounds().Empty() {
+			t.Errorf("the speed button %d has no drawn glyph", j)
+			continue
+		}
+		if glyphs[gi.Idle] {
+			t.Errorf("the speed button %d shares its glyph with another speed", j)
+		}
+		glyphs[gi.Idle] = true
+		if txt := b.Text(); txt != nil && txt.Label != "" {
+			t.Errorf("the speed button %d has a word label %q, want a drawn glyph", j, txt.Label)
+		}
+	}
+	if len(glyphs) != len(speeds) {
+		t.Errorf("%d distinct speed glyphs, want %d", len(glyphs), len(speeds))
+	}
+	for i, want := range speeds {
+		press(g.speeds[i])
+		g.setPanel()
+		if s := g.panelText(); strings.Contains(s, "speed") {
+			t.Errorf("at speed %d the panel prints a speed line:\n%s", want, s)
+		}
+		for j, b := range g.speeds {
+			if got := b.Image() == currentImage; got != (speeds[j] == want) {
+				t.Errorf("at speed %d the button %d shows as current: %v", want, j, got)
+			}
+		}
 	}
 }
 
@@ -332,7 +368,7 @@ func TestPanelFits(t *testing.T) {
 	if s := g.w.Stocks(); s.Grain != 0 || !s.NoGrain {
 		t.Errorf("stocks at the reset = %+v, want an empty granary with the zero-grain flag", s)
 	}
-	for _, want := range []string{"FPS", "speed 1x", "idle", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
+	for _, want := range []string{"FPS", "idle", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
 		if !strings.Contains(g.facts.Label, want) {
 			t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
 		}
