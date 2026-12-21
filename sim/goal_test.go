@@ -56,6 +56,33 @@ func starve(t *testing.T, w *World) {
 	}
 }
 
+// TestShortGoalHold pins the hold to one meal interval and checks that, after a
+// mid-hold shortage, a full hold is needed again.
+func TestShortGoalHold(t *testing.T) {
+	if GoalHoldTicks != EatTicks || EatTicks != 2000 {
+		t.Fatalf("GoalHoldTicks = %d, EatTicks = %d, want both 2000", GoalHoldTicks, EatTicks)
+	}
+	w := goalWorld(t)
+	for range GoalHoldTicks / 2 {
+		w.Tick()
+	}
+	starve(t, w)
+	if got := w.GoalHold(); got != 0 || w.Won() {
+		t.Fatalf("a shortage during the hold: hold %d and won %v, want hold 0 and no win", got, w.Won())
+	}
+	w.Stronghold.Grain = GoalHouseholds * (GoalHoldTicks/EatTicks + 2)
+	for range GoalHoldTicks - 1 {
+		w.Tick()
+	}
+	if w.Won() {
+		t.Fatalf("won after %d ticks from a reset, want the win only after a full %d-tick hold", GoalHoldTicks-1, GoalHoldTicks)
+	}
+	w.Tick()
+	if !w.Won() {
+		t.Fatalf("not won after a full %d-tick hold from a reset", GoalHoldTicks)
+	}
+}
+
 func TestScenarioGoal(t *testing.T) {
 	w := goalWorld(t)
 	for range GoalHoldTicks - 1 {

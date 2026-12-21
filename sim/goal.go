@@ -7,8 +7,9 @@ import "fmt"
 const GoalHouseholds = 4
 
 // GoalHoldTicks is how many ticks in a row GoalHouseholds households must stay
-// fed with the ring complete. Balance runs set it (STEP-57).
-const GoalHoldTicks = 3 * 60 * TicksPerSecond
+// fed with the ring complete: one meal interval. Balance runs set it (STEP-57,
+// STEP-83).
+const GoalHoldTicks = EatTicks
 
 // FedHouseholds returns how many households have eaten and are not hungry.
 func (w *World) FedHouseholds() int {
