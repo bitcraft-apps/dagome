@@ -18,6 +18,9 @@ const HarvestGrain = 4
 // FieldNoticeTicks is how long a field renewal or hold reset notice stays on screen: 20 s at 1x.
 const FieldNoticeTicks = 20 * TicksPerSecond
 
+// noFreeField is the stall of a farmer when other farmers work every field, or none stands.
+const noFreeField = "no free field left: place one; any farmer works any field"
+
 // Field is a tilled tile. The terrain under it stays grass.
 type Field struct {
 	Tile     Point

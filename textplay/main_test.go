@@ -269,7 +269,7 @@ F......
 		{"house 0 1", "house 0,1: no job\n"},
 		{"house 0 2", "not enough logs: a house costs 5 logs\n"},
 		{"job 0 1", "house 0,1: woodcutter\n"},
-		{"job 0 1", "house 0,1: farmer, no field: place a field for this farmer\n"},
+		{"job 0 1", "house 0,1: farmer, no free field left: place one; any farmer works any field\n"},
 		{"field 0 2", "field 0,2: harvests left 3\n"},
 		{"job 0 1", "house 0,1: duty at the stronghold, " + dutyStall + "\n"},
 		{"job 0 1", "house 0,1: no job\n"},
