@@ -19,7 +19,7 @@ const HarvestGrain = 4
 const FieldNoticeTicks = 20 * TicksPerSecond
 
 // FieldRule tells the player how farmers use and renew fields.
-const FieldRule = "each farmer works one placed field; worn-out fields renew automatically"
+const FieldRule = "each farmer works any free placed field first; a worn-out field renews only when no placed field is free"
 
 // noFreeField is the stall of a farmer when other farmers work every field, or none stands.
 const noFreeField = "no free field left: place one; any farmer works any field"
@@ -64,7 +64,9 @@ func (w *World) farm(k *Worker, h *House) {
 		}
 		p, ok := w.nearestField(h, k)
 		suffix := ""
-		if !ok {
+		if ok {
+			suffix = fmt.Sprintf("; moves to field %d,%d", p.X, p.Y)
+		} else {
 			p, ok = w.renewField(h, worn)
 			if ok {
 				suffix = fmt.Sprintf("; new field tilled at %d,%d", p.X, p.Y)

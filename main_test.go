@@ -375,7 +375,7 @@ func TestFrameRatesOnlyInStressTest(t *testing.T) {
 func TestSelectHouse(t *testing.T) {
 	g := newGame(sim.NewWorld(1))
 	const eating, onDuty = "each household eats", "logs from the stronghold for each palisade tile"
-	rules := []string{"waits until you give it one", "a woodcutter chops the wood nearest", "each farmer works one placed field", onDuty}
+	rules := []string{"waits until you give it one", "a woodcutter chops the wood nearest", "works any free placed field first", onDuty}
 	g.setPanel()
 	for _, rule := range append(rules, eating, "no job") {
 		if strings.Contains(g.facts.Label, rule) {

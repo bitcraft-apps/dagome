@@ -1,9 +1,17 @@
 package sim
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
+
+func TestFieldRuleMatchesBehavior(t *testing.T) {
+	const want = "each farmer works any free placed field first; a worn-out field renews only when no placed field is free"
+	if FieldRule != want {
+		t.Errorf("FieldRule = %q, want %q", FieldRule, want)
+	}
+}
 
 func TestFarmerUsesPlacedFields(t *testing.T) {
 	m, err := Parse(`
@@ -270,6 +278,81 @@ func TestFarmerRenewsField(t *testing.T) {
 		}
 		if len(w.Fields) != 1 || w.Fields[0].Tile != field {
 			t.Errorf("fields %v, want only the original %v", w.Fields, field)
+		}
+	})
+}
+
+func TestWornFieldNoticeNamesNextField(t *testing.T) {
+	newWorld := func(t *testing.T, fields ...Point) *World {
+		t.Helper()
+		m, err := Parse(`
+................
+................
+................
+................
+..........F.....
+................
+................
+................
+................
+................
+................
+................
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: HouseCost}}
+		w.Palisade = palisadeRing(m, w.Stronghold)
+		if err := w.PlaceHouse(Point{4, 4}); err != nil {
+			t.Fatal(err)
+		}
+		for _, p := range fields {
+			if err := w.PlaceField(p); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if !w.SetJob(Point{4, 4}, Farmer) {
+			t.Fatal("switching the house to farming failed")
+		}
+		return w
+	}
+	waitForNotice := func(t *testing.T, w *World) {
+		t.Helper()
+		for i := 0; w.FieldNotice == ""; i++ {
+			if i == 10*HarvestTicks {
+				t.Fatal("no field wears out")
+			}
+			w.Tick()
+		}
+	}
+
+	t.Run("moves to placed field", func(t *testing.T) {
+		worn, next := Point{6, 4}, Point{8, 4}
+		w := newWorld(t, worn, next)
+		w.Fields[w.fieldAt(worn)].Harvests = 1
+		waitForNotice(t, w)
+		want := fmt.Sprintf("field %d,%d wore out; moves to field %d,%d", worn.X, worn.Y, next.X, next.Y)
+		if w.FieldNotice != want {
+			t.Errorf("notice = %q, want %q", w.FieldNotice, want)
+		}
+		if len(w.Fields) != 1 || w.Fields[0].Tile != next || w.Workers[0].Target != next {
+			t.Errorf("fields %v, target %v; want only %v worked", w.Fields, w.Workers[0].Target, next)
+		}
+	})
+
+	t.Run("tills new field", func(t *testing.T) {
+		worn := Point{6, 4}
+		w := newWorld(t, worn)
+		w.Fields[w.fieldAt(worn)].Harvests = 1
+		waitForNotice(t, w)
+		if len(w.Fields) != 1 || w.Fields[0].Tile == worn {
+			t.Fatalf("fields %v, want one renewed field not at %v", w.Fields, worn)
+		}
+		renewed := w.Fields[0].Tile
+		want := fmt.Sprintf("field %d,%d wore out; new field tilled at %d,%d", worn.X, worn.Y, renewed.X, renewed.Y)
+		if w.FieldNotice != want {
+			t.Errorf("notice = %q, want %q", w.FieldNotice, want)
 		}
 	})
 }
