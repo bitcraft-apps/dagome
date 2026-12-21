@@ -89,6 +89,27 @@ func TestScenarioGoal(t *testing.T) {
 	}
 }
 
+func TestGoalLineWaitsForRing(t *testing.T) {
+	w := goalWorld(t)
+	ring := w.Palisade
+	for _, tt := range []struct {
+		palisade []Point
+		hold     int
+		note     string
+	}{
+		{ring[1:], 0, "\nthe hold waits for the full palisade"},
+		{ring, 1, ""},
+	} {
+		w.Palisade = tt.palisade
+		w.Tick()
+		want := fmt.Sprintf("goal: households fed %d (need %d), hold %d/%d ticks%s",
+			GoalHouseholds, GoalHouseholds, tt.hold, GoalHoldTicks, tt.note)
+		if got := w.Status(); !strings.HasSuffix(got, want) {
+			t.Errorf("with %d of %d palisade tiles: status does not end with %q:\n%s", len(tt.palisade), len(ring), want, got)
+		}
+	}
+}
+
 func TestHoldResetsBeforeWin(t *testing.T) {
 	for name, stop := range map[string]func(*World){
 		"hungry household": func(w *World) { starve(t, w) },
