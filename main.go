@@ -70,9 +70,6 @@ var (
 	currentImage = &widget.ButtonImage{Idle: buttonImage.Pressed, Pressed: buttonImage.Pressed}
 )
 
-// msgFrames is how long a placement error stays on screen: 2 s at 60 frames per second.
-const msgFrames = 120
-
 var walkerColors = map[sim.Kind]color.RGBA{
 	sim.StressUnit:    {0xe8, 0x3a, 0x2e, 0xff},
 	sim.StressCarrier: {0xf5, 0xd0, 0x40, 0xff},
@@ -112,8 +109,7 @@ type game struct {
 	w       *sim.World
 	terrain *ebiten.Image     // the map, redrawn only when a tile changes
 	drawn   []sim.Terrain     // the tiles in terrain
-	msg     string            // the last placement error
-	msgLeft int               // frames until msg is hidden
+	msg     string            // the last placement error, until the next map click or panel action
 	resume  sim.Speed         // the speed Space goes back to; never Paused
 	ui      *ebitenui.UI      // the panel
 	facts   *widget.Text      // the text at the top of the panel, set before each frame
@@ -157,17 +153,28 @@ func newGame(w *sim.World) *game {
 	g.jobs = group(1)
 	for job := sim.NoJob; job <= sim.Duty; job++ {
 		g.buttons = append(g.buttons, button(g.jobs, job.String(), func() {
-			if h := g.w.SelectedHouse(); h != nil { // Esc may clear it in the same frame
+			if h := g.w.SelectedHouse(); h != nil && h.Kind != job { // Esc may clear it in the same frame
 				g.w.SetJob(h.Tile, job)
+				g.msg = ""
 			}
 		}))
 	}
 	builds, speedRow := group(len(buildings)), group(len(speeds))
 	for _, b := range buildings {
-		g.builds = append(g.builds, button(builds, b.name, func() { g.picked = b }))
+		g.builds = append(g.builds, button(builds, b.name, func() {
+			if g.picked != b {
+				g.picked = b
+				g.msg = ""
+			}
+		}))
 	}
 	for _, s := range speeds {
-		g.speeds = append(g.speeds, button(speedRow, speedLabels[s], func() { g.setSpeed(s) }))
+		g.speeds = append(g.speeds, button(speedRow, speedLabels[s], func() {
+			if g.w.Speed != s {
+				g.setSpeed(s)
+				g.msg = ""
+			}
+		}))
 	}
 	root.AddChild(g.facts, g.jobs, builds, speedRow)
 	g.ui = &ebitenui.UI{Container: root}
@@ -183,9 +190,6 @@ func (g *game) Update() error {
 		}
 	}
 	g.ui.Update()
-	if g.msgLeft > 0 {
-		g.msgLeft--
-	}
 	g.w.Frame()
 	return nil
 }
@@ -193,16 +197,23 @@ func (g *game) Update() error {
 // click does what button b does at x, y in the window. The right button cancels
 // build mode. The left one places the picked building, or selects what stands there
 // if none is picked; in the panel it does nothing here, as the buttons handle it.
+// A click on the map or one that acts clears the last refusal; a click in the panel
+// that does nothing leaves it.
 func (g *game) click(b ebiten.MouseButton, x, y int) {
+	onMap := x < g.w.Map.W*tileSize
 	if b == ebiten.MouseButtonRight {
-		g.picked = nil
+		if g.picked != nil || onMap {
+			g.picked = nil
+			g.msg = ""
+		}
 		return
 	}
-	if x >= g.w.Map.W*tileSize {
+	if !onMap {
 		return
 	}
 	p := sim.Point{X: x / tileSize, Y: y / tileSize}
 	if g.picked == nil {
+		g.msg = ""
 		g.w.Select(p)
 		return
 	}
@@ -216,10 +227,9 @@ func (g *game) click(b ebiten.MouseButton, x, y int) {
 // show puts a placement error on screen. A nil error, from a placement that
 // succeeded, hides the last one.
 func (g *game) show(err error) {
+	g.msg = ""
 	if err != nil {
-		g.msg, g.msgLeft = err.Error(), msgFrames
-	} else {
-		g.msgLeft = 0
+		g.msg = err.Error()
 	}
 }
 
@@ -382,7 +392,7 @@ func (g *game) panelText() string {
 	if g.picked != nil {
 		s += "\n\n" + g.picked.rule + "\nclick free grass to place it; right click or Esc cancels"
 	}
-	if g.msgLeft > 0 {
+	if g.msg != "" {
 		s += "\n\n" + g.msg
 	}
 	return s

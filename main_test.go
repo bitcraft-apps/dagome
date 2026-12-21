@@ -23,15 +23,23 @@ func TestPlaceMessage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g := &game{w: &sim.World{Map: m, Stronghold: sim.Stronghold{Tile: sim.Point{X: 2, Y: 0}, Logs: sim.HouseCost}}}
+	g := newGame(&sim.World{Map: m, Stronghold: sim.Stronghold{Tile: sim.Point{X: 2, Y: 0}, Logs: sim.HouseCost}})
 	g.show(g.w.PlaceHouse(sim.Point{X: 0, Y: 0})) // water
-	if g.msg == "" || g.msgLeft != msgFrames {
-		t.Fatalf("after a refusal: message %q for %d frames, want an error for %d frames", g.msg, g.msgLeft, msgFrames)
+	if g.msg == "" {
+		t.Fatal("after a refusal: no message, want an error")
+	}
+	for range 10 * 60 {
+		if err := g.Update(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if s := g.panelText(); !strings.Contains(s, "cannot build on water") {
+		t.Fatalf("10 seconds after a refusal: the panel does not show the refusal:\n%s", s)
 	}
 	g.show(g.w.PlaceHouse(sim.Point{X: 9, Y: 0})) // too little wood in range
 	want := fmt.Sprintf("not enough wood: a house needs %d wood in range or %d logs in stock", sim.HouseCost, 2*sim.HouseCost)
-	if g.msg != want || g.msgLeft != msgFrames {
-		t.Errorf("after a wood refusal: message %q for %d frames, want %q for %d frames", g.msg, g.msgLeft, want, msgFrames)
+	if g.msg != want {
+		t.Errorf("after a wood refusal: message %q, want %q", g.msg, want)
 	}
 	if len(g.w.Houses) != 0 {
 		t.Fatalf("%d houses after a wood refusal, want 0", len(g.w.Houses))
@@ -40,8 +48,92 @@ func TestPlaceMessage(t *testing.T) {
 	if len(g.w.Houses) != 1 {
 		t.Fatalf("%d houses, want 1", len(g.w.Houses))
 	}
-	if g.msgLeft != 0 {
-		t.Errorf("after a placement: message %q for %d frames, want none", g.msg, g.msgLeft)
+	if g.msg != "" {
+		t.Errorf("after a placement: message %q, want none", g.msg)
+	}
+}
+
+func TestNoopPanelClickKeepsRefusal(t *testing.T) {
+	const left, right = ebiten.MouseButtonLeft, ebiten.MouseButtonRight
+	g := newGame(sim.NewWorld(1))
+	i := slices.Index(g.w.Map.Tiles, sim.Forest)
+	forest := sim.Point{X: i % g.w.Map.W, Y: i / g.w.Map.W}
+	press(g.builds[0])
+	clickTile(g, left, forest)
+	if g.msg == "" {
+		t.Fatal("a refused placement shows no message")
+	}
+	g.click(left, g.w.Map.W*tileSize, 35*tileSize)
+	if g.msg == "" {
+		t.Error("a left click in the panel cleared the refusal, want it kept")
+	}
+	press(g.builds[0]) // picking the same building again
+	if g.msg == "" {
+		t.Error("picking the same building cleared the refusal, want it kept")
+	}
+	press(g.speeds[1]) // the current speed
+	if g.msg == "" {
+		t.Error("picking the current speed cleared the refusal, want it kept")
+	}
+	g.escape()
+	g.click(right, g.w.Map.W*tileSize, 35*tileSize)
+	if g.msg == "" {
+		t.Error("a right click in the panel with nothing to cancel cleared the refusal, want it kept")
+	}
+}
+
+func TestRefusalClearsOnSelectAndJob(t *testing.T) {
+	const left = ebiten.MouseButtonLeft
+	g := newGame(sim.NewWorld(1))
+	i := slices.Index(g.w.Map.Tiles, sim.Forest)
+	forest := sim.Point{X: i % g.w.Map.W, Y: i / g.w.Map.W}
+	at := sim.Point{X: 34, Y: 35}
+	press(g.builds[0])
+	clickTile(g, left, at) // builds a house and leaves build mode
+	press(g.builds[0])
+	clickTile(g, left, forest)
+	if g.msg == "" {
+		t.Fatal("a refused placement shows no message")
+	}
+	g.escape() // cancels build mode; not a click, so the refusal stays
+	clickTile(g, left, at)
+	if g.w.SelectedHouse() == nil || g.msg != "" {
+		t.Errorf("selecting a house gives house %v and message %q, want the house selected and no message", g.w.SelectedHouse(), g.msg)
+	}
+	press(g.builds[0])
+	clickTile(g, left, forest)
+	if g.msg == "" {
+		t.Fatal("a refused placement shows no message")
+	}
+	press(g.buttons[sim.Farmer])
+	if g.w.SelectedHouse().Kind != sim.Farmer || g.msg != "" {
+		t.Errorf("changing a job gives job %v and message %q, want a farmer and no message", g.w.SelectedHouse().Kind, g.msg)
+	}
+	press(g.builds[0])
+	clickTile(g, left, forest)
+	if g.msg == "" {
+		t.Fatal("a refused placement shows no message")
+	}
+	g.escape()
+	clickTile(g, left, forest) // empty map tile: the map click clears the message
+	if g.msg != "" {
+		t.Errorf("a click on empty map leaves message %q, want none", g.msg)
+	}
+}
+
+func TestPictureShowsRefusalUntilSuccess(t *testing.T) {
+	g := &game{w: sim.NewWorld(1)}
+	if err := g.play(strings.NewReader("house 99 99\n")); err != nil {
+		t.Fatal(err)
+	}
+	if s := g.panelText(); !strings.Contains(s, "outside the map") {
+		t.Errorf("a refused command in a picture run shows no reason:\n%s", s)
+	}
+	if err := g.play(strings.NewReader("wait 1\n")); err != nil {
+		t.Fatal(err)
+	}
+	if s := g.panelText(); strings.Contains(s, "outside the map") {
+		t.Errorf("a later command that succeeds leaves the reason:\n%s", s)
 	}
 }
 
@@ -152,8 +244,8 @@ func TestPlay(t *testing.T) {
 	if got := g.w.PalisadeStatus(); !strings.HasPrefix(got, "palisade 12/12 ") || g.w.Stronghold.Logs != 21 {
 		t.Errorf("%s and %d logs, want the full ring and 21 logs", got, g.w.Stronghold.Logs)
 	}
-	if err := g.play(strings.NewReader("house 99 99\n")); err != nil || g.msgLeft == 0 {
-		t.Errorf("a refused house gives error %v and message %q for %d frames, want only a message", err, g.msg, g.msgLeft)
+	if err := g.play(strings.NewReader("house 99 99\n")); err != nil || g.msg == "" {
+		t.Errorf("a refused house gives error %v and message %q, want only a message", err, g.msg)
 	}
 	for _, line := range []string{"dig 1 1", "job 0 0 farmer", "select 0 0"} {
 		if err := g.play(strings.NewReader(line)); err == nil {
@@ -209,7 +301,7 @@ func TestPanelLayout(t *testing.T) {
 	for _, b := range buildings {
 		g.picked = b
 		g.click(ebiten.MouseButtonLeft, mapW, 35*tileSize)
-		if len(g.w.Houses) != 0 || len(g.w.Fields) != 0 || g.msgLeft != 0 || g.picked != b {
+		if len(g.w.Houses) != 0 || len(g.w.Fields) != 0 || g.msg != "" || g.picked != b {
 			t.Errorf("a click in the panel gives %d houses, %d fields, message %q and %v picked, want no change", len(g.w.Houses), len(g.w.Fields), g.msg, g.picked)
 		}
 		if g.click(ebiten.MouseButtonRight, mapW, 35*tileSize); g.picked != nil {
@@ -338,7 +430,7 @@ func TestSelectField(t *testing.T) {
 		t.Errorf("placing a field selects it:\n%s", g.facts.Label)
 	}
 	clickTile(g, ebiten.MouseButtonLeft, field)
-	if g.setPanel(); !strings.Contains(g.facts.Label, want) || g.msgLeft != 0 {
+	if g.setPanel(); !strings.Contains(g.facts.Label, want) || g.msg != "" {
 		t.Errorf("after a click on the field the panel does not show %q, or shows the message %q:\n%s", want, g.msg, g.facts.Label)
 	}
 	if g.jobs.GetWidget().IsVisible() {

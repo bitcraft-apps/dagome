@@ -50,7 +50,9 @@ STEP-72. Pixel art comes after it.
   speed and the buttons. It covers no map tile. Windows that open on the map, as in
   Settlers 2, were rejected because they hide the economy the player watches.
 - **Build:** click a button such as House, then click the map. Right click or Esc
-  cancels. Build mode ends after one placement.
+  cancels. Build mode ends after one placement. A refused placement keeps its reason
+  in the panel until the next click on the map or panel action; a click in the panel
+  that does nothing keeps it.
 - **Selected house:** a click on a house shows its job and why it is stuck, with a
   button for each job.
 - **Map signs:** the map shows no words or numbers. A stuck house, or one with no job,
