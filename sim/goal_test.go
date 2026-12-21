@@ -196,9 +196,9 @@ func TestIdleWithoutGrainLine(t *testing.T) {
 	}
 	check("all fed", "")
 	starve(t, w) // the farmers go hungry too, but keep working
-	check("two hungry woodcutters", "\n2 households idle with no grain")
+	check("two hungry woodcutters", "2 households idle with no grain")
 	w.SetJob(w.Houses[0].Tile, Farmer)
-	check("one of them a farmer now", "\n1 household idle with no grain")
+	check("one of them a farmer now", "1 household idle with no grain")
 	w.Stronghold.Grain = GoalHouseholds
 	w.Tick()
 	check("fed again", "")
@@ -213,26 +213,29 @@ func TestGrainZeroRecoveryRule(t *testing.T) {
 		t.Fatal("selecting the first house failed")
 	}
 	starve(t, w)
-	status, panel, ok := strings.Cut(w.Status(), "\n\nselected house")
-	if !ok {
-		t.Fatalf("status has no selected-house panel:\n%s", w.Status())
+	status := w.Status()
+	if !strings.Contains(status, "\n\nselected house") {
+		t.Fatalf("status has no selected-house panel:\n%s", status)
 	}
-	for _, want := range []string{
-		"4 households idle with no grain",
-		"a hungry farmer household keeps working",
-		"switching a house to farmer is free",
-	} {
-		if !strings.Contains(status, want) {
-			t.Errorf("status does not show %q:\n%s", want, status)
+	top, _, _ := strings.Cut(status, "\n\nselected house")
+	if !strings.Contains(top, "4 households idle with no grain") {
+		t.Errorf("status does not show the idle count:\n%s", status)
+	}
+	for _, gone := range []string{"a hungry farmer household keeps working", "switching a house to farmer is free"} {
+		if strings.Contains(top, gone) {
+			t.Errorf("status still shows the recovery prose %q above the selection:\n%s", gone, status)
 		}
+	}
+	if got := w.Goal().Hint; got != "No grain: switch a house to farmer" {
+		t.Errorf("goal hint = %q, want the no-grain hint", got)
 	}
 	for _, want := range []string{
 		"no grain",
 		"a hungry farmer household keeps working",
 		"switching a house to farmer is free",
 	} {
-		if !strings.Contains(panel, want) {
-			t.Errorf("selected-house panel does not show %q:\n%s", want, panel)
+		if !strings.Contains(status, want) {
+			t.Errorf("selected-house panel does not show %q:\n%s", want, status)
 		}
 	}
 	logs := w.Stronghold.Logs

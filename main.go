@@ -40,7 +40,8 @@ const (
 	goalRowY    = goalHeaderY + 19
 	goalBarY    = goalRowY + 18
 	goalHintY   = goalBarY + 13
-	panelTop    = goalHintY + 21
+	stockY      = goalHintY + 21 // logs and grain icons below the goal block
+	panelTop    = stockY + 22
 )
 
 var colors = map[sim.Terrain]color.RGBA{
@@ -69,6 +70,8 @@ var (
 	dimFill        = color.RGBA{0x4a, 0x40, 0x38, 0xff} // missing pips and markers
 	barFill        = color.RGBA{0x33, 0x2d, 0x27, 0xff} // empty hold bar
 	warningFill    = color.RGBA{0xc8, 0x50, 0x3c, 0xff} // reset or shortage
+	logIcon        = color.RGBA{0x8a, 0x5a, 0x33, 0xff} // log icon body
+	logEnd         = color.RGBA{0xc9, 0xa0, 0x6b, 0xff} // cut face of a log
 )
 
 // buttonImage and currentImage are the looks of a button in the panel, the second
@@ -358,6 +361,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 	px := float32(g.w.Map.W * tileSize)
 	vector.FillRect(screen, px, 0, panelWidth, float32(screen.Bounds().Dy()), panelFill, false)
 	g.drawGoal(screen)
+	g.drawStocks(screen)
 	g.setPanel()
 	g.ui.Draw(screen)
 }
@@ -390,10 +394,54 @@ func (g *game) drawGoal(screen *ebiten.Image) {
 	hintClr := linen
 	if gs.Won {
 		hintClr = gold
-	} else if gs.Reset || g.w.Stronghold.Grain == 0 {
+	} else if gs.Reset || g.w.Stocks().NoGrain {
 		hintClr = warningFill
 	}
 	drawText(screen, g.face, gs.Hint, x0, goalHintY, hintClr)
+}
+
+// drawStocks draws the log and grain icons with their counts below the goal
+// block. An empty granary shows its count in the warning colour and a mark.
+func (g *game) drawStocks(screen *ebiten.Image) {
+	s := g.w.Stocks()
+	x0 := float32(g.w.Map.W*tileSize + panelPad)
+	width := float32(panelWidth - 2*panelPad)
+	drawLogIcon(screen, x0, stockY)
+	drawText(screen, g.face, fmt.Sprintf("%d", s.Logs), x0+24, stockY, linen)
+	gx := x0 + 136
+	drawSheafIcon(screen, gx, stockY)
+	grainClr := linen
+	if s.NoGrain {
+		grainClr = warningFill
+	}
+	drawText(screen, g.face, fmt.Sprintf("%d", s.Grain), gx+24, stockY, grainClr)
+	if s.NoGrain {
+		drawWarningMark(screen, x0+width-8, stockY+2)
+	}
+}
+
+// drawLogIcon draws a small log with a bright cut face.
+func drawLogIcon(dst *ebiten.Image, x, y float32) {
+	vector.FillRect(dst, x+2, y+3, 14, 7, logIcon, false)
+	vector.FillCircle(dst, x+16, y+6.5, 3.5, logIcon, true)
+	vector.FillCircle(dst, x+3, y+6.5, 3.5, logEnd, true)
+	vector.FillCircle(dst, x+3, y+6.5, 1.5, logIcon, true)
+}
+
+// drawSheafIcon draws a small sheaf of grain tied with a band.
+func drawSheafIcon(dst *ebiten.Image, x, y float32) {
+	for i := -1; i <= 1; i++ {
+		gx := x + 8 + float32(i)*2.5
+		vector.StrokeLine(dst, gx, y+11, gx+float32(i)*2.5, y+3, 1.5, gold, false)
+		vector.FillCircle(dst, gx+float32(i)*2.5, y+2, 1.8, gold, true)
+	}
+	vector.FillRect(dst, x+3, y+10, 10, 2, logIcon, false)
+}
+
+// drawWarningMark draws a small exclamation mark for an empty granary.
+func drawWarningMark(dst *ebiten.Image, x, y float32) {
+	vector.FillRect(dst, x+2, y, 3, 7, warningFill, false)
+	vector.FillRect(dst, x+2, y+9, 3, 2, warningFill, false)
 }
 
 // drawText draws s with its top-left corner at x, y.

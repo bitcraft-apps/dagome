@@ -211,6 +211,7 @@ func TestGrainZeroRecoveryOnScreen(t *testing.T) {
 	w.Select(house)
 	out := run(w, fmt.Sprintf("wait %d", sim.EatTicks))
 	for _, want := range []string{
+		"grain 0 (no grain)\n",
 		"1 household idle with no grain",
 		"a hungry farmer household keeps working",
 		"switching a house to farmer is free",

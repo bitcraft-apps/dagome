@@ -19,6 +19,18 @@ type Stronghold struct {
 	Grain int // the one grain stock of the world
 }
 
+// StockState is the stronghold stock as the panel and textplay show it.
+type StockState struct {
+	Logs    int
+	Grain   int
+	NoGrain bool // the granary is empty
+}
+
+// Stocks returns the stronghold logs and grain and whether the granary is empty.
+func (w *World) Stocks() StockState {
+	return StockState{Logs: w.Stronghold.Logs, Grain: w.Stronghold.Grain, NoGrain: w.Stronghold.Grain == 0}
+}
+
 // covers reports whether p is one of the tiles of the stronghold s.
 func (s Stronghold) covers(p Point) bool {
 	return p.X >= s.Tile.X && p.X < s.Tile.X+StrongholdSize &&

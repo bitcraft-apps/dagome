@@ -85,8 +85,16 @@ func screen(w *sim.World) string {
 	fmt.Fprintf(&b, "hold %d/%d\n", g.Hold, g.HoldTicks)
 	b.WriteString(g.Hint)
 	b.WriteByte('\n')
-	b.WriteString(w.Status())
+	s := w.Stocks()
+	fmt.Fprintf(&b, "logs %d\ngrain %d", s.Logs, s.Grain)
+	if s.NoGrain {
+		b.WriteString(" (no grain)")
+	}
 	b.WriteByte('\n')
+	if status := w.Status(); status != "" {
+		b.WriteString(status)
+		b.WriteByte('\n')
+	}
 	drawMap(&b, w)
 	for _, f := range w.Fields {
 		fmt.Fprintf(&b, "field %d,%d: harvests left %d\n", f.Tile.X, f.Tile.Y, f.Harvests)

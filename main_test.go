@@ -270,7 +270,7 @@ func TestWindowShowsWinStatus(t *testing.T) {
 		t.Errorf("the won goal state is %+v, want the full win block", goal)
 	}
 	status := g.panelText()
-	for _, gone := range []string{"tick ", "goal: households fed", "hold 2000/2000 ticks", "the hold needs", "win:", "palisade "} {
+	for _, gone := range []string{"tick ", "goal: households fed", "hold 2000/2000 ticks", "the hold needs", "win:", "palisade ", "logs ", "grain "} {
 		if strings.Contains(status, gone) {
 			t.Errorf("the panel still shows the old goal text %q:\n%s", gone, status)
 		}
@@ -329,9 +329,17 @@ func TestPanelFits(t *testing.T) {
 	if goal := g.w.Goal(); !goal.Reset || goal.Hold != 0 {
 		t.Errorf("goal at the reset is %+v, want the reset notice and an empty hold", goal)
 	}
-	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "idle", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
+	if s := g.w.Stocks(); s.Grain != 0 || !s.NoGrain {
+		t.Errorf("stocks at the reset = %+v, want an empty granary with the zero-grain flag", s)
+	}
+	for _, want := range []string{"FPS", "speed 1x", "idle", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
 		if !strings.Contains(g.facts.Label, want) {
 			t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
+		}
+	}
+	for _, line := range strings.Split(g.facts.Label, "\n") {
+		if strings.HasPrefix(line, "logs ") || strings.HasPrefix(line, "grain ") {
+			t.Errorf("the panel text still shows the old stock line %q:\n%s", line, g.facts.Label)
 		}
 	}
 	w, h := g.ui.Container.PreferredSize()

@@ -60,6 +60,10 @@ STEP-72. Pixel art comes after it.
   running, then the fed count. A reset shows for the same notice window as a field
   notice. The bar has no tick or second numbers and the standing rules paragraph is
   gone.
+- **Stocks:** the panel shows logs and grain below the goal block as icons with
+  counts. An empty granary shows its count in the warning colour with a warning
+  mark, and the goal hint says to switch a house to farmer. The recovery sentence
+  stays only in the selected-house text when grain is zero, where the rule matters.
 - **Selected house:** a click on a house shows its job and why it is stuck, with a
   button for each job.
 - **Selected stronghold or palisade ring tile:** a click shows how much of the

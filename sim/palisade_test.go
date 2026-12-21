@@ -178,7 +178,7 @@ func TestSelectShowsPalisadeRule(t *testing.T) {
 		if w.Stronghold.covers(tt.p) && *w.Selected != w.Stronghold.Tile {
 			t.Errorf("selecting %v selects %v, want the top-left tile of the stronghold", tt.p, *w.Selected)
 		}
-		_, got, _ := strings.Cut(w.Status(), "\n\n") // the lines above always show the progress
+		got := w.Status()
 		for _, want := range []string{
 			tt.want,
 			"2 of 12 palisade tiles raised",

@@ -1,6 +1,9 @@
 package sim
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // GoalHouseholds is how many households must be fed at once for the scenario
 // goal. Balance runs set it (STEP-57).
@@ -101,48 +104,52 @@ func (w *World) updateGoal() {
 	}
 }
 
-// Status returns the stock, idle household, notice and selected house, field,
-// stronghold or ring tile lines that the window shows below the goal block.
+// Status returns the idle household, notice and selected house, field,
+// stronghold or ring tile lines that the window shows below the goal and stock
+// blocks.
 func (w *World) Status() string {
-	s := fmt.Sprintf("logs %d\ngrain %d", w.Stronghold.Logs, w.Stronghold.Grain)
+	var lines, sel []string
 	if n := w.idleWithoutGrain(); n > 0 {
 		unit := "households"
 		if n == 1 {
 			unit = "household"
 		}
-		s += fmt.Sprintf("\n%d %s idle with no grain", n, unit)
-	}
-	if w.Stronghold.Grain == 0 {
-		s += "\n" + grainRecovery
+		lines = append(lines, fmt.Sprintf("%d %s idle with no grain", n, unit))
 	}
 	if w.FieldNotice != "" {
-		s += "\n" + w.FieldNotice
+		lines = append(lines, w.FieldNotice)
 	}
 	if w.Selected != nil {
 		if i := w.fieldAt(*w.Selected); i >= 0 {
 			f := w.Fields[i]
-			s += fmt.Sprintf("\n\nselected field %d,%d: harvests left %d", f.Tile.X, f.Tile.Y, f.Harvests)
+			sel = append(sel, fmt.Sprintf("selected field %d,%d: harvests left %d", f.Tile.X, f.Tile.Y, f.Harvests))
 		} else if p := w.selectedPalisade(*w.Selected); p != "" {
-			s += "\n\n" + p
+			sel = append(sel, p)
 		}
 	}
 	if h := w.SelectedHouse(); h != nil {
-		s += fmt.Sprintf("\n\nselected house %d,%d: %v", h.Tile.X, h.Tile.Y, h.Kind)
+		sel = append(sel, fmt.Sprintf("selected house %d,%d: %v", h.Tile.X, h.Tile.Y, h.Kind))
 		if h.Kind == Woodcutter {
-			s += fmt.Sprintf("\n%d wood left within %d tiles", w.woodInRange(h.Tile), WorkRange)
+			sel = append(sel, fmt.Sprintf("%d wood left within %d tiles", w.woodInRange(h.Tile), WorkRange))
 			if h.Stall == "" {
 				if a := w.Workers[w.houseAt(h.Tile)].activity(); a != "" {
-					s += "\nnow: " + a
+					sel = append(sel, "now: "+a)
 				}
 			}
 		}
 		if h.Stall != "" && h.Stall != h.Kind.String() {
-			s += "\n" + h.Stall
+			sel = append(sel, h.Stall)
 		}
 		if w.Stronghold.Grain == 0 {
-			s += "\n" + grainRecovery
+			sel = append(sel, grainRecovery)
 		}
-		s += fmt.Sprintf("\n%s\neach household eats 1 grain every %d ticks", h.Kind.rule(), EatTicks)
+		sel = append(sel, fmt.Sprintf("%s\neach household eats 1 grain every %d ticks", h.Kind.rule(), EatTicks))
 	}
-	return s
+	if len(sel) > 0 {
+		if len(lines) > 0 {
+			lines = append(lines, "")
+		}
+		lines = append(lines, sel...)
+	}
+	return strings.Join(lines, "\n")
 }
