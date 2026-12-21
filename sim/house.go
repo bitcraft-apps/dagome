@@ -222,7 +222,7 @@ func (w *World) findWork(k *Worker, h *House) {
 		stall = "no job"
 		k.Target, k.HasTarget = Point{}, false
 	case Farmer:
-		stall = "no field: place a field for this farmer"
+		stall = noFreeField
 		k.Target, k.HasTarget = w.nearestField(h, k)
 	case Duty:
 		_, stall = w.nextWall()

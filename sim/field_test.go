@@ -79,8 +79,8 @@ func TestFieldHarvest(t *testing.T) {
 
 	w.Fields = nil
 	tick(100 * TicksPerTile)
-	if h := w.Houses[0]; h.Stall != "no field: place a field for this farmer" || k.Tile != farm {
-		t.Errorf("without a field: stall %q, farmer on %v; want %q, him at home", h.Stall, k.Tile, "no field: place a field for this farmer")
+	if h := w.Houses[0]; h.Stall != noFreeField || k.Tile != farm {
+		t.Errorf("without a field: stall %q, farmer on %v; want %q, him at home", h.Stall, k.Tile, noFreeField)
 	}
 }
 
@@ -150,9 +150,9 @@ func TestFarmersSpreadOverFields(t *testing.T) {
 		if !first.Working() || first.Target != near {
 			t.Errorf("first worker targets %v, working %v; want %v", first.Target, first.Working(), near)
 		}
-		if h := w.Houses[1]; second.HasTarget || second.Tile != h.Tile || h.Stall != "no field: place a field for this farmer" {
+		if h := w.Houses[1]; second.HasTarget || second.Tile != h.Tile || h.Stall != noFreeField {
 			t.Errorf("second house: stall %q, worker at %v targeting %v (%v); want %q, him at home",
-				h.Stall, second.Tile, second.Target, second.HasTarget, "no field: place a field for this farmer")
+				h.Stall, second.Tile, second.Target, second.HasTarget, noFreeField)
 		}
 
 		// Switching the first household to woodcutting frees the field.
@@ -168,6 +168,37 @@ func TestFarmersSpreadOverFields(t *testing.T) {
 				h.Stall, k.Target, k.HasTarget, near)
 		}
 	})
+}
+
+func TestNoFreeFieldStall(t *testing.T) {
+	m, err := Parse(`
+......
+......
+......
+......
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &World{Map: m, Stronghold: Stronghold{Logs: 3 * HouseCost}}
+	if err := w.PlaceField(Point{4, 1}); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []Point{{4, 3}, {5, 3}} {
+		if err := w.PlaceHouse(p); err != nil {
+			t.Fatal(err)
+		}
+		if !w.SwitchJob(p) || !w.SwitchJob(p) {
+			t.Fatal("switching the house to farming failed")
+		}
+	}
+	if h := w.Houses[0]; h.Stall != "" {
+		t.Errorf("farmer with the only field: stall %q, want none", h.Stall)
+	}
+	const want = "no free field left: place one; any farmer works any field"
+	if h := w.Houses[1]; h.Stall != want {
+		t.Errorf("farmer with every field taken: stall %q, want %q", h.Stall, want)
+	}
 }
 
 func TestSwitchJobDeliversLoad(t *testing.T) {
@@ -195,7 +226,7 @@ func TestSwitchJobDeliversLoad(t *testing.T) {
 	if w.Stronghold.Logs != 1 || w.Stronghold.Grain != 0 {
 		t.Errorf("%d logs and %d grain, want the 1 log he carried", w.Stronghold.Logs, w.Stronghold.Grain)
 	}
-	if h := w.Houses[0]; h.Kind != Farmer || h.Stall != "no field: place a field for this farmer" {
+	if h := w.Houses[0]; h.Kind != Farmer || h.Stall != noFreeField {
 		t.Errorf("house kind %v, stall %q; want a farmer without a field", h.Kind, h.Stall)
 	}
 }

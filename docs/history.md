@@ -253,8 +253,8 @@ even when the element is documented.
   nearest to its house, other than the tile just worn out. When a field wears
   out the screen announces it and the tile of the new field; the help says
   each farmer works one placed field and worn-out fields renew automatically.
-  With no field to work the farmer's house shows "no field: place a field for
-  this farmer".
+  Fields belong to no house. When no free field is left the farmer's house shows
+  "no free field left: place one; any farmer works any field".
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
   few years, then left to rest or go back to bush while new land was cleared,
   sometimes by burning.
