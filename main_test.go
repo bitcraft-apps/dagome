@@ -265,15 +265,14 @@ func TestWindowShowsWinStatus(t *testing.T) {
 	if !g.w.Won() {
 		t.Fatal("the window script did not reach the win")
 	}
+	goal := g.w.Goal()
+	if !goal.Won || goal.Hint != "Goal met. Keep building" || goal.Fed != sim.GoalHouseholds || goal.Need != sim.GoalHouseholds || !goal.PalisadeComplete || goal.Hold != sim.GoalHoldTicks {
+		t.Errorf("the won goal state is %+v, want the full win block", goal)
+	}
 	status := g.panelText()
-	for _, want := range []string{
-		"tick 105000",
-		fmt.Sprintf("households fed %d (need %d)", sim.GoalHouseholds, sim.GoalHouseholds),
-		fmt.Sprintf("hold %d/%d ticks", sim.GoalHoldTicks, sim.GoalHoldTicks),
-		"win:",
-	} {
-		if !strings.Contains(status, want) {
-			t.Errorf("the panel does not show %q:\n%s", want, status)
+	for _, gone := range []string{"tick ", "goal: households fed", "hold 2000/2000 ticks", "the hold needs", "win:", "palisade "} {
+		if strings.Contains(status, gone) {
+			t.Errorf("the panel still shows the old goal text %q:\n%s", gone, status)
 		}
 	}
 }
@@ -316,7 +315,7 @@ func TestPanelFits(t *testing.T) {
 	if err := g.play(strings.NewReader(winScript + noFarmers)); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; !strings.Contains(g.w.Status(), "hold reset"); i++ {
+	for i := 0; !g.w.Goal().Reset; i++ {
 		if i == 200000 {
 			t.Fatal("hunger did not reset the hold")
 		}
@@ -327,7 +326,10 @@ func TestPanelFits(t *testing.T) {
 	g.show(fmt.Errorf("not enough wood: a house needs %d wood in range or %d logs in stock", sim.HouseCost, 2*sim.HouseCost))
 	g.picked = buildings[1] // the longer rule
 	g.setPanel()
-	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "palisade 12/12", "goal:", "hold 0/", "hold reset", "idle", "win:", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
+	if goal := g.w.Goal(); !goal.Reset || goal.Hold != 0 {
+		t.Errorf("goal at the reset is %+v, want the reset notice and an empty hold", goal)
+	}
+	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "idle", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
 		if !strings.Contains(g.facts.Label, want) {
 			t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
 		}
@@ -338,26 +340,30 @@ func TestPanelFits(t *testing.T) {
 	}
 }
 
-func TestGoalLinesFitPanel(t *testing.T) {
-	g := newGame(sim.NewWorld(1))
-	if err := g.play(strings.NewReader(winScript)); err != nil {
-		t.Fatal(err)
-	}
-	panel := g.panelText()
+func TestGoalHintsFitPanel(t *testing.T) {
 	var face text.Face = text.NewGoXFace(basicfont.Face7x13)
 	maxWidth := float64(panelWidth - 2*panelPad)
-	lines := 0
-	for _, line := range strings.Split(panel, "\n") {
-		if !strings.HasPrefix(line, "goal: households fed ") && !strings.HasPrefix(line, "hold ") {
-			continue
-		}
-		lines++
+	hints := []string{
+		"Goal met. Keep building",
+		"Hold reset: too few households fed",
+		"No grain: switch a house to farmer",
+		"Finish the palisade",
+		"Hold steady",
+		fmt.Sprintf("%d of %d households fed", sim.GoalHouseholds, sim.GoalHouseholds),
+		"Found the stronghold",
+	}
+	for _, line := range hints {
 		if w, _ := text.Measure(line, face, 0); w > maxWidth {
-			t.Errorf("the panel line %q is %.0f px wide, want at most %.0f px so it does not wrap", line, w, maxWidth)
+			t.Errorf("the goal text %q is %.0f px wide, want at most %.0f px so it does not wrap", line, w, maxWidth)
 		}
 	}
-	if lines != 2 {
-		t.Errorf("the panel has %d goal lines, want the fed and hold lines:\n%s", lines, panel)
+}
+
+func TestGoalBlockSpace(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	g.Draw(ebiten.NewImage(g.Layout(0, 0)))
+	if y := g.facts.GetWidget().Rect.Min.Y; y < panelTop {
+		t.Errorf("the panel text starts at y = %d, want %d or more below the goal block", y, panelTop)
 	}
 }
 

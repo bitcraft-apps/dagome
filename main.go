@@ -34,6 +34,13 @@ const (
 	wallSize   = tileSize - 2*wallOff
 	panelWidth = 288 // the panel at the right side of the map
 	panelPad   = 8   // the empty edge inside the panel
+
+	// the goal block sits at the top of the panel; the text and buttons start below it
+	goalHeaderY = panelPad
+	goalRowY    = goalHeaderY + 19
+	goalBarY    = goalRowY + 18
+	goalHintY   = goalBarY + 13
+	panelTop    = goalHintY + 21
 )
 
 var colors = map[sim.Terrain]color.RGBA{
@@ -57,6 +64,11 @@ var (
 	selectedLine   = color.RGBA{0x40, 0xf0, 0xff, 0xff} // cyan
 	signFill       = color.RGBA{0xc8, 0x10, 0x10, 0xff} // red
 	panelFill      = color.RGBA{0x24, 0x20, 0x1c, 0xff} // near black
+	linen          = color.RGBA{0xe8, 0xdc, 0xc0, 0xff} // panel text
+	gold           = color.RGBA{0xd9, 0xb3, 0x6a, 0xff} // goal progress
+	dimFill        = color.RGBA{0x4a, 0x40, 0x38, 0xff} // missing pips and markers
+	barFill        = color.RGBA{0x33, 0x2d, 0x27, 0xff} // empty hold bar
+	warningFill    = color.RGBA{0xc8, 0x50, 0x3c, 0xff} // reset or shortage
 )
 
 // buttonImage and currentImage are the looks of a button in the panel, the second
@@ -112,7 +124,8 @@ type game struct {
 	msg     string            // the last placement error, until the next map click or panel action
 	resume  sim.Speed         // the speed Space goes back to; never Paused
 	ui      *ebitenui.UI      // the panel
-	facts   *widget.Text      // the text at the top of the panel, set before each frame
+	face    text.Face         // the panel font
+	facts   *widget.Text      // the text below the goal block, set before each frame
 	jobs    *widget.Container // the job buttons, shown while a house is selected
 	buttons []*widget.Button  // one for each job, in the order of sim.HouseKind
 	picked  *building         // what the next click on the map places; nil outside build mode
@@ -124,13 +137,13 @@ type game struct {
 // bottom of the panel.
 func newGame(w *sim.World) *game {
 	var face text.Face = text.NewGoXFace(basicfont.Face7x13)
-	g := &game{w: w, resume: sim.Speed1x}
+	g := &game{w: w, face: face, resume: sim.Speed1x}
 	g.facts = widget.NewText(widget.TextOpts.Text("", &face, color.White), widget.TextOpts.MaxWidth(panelWidth-2*panelPad))
 	root := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(
 		widget.GridLayoutOpts.Columns(1),
 		widget.GridLayoutOpts.Stretch([]bool{true}, []bool{true}),
 		widget.GridLayoutOpts.Spacing(0, panelPad),
-		widget.GridLayoutOpts.Padding(&widget.Insets{Left: w.Map.W*tileSize + panelPad, Right: panelPad, Top: panelPad, Bottom: panelPad}),
+		widget.GridLayoutOpts.Padding(&widget.Insets{Left: w.Map.W*tileSize + panelPad, Right: panelPad, Top: panelTop, Bottom: panelPad}),
 	)))
 	group := func(columns int) *widget.Container {
 		return widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(
@@ -344,8 +357,80 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	px := float32(g.w.Map.W * tileSize)
 	vector.FillRect(screen, px, 0, panelWidth, float32(screen.Bounds().Dy()), panelFill, false)
+	g.drawGoal(screen)
 	g.setPanel()
 	g.ui.Draw(screen)
+}
+
+// drawGoal draws the goal block at the top of the panel: a header, household
+// pips with a count, a palisade marker, a hold bar and one hint line.
+func (g *game) drawGoal(screen *ebiten.Image) {
+	gs := g.w.Goal()
+	x0 := float32(g.w.Map.W*tileSize + panelPad)
+	width := float32(panelWidth - 2*panelPad)
+	drawText(screen, g.face, "Found the stronghold", x0, goalHeaderY, linen)
+	for i := range gs.Need {
+		drawPip(screen, x0+float32(i*14), goalRowY, i < gs.Fed)
+	}
+	countX := x0 + float32(gs.Need*14+4)
+	drawText(screen, g.face, fmt.Sprintf("%d/%d", min(gs.Fed, gs.Need), gs.Need), countX, goalRowY, linen)
+	drawPalisadeMark(screen, x0+width-34, goalRowY, gs.PalisadeComplete)
+	vector.FillRect(screen, x0, goalBarY, width, 8, barFill, false)
+	if gs.HoldTicks > 0 {
+		fill := width * float32(min(gs.Hold, gs.HoldTicks)) / float32(gs.HoldTicks)
+		clr := gold
+		if gs.Reset {
+			clr = warningFill
+		}
+		if fill > 0 {
+			vector.FillRect(screen, x0, goalBarY, fill, 8, clr, false)
+		}
+	}
+	vector.StrokeRect(screen, x0+0.5, goalBarY+0.5, width-1, 7, 1, dimFill, false)
+	hintClr := linen
+	if gs.Won {
+		hintClr = gold
+	} else if gs.Reset || g.w.Stronghold.Grain == 0 {
+		hintClr = warningFill
+	}
+	drawText(screen, g.face, gs.Hint, x0, goalHintY, hintClr)
+}
+
+// drawText draws s with its top-left corner at x, y.
+func drawText(dst *ebiten.Image, face text.Face, s string, x, y float32, clr color.Color) {
+	opts := &text.DrawOptions{}
+	opts.GeoM.Translate(float64(x), float64(y))
+	opts.ColorScale.ScaleWithColor(clr)
+	text.Draw(dst, s, face, opts)
+}
+
+// drawPip draws one small house-shaped household pip at x, y.
+func drawPip(dst *ebiten.Image, x, y float32, filled bool) {
+	clr := dimFill
+	if filled {
+		clr = gold
+	}
+	for i := range 5 {
+		w := float32(2 + 2*i)
+		vector.FillRect(dst, x+5-w/2, y+float32(i), w, 1, clr, false)
+	}
+	vector.FillRect(dst, x+1, y+5, 8, 6, clr, false)
+}
+
+// drawPalisadeMark draws a small palisade: bright posts with a check when the
+// ring is complete, dim posts while tiles are missing.
+func drawPalisadeMark(dst *ebiten.Image, x, y float32, complete bool) {
+	clr := dimFill
+	if complete {
+		clr = gold
+	}
+	for i := range 4 {
+		vector.FillRect(dst, x+float32(i*4), y+2, 2, 9, clr, false)
+	}
+	if complete {
+		vector.StrokeLine(dst, x+18, y+6, x+21, y+9, 2, gold, false)
+		vector.StrokeLine(dst, x+21, y+9, x+27, y+3, 2, gold, false)
+	}
 }
 
 // drawSign draws a "!" inside the tile at x, y, so that it stays on the map at the
@@ -386,8 +471,8 @@ func mark(b *widget.Button, current bool) {
 	}
 }
 
-// panelText returns what the panel shows above the buttons. The frame rates
-// matter only in the stress test.
+// panelText returns the text the panel shows below the goal block. The frame
+// rates matter only in the stress test.
 func (g *game) panelText() string {
 	s := "speed " + speedLabels[g.w.Speed] + "\n" + g.w.Status()
 	if len(g.w.Walkers) > 0 {

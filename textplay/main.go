@@ -74,6 +74,17 @@ func run(w *sim.World, line string) string {
 // house with a sign only; the reason and the harvests left are a click away there.
 func screen(w *sim.World) string {
 	var b strings.Builder
+	g := w.Goal()
+	b.WriteString("Found the stronghold\n")
+	fmt.Fprintf(&b, "households fed %d/%d\n", min(g.Fed, g.Need), g.Need)
+	if g.PalisadeComplete {
+		b.WriteString("palisade complete\n")
+	} else {
+		b.WriteString("palisade incomplete\n")
+	}
+	fmt.Fprintf(&b, "hold %d/%d\n", g.Hold, g.HoldTicks)
+	b.WriteString(g.Hint)
+	b.WriteByte('\n')
 	b.WriteString(w.Status())
 	b.WriteByte('\n')
 	drawMap(&b, w)
