@@ -77,11 +77,11 @@ func TestIdleHouseEats(t *testing.T) {
 	}
 }
 
-func TestJobCycle(t *testing.T) {
+func TestSetJob(t *testing.T) {
 	w, house := idleWorld(t, HouseCost, StartingGrain)
 	want := []HouseKind{Woodcutter, Farmer, Duty, NoJob}
 	for i, kind := range want {
-		if !w.SwitchJob(house) {
+		if !w.SetJob(house, kind) {
 			t.Fatal("switching the job of the house failed")
 		}
 		if got := w.Houses[0].Kind; got != kind {
@@ -89,7 +89,13 @@ func TestJobCycle(t *testing.T) {
 		}
 	}
 	if h := w.Houses[0]; h.Stall != "no job" {
-		t.Errorf("after the full cycle: stall %q, want no job", h.Stall)
+		t.Errorf("after the last job: stall %q, want no job", h.Stall)
+	}
+	w.SetJob(house, Woodcutter)
+	k := &w.Workers[0]
+	k.Work = 7
+	if w.SetJob(house, Woodcutter); k.Work != 7 {
+		t.Errorf("setting the same job again leaves %d ticks of work, want 7", k.Work)
 	}
 }
 

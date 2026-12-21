@@ -144,9 +144,7 @@ func TestHoldResetNotice(t *testing.T) {
 func TestIdleWithoutGrainLine(t *testing.T) {
 	w := goalWorld(t)
 	for i, kind := range []HouseKind{Woodcutter, Woodcutter, Farmer, Farmer} {
-		for w.Houses[i].Kind != kind {
-			w.SwitchJob(w.Houses[i].Tile)
-		}
+		w.SetJob(w.Houses[i].Tile, kind)
 	}
 	check := func(when, want string) {
 		t.Helper()
@@ -157,7 +155,7 @@ func TestIdleWithoutGrainLine(t *testing.T) {
 	check("all fed", "")
 	starve(t, w) // the farmers go hungry too, but keep working
 	check("two hungry woodcutters", "\n2 households idle with no grain")
-	w.SwitchJob(w.Houses[0].Tile)
+	w.SetJob(w.Houses[0].Tile, Farmer)
 	check("one of them a farmer now", "\n1 household idle with no grain")
 	w.Stronghold.Grain = GoalHouseholds
 	w.Tick()

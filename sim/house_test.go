@@ -220,7 +220,7 @@ F..........
 	if err := w.PlaceHouse(open); err != nil {
 		t.Fatalf("placing the first house on open land: %v", err)
 	}
-	if !w.SwitchJob(open) || !w.SwitchJob(open) || !w.SwitchJob(open) || w.Houses[0].Kind != Duty {
+	if !w.SetJob(open, Duty) {
 		t.Fatal("switching the house to stronghold duty failed")
 	}
 	for range 10 * PalisadeTicks {
@@ -235,7 +235,7 @@ F..........
 	if err := w.PlaceHouse(near); err != nil {
 		t.Fatalf("placing a house near trees: %v", err)
 	}
-	w.SwitchJob(near)
+	w.SetJob(near, Woodcutter)
 	tickUntil(t, w, "all the wood from the forest tile", func() bool { return w.Stronghold.Logs == TreeWood })
 }
 
@@ -263,7 +263,7 @@ F.........
 	if len(w.Houses) != 2 || w.Stronghold.Logs != StartingLogs-2*HouseCost {
 		t.Errorf("%d houses and %d logs, want 2 houses and %d logs", len(w.Houses), w.Stronghold.Logs, StartingLogs-2*HouseCost)
 	}
-	if !w.SwitchJob(open) || !w.SwitchJob(open) || w.Houses[1].Kind != Farmer {
+	if !w.SetJob(open, Farmer) {
 		t.Errorf("switching the open-land house to farming failed: houses %v", w.Houses)
 	}
 
@@ -305,7 +305,7 @@ F.......
 	if err := w.PlaceHouse(Point{2, 2}); err != nil {
 		t.Fatal(err)
 	}
-	w.SwitchJob(Point{2, 2})
+	w.SetJob(Point{2, 2}, Woodcutter)
 	near, far := Point{5, 3}, Point{0, 6} // 4 and 6 tiles from the house
 	k := &w.Workers[0]
 	if !k.HasTarget || k.Target != near {
@@ -363,7 +363,7 @@ F.......
 		if err := w.PlaceHouse(house); err != nil {
 			t.Fatal(err)
 		}
-		w.SwitchJob(house)
+		w.SetJob(house, Woodcutter)
 		left := w.Stronghold.Logs
 		tickUntil(t, w, "the woodcutter to bring a log", func() bool { return w.Stronghold.Logs > left })
 	})
@@ -384,7 +384,7 @@ F....
 	if err := w.PlaceHouse(Point{0, 4}); err != nil {
 		t.Fatal(err)
 	}
-	w.SwitchJob(Point{0, 4})
+	w.SetJob(Point{0, 4}, Woodcutter)
 	k := &w.Workers[0]
 	const trip = 2*TicksPerTile + ChopTicks + 2*TicksPerTile // walk there, chop once, walk to the stronghold
 	for range trip {
@@ -415,7 +415,7 @@ func TestWoodcutterRange(t *testing.T) {
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)
 	}
-	w.SwitchJob(house)
+	w.SetJob(house, Woodcutter)
 	k, h := &w.Workers[0], &w.Houses[0]
 	for range TreeWood * (ChopTicks + 10*TicksPerTile) {
 		w.Tick()
@@ -460,7 +460,7 @@ func TestNoTreesMessage(t *testing.T) {
 	if err := w.PlaceHouse(house); err != nil {
 		t.Fatal(err)
 	}
-	w.SwitchJob(house)
+	w.SetJob(house, Woodcutter)
 	want := fmt.Sprintf("no trees within %d tiles", WorkRange)
 	if got := w.Houses[0].Stall; got != want {
 		t.Errorf("woodcutter with no reachable wood shows %q, want %q", got, want)

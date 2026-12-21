@@ -175,7 +175,7 @@ func TestLongestWithoutLogs(t *testing.T) {
 		if err := w.PlaceHouse(sim.Point{X: 28, Y: 28}); err != nil {
 			t.Fatal(err)
 		}
-		w.SwitchJob(sim.Point{X: 28, Y: 28})
+		w.SetJob(sim.Point{X: 28, Y: 28}, sim.Woodcutter)
 		w.Stronghold.Logs = sim.HouseCost - 1
 		return w
 	}

@@ -19,7 +19,7 @@ func parse(t *testing.T, s string) sim.Map {
 }
 
 func TestTextPlay(t *testing.T) {
-	const commands = "house 28 28\njob 28 28\nwait 5000\n"
+	const commands = "house 28 28\njob 28 28 woodcutter\nwait 5000\n"
 	texts := [2]string{}
 	for i := range texts {
 		var out strings.Builder
@@ -32,7 +32,7 @@ func TestTextPlay(t *testing.T) {
 		t.Error("the same commands with the same seed print different texts")
 	}
 	start, rest, _ := strings.Cut(texts[0], "\n> house 28 28\n")
-	placed, rest, ok := strings.Cut(rest, "\n> job 28 28\n")
+	placed, rest, ok := strings.Cut(rest, "\n> job 28 28 woodcutter\n")
 	if !ok {
 		t.Fatalf("the text does not repeat the commands:\n%s", texts[0])
 	}
@@ -88,7 +88,6 @@ F.......
 	}
 	want := fmt.Sprintf(`logs 6
 grain 2
-each household eats 1 grain every %d ticks
 palisade 2/12 tiles, 2 logs each
 tick 0
 goal: households fed 6 (need %d), hold 0/%d ticks
@@ -113,7 +112,7 @@ worker 4,0: carries nothing
 worker 5,2: carries grain
 worker 5,4: carries a log
 worker 6,3: carries 2 logs
-`, sim.EatTicks, sim.GoalHouseholds, sim.GoalHoldTicks, stall, dutyStall)
+`, sim.GoalHouseholds, sim.GoalHoldTicks, stall, dutyStall)
 	if got := screen(w); got != want {
 		t.Errorf("screen is\n%swant\n%s", got, want)
 	}
@@ -157,36 +156,16 @@ func TestWinStatus(t *testing.T) {
 	}
 }
 
-func TestJobHelp(t *testing.T) {
-	const cycle = "no job, woodcutter, farmer, stronghold duty, no job"
-	for _, line := range strings.Split(help, "\n") {
-		if strings.Contains(line, "job X Y") {
-			if !strings.Contains(line, cycle) {
-				t.Errorf("job help %q does not give the cycle order %q", line, cycle)
-			}
-			return
-		}
-	}
-	t.Fatal("help has no job line")
-}
-
 func TestHelp(t *testing.T) {
 	for _, want := range []string{
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
-		"no job, woodcutter, farmer, stronghold duty",
+		"job X Y JOB", "none, woodcutter, farmer or duty",
+		"select X Y",
 		"n house with no job",
-		"each farmer works one placed field; worn-out fields renew automatically",
 	} {
 		if !strings.Contains(help, want) {
 			t.Errorf("want %q in\n%s", want, help)
 		}
-	}
-}
-
-func TestWoodcutterHelp(t *testing.T) {
-	want := fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house", sim.WorkRange)
-	if !strings.Contains(help, want) {
-		t.Errorf("want %q in\n%s", want, help)
 	}
 }
 
@@ -222,7 +201,7 @@ func TestFieldRenewalNotice(t *testing.T) {
 	if err := w.PlaceField(worn); err != nil {
 		t.Fatal(err)
 	}
-	if !w.SwitchJob(sim.Point{X: 4, Y: 4}) || !w.SwitchJob(sim.Point{X: 4, Y: 4}) {
+	if !w.SetJob(sim.Point{X: 4, Y: 4}, sim.Farmer) {
 		t.Fatal("switching the house to farming failed")
 	}
 	out := run(w, "wait 10000")
@@ -259,7 +238,12 @@ F......
 		{"house 6 2", "cannot build on water\n"},
 		{"field 0 0", "cannot build on forest\n"},
 		{"field 9 9", "tile 9,9 is outside the map\n"},
-		{"job 0 1", "no house stands here\n"},
+		{"job 0 1 farmer", "no house stands here\n"},
+		{"select 0 1", "no house stands here\n"},
+		{"job", help},
+		{"job 0 1", help},
+		{"job 0 1 miner", help},
+		{"select 0 1 farmer", help},
 		{"", help},
 		{"dig 1 1", help},
 		{"house 1", help},
@@ -276,11 +260,12 @@ F......
 	for _, tt := range []struct{ line, want string }{
 		{"house 0 1", "house 0,1: no job\n"},
 		{"house 0 2", "not enough logs: a house costs 5 logs\n"},
-		{"job 0 1", "house 0,1: woodcutter\n"},
-		{"job 0 1", "house 0,1: farmer, no free field left: place one; any farmer works any field\n"},
+		{"job 0 1 woodcutter", "house 0,1: woodcutter\n"},
+		{"job 0 1 farmer", "house 0,1: farmer, no free field left: place one; any farmer works any field\n"},
 		{"field 0 2", "field 0,2: harvests left 3\n"},
-		{"job 0 1", "house 0,1: duty at the stronghold, " + dutyStall + "\n"},
-		{"job 0 1", "house 0,1: no job\n"},
+		{"job 0 1 duty", "house 0,1: duty at the stronghold, " + dutyStall + "\n"},
+		{"select 0 1", "selected house 0,1: duty at the stronghold\n" + dutyStall + "\n"},
+		{"job 0 1 none", "house 0,1: no job\n"},
 	} {
 		if got := run(w, tt.line); !strings.Contains(got, tt.want) {
 			t.Errorf("%q prints\n%swant %q in it", tt.line, got, tt.want)

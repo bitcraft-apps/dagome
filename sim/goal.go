@@ -59,11 +59,11 @@ func (w *World) updateGoal() {
 	}
 }
 
-// Status returns the stock, grain eating rate, palisade, tick, goal, idle household
-// and win lines and the notices that the window shows.
+// Status returns the stock, palisade, tick, goal, idle household and win lines, the
+// notices and the selected house that the window shows.
 func (w *World) Status() string {
-	s := fmt.Sprintf("logs %d\ngrain %d\neach household eats 1 grain every %d ticks\n%s\ntick %d\ngoal: households fed %d (need %d), hold %d/%d ticks",
-		w.Stronghold.Logs, w.Stronghold.Grain, EatTicks, w.PalisadeStatus(), w.Ticks,
+	s := fmt.Sprintf("logs %d\ngrain %d\n%s\ntick %d\ngoal: households fed %d (need %d), hold %d/%d ticks",
+		w.Stronghold.Logs, w.Stronghold.Grain, w.PalisadeStatus(), w.Ticks,
 		w.FedHouseholds(), GoalHouseholds, w.hold, GoalHoldTicks)
 	if w.PalisadeLeft() != 0 {
 		s += "\nthe hold waits for the full palisade" // on its own line, to fit the window
@@ -83,6 +83,13 @@ func (w *World) Status() string {
 	}
 	if w.FieldNotice != "" {
 		s += "\n" + w.FieldNotice
+	}
+	if h := w.SelectedHouse(); h != nil {
+		s += fmt.Sprintf("\n\nselected house %d,%d: %v", h.Tile.X, h.Tile.Y, h.Kind)
+		if h.Stall != "" && h.Stall != h.Kind.String() {
+			s += "\n" + h.Stall
+		}
+		s += fmt.Sprintf("\n%s\neach household eats 1 grain every %d ticks", h.Kind.rule(), EatTicks)
 	}
 	return s
 }

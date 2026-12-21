@@ -15,12 +15,22 @@ var (
 	ErrNoHouse = errors.New("no house stands here")
 )
 
+var jobs = map[string]sim.HouseKind{"none": sim.NoJob, "woodcutter": sim.Woodcutter, "farmer": sim.Farmer, "duty": sim.Duty}
+
 // Run carries out one command on w. The error is ErrUnknown, ErrNoHouse or the
 // reason why w refused a placement.
 func Run(w *sim.World, line string) error {
 	words := strings.Fields(line)
 	if len(words) == 0 {
 		return ErrUnknown
+	}
+	var job sim.HouseKind
+	if words[0] == "job" {
+		last, ok := len(words)-1, false
+		if job, ok = jobs[words[last]]; !ok {
+			return ErrUnknown
+		}
+		words = words[:last]
 	}
 	var args []int
 	for _, word := range words[1:] {
@@ -46,7 +56,12 @@ func Run(w *sim.World, line string) error {
 	case "field":
 		return w.PlaceField(p)
 	case "job":
-		if !w.SwitchJob(p) {
+		if !w.SetJob(p, job) {
+			return ErrNoHouse
+		}
+		return nil
+	case "select":
+		if !w.Select(p) {
 			return ErrNoHouse
 		}
 		return nil

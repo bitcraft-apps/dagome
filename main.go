@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/ebitenui/ebitenui"
+	uiimage "github.com/ebitenui/ebitenui/image"
 	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
@@ -55,7 +56,19 @@ var (
 	logFill        = color.RGBA{0x6b, 0x3e, 0x1e, 0xff} // brown
 	palisadeFill   = color.RGBA{0x5a, 0x3a, 0x1e, 0xff} // dark brown
 	gateFill       = color.RGBA{0xd9, 0xb3, 0x7a, 0xff} // light tan
+	selectedLine   = color.RGBA{0x40, 0xf0, 0xff, 0xff} // cyan
 	panelFill      = color.RGBA{0x24, 0x20, 0x1c, 0xff} // near black
+)
+
+// jobImage and currentJobImage are the looks of a job button in the panel, the
+// second one for the job that the selected house has.
+var (
+	jobImage = &widget.ButtonImage{
+		Idle:    uiimage.NewNineSliceColor(color.RGBA{0x4a, 0x42, 0x3a, 0xff}),
+		Hover:   uiimage.NewNineSliceColor(color.RGBA{0x62, 0x58, 0x4e, 0xff}),
+		Pressed: uiimage.NewNineSliceColor(strongholdFill),
+	}
+	currentJobImage = &widget.ButtonImage{Idle: jobImage.Pressed, Pressed: jobImage.Pressed}
 )
 
 // msgFrames is how long a placement error stays on screen: 2 s at 60 frames per second.
@@ -84,25 +97,27 @@ var speedKeys = []struct {
 
 // controls tells the player what the mouse and the keys do.
 var controls = fmt.Sprintf(`left click: build a house for %d logs
-on a house, cycle its job: no job, woodcutter, farmer, stronghold duty, no job
-after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house
+on a house: select it, then set its job here
+Esc: clear the selection
 right click: place a field
-each farmer works one placed field; worn-out fields renew automatically
 Space: pause or resume
-1, 2, 3: speed 1x, 2x, 4x`, sim.HouseCost, sim.WorkRange)
+1, 2, 3: speed 1x, 2x, 4x`, sim.HouseCost)
 
 type game struct {
 	w       *sim.World
-	terrain *ebiten.Image // the map, redrawn only when a tile changes
-	drawn   []sim.Terrain // the tiles in terrain
-	msg     string        // the last placement error
-	msgLeft int           // frames until msg is hidden
-	resume  sim.Speed     // the speed Space goes back to; never Paused
-	ui      *ebitenui.UI  // the panel
-	facts   *widget.Text  // the text at the top of the panel, set before each frame
+	terrain *ebiten.Image     // the map, redrawn only when a tile changes
+	drawn   []sim.Terrain     // the tiles in terrain
+	msg     string            // the last placement error
+	msgLeft int               // frames until msg is hidden
+	resume  sim.Speed         // the speed Space goes back to; never Paused
+	ui      *ebitenui.UI      // the panel
+	facts   *widget.Text      // the text at the top of the panel, set before each frame
+	jobs    *widget.Container // the job buttons, shown while a house is selected
+	buttons []*widget.Button  // one for each job, in the order of sim.HouseKind
 }
 
-// newGame returns a game that shows w, with the controls at the bottom of the panel.
+// newGame returns a game that shows w, with the job buttons and the controls at the
+// bottom of the panel.
 func newGame(w *sim.World) *game {
 	var face text.Face = text.NewGoXFace(basicfont.Face7x13)
 	label := func(s string) *widget.Text {
@@ -111,10 +126,31 @@ func newGame(w *sim.World) *game {
 	g := &game{w: w, resume: sim.Speed1x, facts: label("")}
 	root := widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(
 		widget.GridLayoutOpts.Columns(1),
-		widget.GridLayoutOpts.Stretch([]bool{true}, []bool{true, false}),
+		widget.GridLayoutOpts.Stretch([]bool{true}, []bool{true, false, false}),
+		widget.GridLayoutOpts.Spacing(0, panelPad),
 		widget.GridLayoutOpts.Padding(&widget.Insets{Left: w.Map.W*tileSize + panelPad, Right: panelPad, Top: panelPad, Bottom: panelPad}),
 	)))
-	root.AddChild(g.facts, label(strings.ReplaceAll(controls, "\n", "\n\n"))) // the lines wrap, so set them apart
+	g.jobs = widget.NewContainer(widget.ContainerOpts.Layout(widget.NewGridLayout(
+		widget.GridLayoutOpts.Columns(1),
+		widget.GridLayoutOpts.Stretch([]bool{true}, nil),
+		widget.GridLayoutOpts.Spacing(0, 2),
+	)))
+	for job := sim.NoJob; job <= sim.Duty; job++ {
+		b := widget.NewButton(
+			widget.ButtonOpts.Image(jobImage),
+			widget.ButtonOpts.Text(job.String(), &face, &widget.ButtonTextColor{Idle: color.White}),
+			widget.ButtonOpts.TextPadding(widget.NewInsetsSimple(4)),
+			widget.ButtonOpts.DisableDefaultKeys(), // Space pauses the game
+			widget.ButtonOpts.ClickedHandler(func(*widget.ButtonClickedEventArgs) {
+				if h := g.w.SelectedHouse(); h != nil { // Esc may clear it in the same frame
+					g.w.SetJob(h.Tile, job)
+				}
+			}),
+		)
+		g.buttons = append(g.buttons, b)
+		g.jobs.AddChild(b)
+	}
+	root.AddChild(g.facts, g.jobs, label(strings.ReplaceAll(controls, "\n", "\n\n"))) // the lines wrap, so set them apart
 	g.ui = &ebitenui.UI{Container: root}
 	return g
 }
@@ -143,7 +179,7 @@ func (g *game) click(b ebiten.MouseButton, x, y int) {
 	p := sim.Point{X: x / tileSize, Y: y / tileSize}
 	if b == ebiten.MouseButtonRight {
 		g.show(g.w.PlaceField(p))
-	} else if !g.w.SwitchJob(p) {
+	} else if !g.w.Select(p) {
 		g.show(g.w.PlaceHouse(p))
 	}
 }
@@ -158,8 +194,12 @@ func (g *game) show(err error) {
 	}
 }
 
-// keys pauses and resumes with Space and sets the speed with 1, 2 and 3.
+// keys pauses and resumes with Space, sets the speed with 1, 2 and 3 and clears
+// the selection with Esc.
 func (g *game) keys() {
+	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) {
+		g.w.Selected = nil
+	}
 	if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
 		if g.w.Speed == sim.Paused {
 			g.w.Speed = g.resume
@@ -225,6 +265,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 			ebitenutil.DebugPrintAt(screen, h.Stall, x, y)
 		}
 	}
+	if p := g.w.Selected; p != nil { // after all houses, so that no neighbour covers it
+		vector.StrokeRect(screen, float32(p.X*tileSize), float32(p.Y*tileSize), tileSize, tileSize, 2, selectedLine, false)
+	}
 	for i, k := range g.w.Workers {
 		x, y := between(k.Tile, k.Path, k.Progress)
 		cx, cy := (x+0.5)*tileSize, (y+0.5)*tileSize
@@ -250,8 +293,27 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	px := float32(g.w.Map.W * tileSize)
 	vector.FillRect(screen, px, 0, panelWidth, float32(screen.Bounds().Dy()), panelFill, false)
-	g.facts.Label = g.panelText()
+	g.setPanel()
 	g.ui.Draw(screen)
+}
+
+// setPanel sets the text of the panel and shows the job buttons for the selected
+// house, if there is one.
+func (g *game) setPanel() {
+	g.facts.Label = g.panelText()
+	h := g.w.SelectedHouse()
+	if h == nil {
+		g.jobs.GetWidget().SetVisibility(widget.Visibility_Hide_Blocking)
+		return
+	}
+	g.jobs.GetWidget().SetVisibility(widget.Visibility_Show)
+	for job, b := range g.buttons {
+		if sim.HouseKind(job) == h.Kind {
+			b.SetImage(currentJobImage)
+		} else {
+			b.SetImage(jobImage)
+		}
+	}
 }
 
 // panelText returns what the panel shows above the controls. The frame rates

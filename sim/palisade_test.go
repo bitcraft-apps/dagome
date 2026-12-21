@@ -127,7 +127,7 @@ FFFFF.FFFFFF
 	if err := w.PlaceHouse(Point{5, 3}); err != nil {
 		t.Fatal(err)
 	}
-	w.SwitchJob(Point{5, 3})
+	w.SetJob(Point{5, 3}, Woodcutter)
 	ring := len(w.palisadeRing())
 	for tick := 0; tick < 100000 && len(w.Palisade) < ring; tick++ {
 		w.Tick()

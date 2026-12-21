@@ -74,9 +74,7 @@ func (p player) build(w *sim.World, job sim.HouseKind) {
 
 // give switches house i to job. A farmer also gets a field.
 func give(w *sim.World, i int, job sim.HouseKind) {
-	for w.Houses[i].Kind != job {
-		w.SwitchJob(w.Houses[i].Tile)
-	}
+	w.SetJob(w.Houses[i].Tile, job)
 	if job != farmer {
 		return
 	}
