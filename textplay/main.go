@@ -36,8 +36,9 @@ var jobs = map[sim.HouseKind]string{sim.NoJob: "no job", sim.Woodcutter: "woodcu
 
 var loads = map[sim.Ware]string{sim.Nothing: "nothing", sim.Log: "a log", sim.Grain: "grain", sim.PalisadeLogs: "2 logs"}
 
+var seed = flag.Uint64("seed", 1, "the seed of the map; the game window has no such flag and always plays map 1")
+
 func main() {
-	seed := flag.Uint64("seed", 1, "the seed of the map; the game window uses 1")
 	flag.Parse()
 	if err := play(sim.NewWorld(*seed), os.Stdin, os.Stdout); err != nil {
 		log.Fatal(err)

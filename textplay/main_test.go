@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"strings"
 	"testing"
@@ -186,6 +187,13 @@ func TestWoodcutterHelp(t *testing.T) {
 	want := fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house", sim.WorkRange)
 	if !strings.Contains(help, want) {
 		t.Errorf("want %q in\n%s", want, help)
+	}
+}
+
+func TestSeedFlagUsage(t *testing.T) {
+	const want = "the game window has no such flag and always plays map 1"
+	if usage := flag.Lookup("seed").Usage; !strings.Contains(usage, want) {
+		t.Errorf("want %q in %q", want, usage)
 	}
 }
 
