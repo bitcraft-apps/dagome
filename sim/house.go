@@ -44,6 +44,7 @@ type House struct {
 	Stall  string // why the house does no work: for example "no trees within 6 tiles" or "no grain"; empty when it works
 	eat    int    // ticks since the last meal
 	hungry bool   // true when the last meal found the granary empty
+	unfed  bool   // true until the household has eaten its first meal
 }
 
 // Stuck reports whether h gets the sign on the map: it does no work or has no job. It
@@ -68,7 +69,7 @@ func (w *World) PlaceHouse(p Point) error {
 		return fmt.Errorf("not enough wood: a house needs %d wood in range or %d logs in stock", HouseCost, 2*HouseCost)
 	}
 	w.Stronghold.Logs -= HouseCost
-	w.Houses = append(w.Houses, House{Kind: NoJob, Tile: p})
+	w.Houses = append(w.Houses, House{Kind: NoJob, Tile: p, unfed: true})
 	w.Workers = append(w.Workers, Worker{Tile: p})
 	w.findWork(&w.Workers[len(w.Workers)-1], &w.Houses[len(w.Houses)-1])
 	return nil

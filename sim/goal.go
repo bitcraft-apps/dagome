@@ -10,11 +10,11 @@ const GoalHouseholds = 4
 // fed with the ring complete. Balance runs set it (STEP-57).
 const GoalHoldTicks = 3 * 60 * TicksPerSecond
 
-// FedHouseholds returns how many households are not hungry.
+// FedHouseholds returns how many households have eaten and are not hungry.
 func (w *World) FedHouseholds() int {
 	n := 0
 	for _, h := range w.Houses {
-		if !h.hungry {
+		if !h.hungry && !h.unfed {
 			n++
 		}
 	}

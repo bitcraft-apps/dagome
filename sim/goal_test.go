@@ -36,6 +36,10 @@ func goalWorld(t *testing.T) *World {
 		}
 	}
 	w.Stronghold.Grain = GoalHouseholds * (GoalHoldTicks/EatTicks + 2)
+	// The goal tests start with households already fed.
+	for i := range w.Houses {
+		w.Houses[i].unfed = false
+	}
 	return w
 }
 

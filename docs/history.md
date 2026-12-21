@@ -297,14 +297,16 @@ even when the element is documented.
 
 ## Eating
 
-- **In game**: built (STEP-18, STEP-47, STEP-53, STEP-65, STEP-70, STEP-71). Every household takes
+- **In game**: built (STEP-18, STEP-47, STEP-53, STEP-65, STEP-70, STEP-71, STEP-79). Every household takes
   1 grain from the stronghold granary every 2000 ticks (about 33 s), including
   one with no job. With no grain a household stops working until it can eat again,
   and its house gets a "!" and, when selected, says "no grain", unless it is a farmer
   household, which keeps working.
   A selected house states that each household eats 1 grain every 2000 ticks. The
   screen says, during a shortage, how many households are idle with no grain. The stronghold
-  starts with 10 grain, so the first households can eat until the first harvest.
+  starts with 10 grain, so the first households can eat until the first harvest. A newly
+  built household starts unfed and counts as fed only after its first meal; if that meal
+  finds no grain, it stays unfed until it eats.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
   the diet, with meat, fish, milk and gathered food on the side.
 - **Evidence**: plant remains and animal bones from settlements; studies of the
@@ -313,14 +315,16 @@ even when the element is documented.
   shared granary; the 2000 ticks (about 33 s) and the 1-grain portion; the 10 grain
   at the start; an idle household still eats and is stuck with "no grain" when hungry; any other
   hungry household stops at once, while a hungry farmer household works on at full
-  speed, so that the player can always end a shortage.
+  speed, so that the player can always end a shortage; a new household works before
+  its first meal but is not counted as fed yet.
 - **Confidence**: inferred.
 
 ## Scenario goal
 
-- **In game**: built (STEP-56, STEP-61, STEP-63, STEP-64, STEP-77). The scenario is won
+- **In game**: built (STEP-56, STEP-61, STEP-63, STEP-64, STEP-77, STEP-79). The scenario is won
   once the palisade ring is complete and GoalHouseholds households (households
-  that are not hungry) have stayed fed for GoalHoldTicks ticks in a row. Fewer fed
+  that have eaten and are not hungry; a new household counts after its first meal)
+  have stayed fed for GoalHoldTicks ticks in a row. Fewer fed
   households or an incomplete ring clear the hold, but a win stays. The screen
   shows the tick count, the fed household count, the hold progress and, after the
   win, a message with the tick of the first win. While the game is not won, a line

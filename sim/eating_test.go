@@ -94,6 +94,64 @@ FFFFFFFF
 	}
 }
 
+func TestNewHouseFedOnlyAfterFirstMeal(t *testing.T) {
+	m, err := Parse(`
+FFFFFFFF
+FFFFFFFF
+........
+........
+........
+........
+........
+........
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	place := func(grain int) *World {
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{5, 5}, Logs: HouseCost, Grain: grain}}
+		if err := w.PlaceHouse(Point{2, 3}); err != nil {
+			t.Fatal(err)
+		}
+		return w
+	}
+
+	t.Run("before and after the first meal", func(t *testing.T) {
+		w := place(1)
+		if got := w.FedHouseholds(); got != 0 {
+			t.Fatalf("new house counts as %d fed households, want 0", got)
+		}
+		for range EatTicks - 1 {
+			w.Tick()
+		}
+		if got, grain := w.FedHouseholds(), w.Stronghold.Grain; got != 0 || grain != 1 {
+			t.Fatalf("before the first meal: %d fed households, %d grain; want 0 and 1", got, grain)
+		}
+		w.Tick()
+		if got, grain := w.FedHouseholds(), w.Stronghold.Grain; got != 1 || grain != 0 {
+			t.Fatalf("after the first meal: %d fed households, %d grain; want 1 and 0", got, grain)
+		}
+	})
+
+	t.Run("missed first meal with no grain", func(t *testing.T) {
+		w := place(0)
+		for range EatTicks {
+			w.Tick()
+		}
+		if h := w.Houses[0]; !h.hungry {
+			t.Fatalf("after a missed meal: hungry %v, want hungry", h.hungry)
+		}
+		if got := w.FedHouseholds(); got != 0 {
+			t.Fatalf("after a missed meal: %d fed households, want 0", got)
+		}
+		w.Stronghold.Grain = 1
+		w.Tick()
+		if got, grain := w.FedHouseholds(), w.Stronghold.Grain; got != 1 || grain != 0 {
+			t.Fatalf("after eating: %d fed households, %d grain; want 1 and 0", got, grain)
+		}
+	})
+}
+
 func totalWood(m Map) (n int) {
 	for _, w := range m.Wood {
 		n += w

@@ -137,15 +137,15 @@ func TestWinStatus(t *testing.T) {
 			}
 		}
 	}
-	for range sim.GoalHoldTicks {
+	for range sim.EatTicks + sim.GoalHoldTicks {
 		w.Tick()
 	}
 	if !w.Won() {
-		t.Fatal("not won after the hold time")
+		t.Fatal("not won after the first meal and the hold time")
 	}
 	out := screen(w)
 	for _, want := range []string{
-		fmt.Sprintf("tick %d", sim.GoalHoldTicks),
+		fmt.Sprintf("tick %d", sim.EatTicks+sim.GoalHoldTicks),
 		fmt.Sprintf("households fed %d (need %d)", sim.GoalHouseholds, sim.GoalHouseholds),
 		fmt.Sprintf("hold %d/%d ticks", sim.GoalHoldTicks, sim.GoalHoldTicks),
 		"win:",
