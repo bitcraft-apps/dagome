@@ -15,8 +15,9 @@ historically correct.
 ## Game shape
 
 The base game is an open-ended sandbox. A scenario puts a goal on top of it, and
-the player can keep building after the goal is met. Enemies, if they ever come,
-are another mode and not part of the MVP.
+the player can keep building after the goal is met: the win stays, even when the
+economy later fails. Enemies, if they ever come, are another mode and not part of
+the MVP.
 
 ## MVP: "Found the gród"
 

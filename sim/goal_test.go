@@ -7,7 +7,10 @@ import (
 	"testing"
 )
 
-func TestScenarioGoal(t *testing.T) {
+// goalWorld returns a world with the ring complete, GoalHouseholds households and
+// grain for longer than the hold time.
+func goalWorld(t *testing.T) *World {
+	t.Helper()
 	w := NewWorld(seed)
 	w.Palisade = slices.Clone(w.palisadeRing())
 	w.Stronghold.Logs = GoalHouseholds*HouseCost + StartingLogs
@@ -33,7 +36,24 @@ func TestScenarioGoal(t *testing.T) {
 		}
 	}
 	w.Stronghold.Grain = GoalHouseholds * (GoalHoldTicks/EatTicks + 2)
+	return w
+}
 
+// starve empties the granary and lets every household go hungry in one tick.
+func starve(t *testing.T, w *World) {
+	t.Helper()
+	w.Stronghold.Grain = 0
+	for i := range w.Houses {
+		w.Houses[i].eat = EatTicks - 1
+	}
+	w.Tick()
+	if !w.Houses[0].hungry {
+		t.Fatal("the first household did not go hungry")
+	}
+}
+
+func TestScenarioGoal(t *testing.T) {
+	w := goalWorld(t)
 	for range GoalHoldTicks - 1 {
 		w.Tick()
 	}
@@ -67,40 +87,53 @@ func TestScenarioGoal(t *testing.T) {
 			t.Errorf("status does not show %q:\n%s", want, status)
 		}
 	}
+}
 
-	// A household going hungry clears the win and the hold.
-	w.Stronghold.Grain = 0
-	for i := range w.Houses {
-		w.Houses[i].eat = EatTicks - 1
+func TestHoldResetsBeforeWin(t *testing.T) {
+	for name, stop := range map[string]func(*World){
+		"hungry household": func(w *World) { starve(t, w) },
+		"incomplete ring":  func(w *World) { w.Palisade = w.Palisade[1:]; w.Tick() },
+	} {
+		w := goalWorld(t)
+		for range GoalHoldTicks - 1 {
+			w.Tick()
+		}
+		stop(w)
+		if got := w.GoalHold(); got != 0 || w.Won() {
+			t.Errorf("%s one tick before the win: hold %d and won %v, want hold 0 and no win", name, got, w.Won())
+		}
 	}
-	w.Tick()
-	if !w.Houses[0].hungry {
-		t.Fatal("the first household did not go hungry")
-	}
-	if w.Won() {
-		t.Error("the win was not cleared when a household went hungry")
-	}
-	if got := w.GoalHold(); got != 0 {
-		t.Errorf("after a household went hungry: hold %d, want 0", got)
-	}
-	if s := w.Status(); strings.Contains(s, "win:") {
-		t.Errorf("the status still shows the win:\n%s", s)
-	}
+}
 
-	// Feed them again, win, then make the ring incomplete.
+func TestWinStays(t *testing.T) {
+	w := goalWorld(t)
+	for range GoalHoldTicks {
+		w.Tick()
+	}
+	check := func(when string, hold int) {
+		t.Helper()
+		if !w.Won() {
+			t.Errorf("%s: the win is lost", when)
+		}
+		status := w.Status()
+		for _, want := range []string{
+			fmt.Sprintf("win: goal met at tick %d;", GoalHoldTicks),
+			fmt.Sprintf("households fed %d (need %d), hold %d/%d ticks", w.FedHouseholds(), GoalHouseholds, hold, GoalHoldTicks),
+		} {
+			if !strings.Contains(status, want) {
+				t.Errorf("%s: status does not show %q:\n%s", when, want, status)
+			}
+		}
+	}
+	check("at the win", GoalHoldTicks)
+
+	starve(t, w)
+	check("after the households went hungry", 0)
+
+	// Meeting the goal again keeps the tick of the first win.
 	w.Stronghold.Grain = GoalHouseholds * (GoalHoldTicks/EatTicks + 2)
 	for range GoalHoldTicks {
 		w.Tick()
 	}
-	if !w.Won() {
-		t.Fatal("not won after the households were fed again for the hold time")
-	}
-	w.Palisade = w.Palisade[1:]
-	w.Tick()
-	if w.Won() {
-		t.Error("the win was not cleared when the ring became incomplete")
-	}
-	if got := w.GoalHold(); got != 0 {
-		t.Errorf("after the ring became incomplete: hold %d, want 0", got)
-	}
+	check("after the goal is met again", GoalHoldTicks)
 }
