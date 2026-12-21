@@ -13,7 +13,7 @@ const HarvestTicks = 1800
 
 // HarvestGrain is how much grain one harvest brings to the stronghold. A farmer
 // working fields a few tiles out then feeds about two households.
-const HarvestGrain = 4
+const HarvestGrain = 3
 
 // FieldNoticeTicks is how long a field renewal or hold reset notice stays on screen: 20 s at 1x.
 const FieldNoticeTicks = 20 * TicksPerSecond

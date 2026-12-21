@@ -251,11 +251,11 @@ even when the element is documented.
 
 ## Field
 
-- **In game**: built (STEP-17, STEP-31, STEP-34, STEP-57, STEP-70, STEP-71, STEP-72). The player picks Field
+- **In game**: built (STEP-17, STEP-31, STEP-34, STEP-57, STEP-70, STEP-71, STEP-72, STEP-84). The player picks Field
   in the panel and places it with a left click on any free grass tile outside the
   stronghold and its palisade ring, at no cost. A field has one farmer at a time. The farmer of a
   household works the nearest free field to his house for 1800 ticks (30 s) per
-  harvest and carries each harvest of 4 grain to the stronghold, so one farmer
+  harvest and carries each harvest of 3 grain to the stronghold, so one farmer
   feeds about two households; a field becomes free when its
   household gets another job. A left click on a field selects it, and
   the panel shows its harvests left; after 3 harvests it turns back to grass. A farmer works the free fields
@@ -275,7 +275,7 @@ even when the element is documented.
 - **Evidence**: ard parts and iron ard shares found in settlements;
   palaeobotanical studies of crops and weeds; the shifting, extensive farming of
   the early Middle Ages in the region.
-- **Invented or simplified**: exactly 3 harvests; 1800 ticks (30 s) of work and 4
+- **Invented or simplified**: exactly 3 harvests; 1800 ticks (30 s) of work and 3
   grain per harvest; one tile per field; a free field with no seed grain or draught
   animals; a farmer works it at any distance from the house; one farmer per field
   at a time, so other farmers go to the next nearest free field or stall; fields
@@ -287,14 +287,14 @@ even when the element is documented.
 ## Grain
 
 - **In game**: built (STEP-17, STEP-18). Grain is the ware a field yields and
-  the food every household eats. A farmer carries one harvest, 4 grain, per trip
+  the food every household eats. A farmer carries one harvest, 3 grain, per trip
   to the stronghold granary, and every household takes 1 grain from it every
   2000 ticks (about 33 s; see Eating).
 - **Historical basis**: the main crops were millet, wheat, rye and barley, with
   oats; rye grew in importance during the period.
 - **Evidence**: charred grain and seeds from settlement and stronghold
   excavations.
-- **Invented or simplified**: one generic grain for all cereals; 4 grain per
+- **Invented or simplified**: one generic grain for all cereals; 3 grain per
   harvest in one load; no threshing, milling or baking.
 - **Confidence**: documented.
 
