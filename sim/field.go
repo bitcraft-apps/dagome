@@ -36,10 +36,15 @@ func (w *World) PlaceField(p Point) error {
 	return nil
 }
 
+// fieldAt returns the index of the field at p, or -1 if none lies there.
+func (w *World) fieldAt(p Point) int {
+	return slices.IndexFunc(w.Fields, func(f Field) bool { return f.Tile == p })
+}
+
 // farm moves k, the farmer of house h, one tick forward at the end of his path:
 // work the field he stands on and carry the harvest away, or look for a field.
 func (w *World) farm(k *Worker, h *House) {
-	i := slices.IndexFunc(w.Fields, func(f Field) bool { return f.Tile == k.Target })
+	i := w.fieldAt(k.Target)
 	if !k.Working() || i < 0 { // another farmer may have worn it out
 		w.findWork(k, h)
 		return
@@ -51,6 +56,9 @@ func (w *World) farm(k *Worker, h *House) {
 	if w.Fields[i].Harvests--; w.Fields[i].Harvests == 0 {
 		worn := w.Fields[i].Tile
 		w.Fields = slices.Delete(w.Fields, i, i+1)
+		if w.Selected != nil && *w.Selected == worn {
+			w.Selected = nil
+		}
 		p, ok := w.nearestField(h, k)
 		suffix := ""
 		if !ok {

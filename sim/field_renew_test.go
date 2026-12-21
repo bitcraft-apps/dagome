@@ -273,3 +273,33 @@ func TestFarmerRenewsField(t *testing.T) {
 		}
 	})
 }
+
+func TestWornFieldClearsSelection(t *testing.T) {
+	w, house := idleWorld(t, 2*HouseCost, 100)
+	worn, other := Point{0, 2}, Point{5, 4}
+	for _, p := range []Point{worn, other} {
+		if err := w.PlaceField(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w.SetJob(house, Farmer)
+	for _, tt := range []struct {
+		selected Point
+		keeps    bool
+	}{{other, true}, {worn, false}} {
+		w.Fields[w.fieldAt(worn)].Harvests = 1
+		w.Select(tt.selected)
+		for i := 0; w.fieldAt(worn) >= 0; i++ {
+			if i == 10*HarvestTicks {
+				t.Fatal("the field does not wear out")
+			}
+			w.Tick()
+		}
+		if got := w.Selected != nil; got != tt.keeps {
+			t.Errorf("with %v selected, the worn-out field %v leaves a selection: %v, want %v", tt.selected, worn, got, tt.keeps)
+		}
+		if err := w.PlaceField(worn); err != nil { // for the next case
+			t.Fatal(err)
+		}
+	}
+}

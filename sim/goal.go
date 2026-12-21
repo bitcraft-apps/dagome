@@ -60,7 +60,7 @@ func (w *World) updateGoal() {
 }
 
 // Status returns the stock, palisade, tick, goal, idle household and win lines, the
-// notices and the selected house that the window shows.
+// notices and the selected house or field that the window shows.
 func (w *World) Status() string {
 	s := fmt.Sprintf("logs %d\ngrain %d\n%s\ntick %d\ngoal: households fed %d (need %d), hold %d/%d ticks",
 		w.Stronghold.Logs, w.Stronghold.Grain, w.PalisadeStatus(), w.Ticks,
@@ -83,6 +83,12 @@ func (w *World) Status() string {
 	}
 	if w.FieldNotice != "" {
 		s += "\n" + w.FieldNotice
+	}
+	if w.Selected != nil {
+		if i := w.fieldAt(*w.Selected); i >= 0 {
+			f := w.Fields[i]
+			s += fmt.Sprintf("\n\nselected field %d,%d: harvests left %d", f.Tile.X, f.Tile.Y, f.Harvests)
+		}
 	}
 	if h := w.SelectedHouse(); h != nil {
 		s += fmt.Sprintf("\n\nselected house %d,%d: %v", h.Tile.X, h.Tile.Y, h.Kind)

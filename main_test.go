@@ -44,7 +44,7 @@ func TestPlaceMessage(t *testing.T) {
 func TestControls(t *testing.T) {
 	for _, want := range []string{
 		"left click", "right click", "Space", "1, 2, 3",
-		"select it", "Esc",
+		"on a house or field: select it", "Esc",
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
 	} {
 		if !strings.Contains(controls, want) {
@@ -208,5 +208,23 @@ func TestSelectHouse(t *testing.T) {
 	event.ExecuteDeferred()
 	if h.Kind != sim.NoJob {
 		t.Errorf("a button with no house selected gives the job %v", h.Kind)
+	}
+}
+
+func TestSelectField(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	field := sim.Point{X: 33, Y: 35}
+	click := func(b ebiten.MouseButton) { g.click(b, field.X*tileSize, field.Y*tileSize) }
+	click(ebiten.MouseButtonRight)
+	const want = "selected field 33,35: harvests left 3"
+	if g.setPanel(); strings.Contains(g.facts.Label, want) {
+		t.Errorf("placing a field selects it:\n%s", g.facts.Label)
+	}
+	click(ebiten.MouseButtonLeft)
+	if g.setPanel(); !strings.Contains(g.facts.Label, want) || g.msgLeft != 0 {
+		t.Errorf("after a click on the field the panel does not show %q, or shows the message %q:\n%s", want, g.msg, g.facts.Label)
+	}
+	if g.jobs.GetWidget().IsVisible() {
+		t.Error("the job buttons show for a field")
 	}
 }

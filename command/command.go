@@ -13,12 +13,13 @@ import (
 var (
 	ErrUnknown = errors.New("unknown command")
 	ErrNoHouse = errors.New("no house stands here")
+	ErrNothing = errors.New("no house or field is here")
 )
 
 var jobs = map[string]sim.HouseKind{"none": sim.NoJob, "woodcutter": sim.Woodcutter, "farmer": sim.Farmer, "duty": sim.Duty}
 
-// Run carries out one command on w. The error is ErrUnknown, ErrNoHouse or the
-// reason why w refused a placement.
+// Run carries out one command on w. The error is ErrUnknown, ErrNoHouse,
+// ErrNothing or the reason why w refused a placement.
 func Run(w *sim.World, line string) error {
 	words := strings.Fields(line)
 	if len(words) == 0 {
@@ -62,7 +63,7 @@ func Run(w *sim.World, line string) error {
 		return nil
 	case "select":
 		if !w.Select(p) {
-			return ErrNoHouse
+			return ErrNothing
 		}
 		return nil
 	}

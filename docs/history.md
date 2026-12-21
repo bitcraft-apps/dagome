@@ -61,7 +61,7 @@ even when the element is documented.
 ## House
 
 - **In game**: built (STEP-4, STEP-11, STEP-12, STEP-13, STEP-17, STEP-18,
-  STEP-30, STEP-42, STEP-47, STEP-53, STEP-70) as a house in an open settlement. The player places it with
+  STEP-30, STEP-42, STEP-47, STEP-53, STEP-70, STEP-71) as a house in an open settlement. The player places it with
   a left click on any free grass tile outside the stronghold and its palisade
   ring, for 5 logs from the stronghold stock; with fewer than 5 logs the
   placement is refused and the screen says why. With fewer than 10 logs, so that
@@ -72,13 +72,13 @@ even when the element is documented.
   full, so two houses may share too little wood. With 10 logs or more the house
   may stand on open land far from any trees.
   One household lives in it, with a job that the player sets: a new household has
-  no job and its house shows "no job". A left click on a house selects it, and the
-  panel shows its job, why it is stuck and the rules for it, with a button for each
-  job: no job, woodcutter, farmer and stronghold duty. One
+  no job. On the map a "!" marks a house that is stuck or has no job. A left click on
+  a house selects it, and the panel shows its job, why it is stuck and the rules for
+  it, with a button for each job: no job, woodcutter, farmer and stronghold duty. One
   worker cuts the nearby forest (see Woods) or works a field (see Field) and hauls
   each load to the stronghold, or raises the palisade (see Stronghold duty). Each
   household eats 1 grain from the stronghold granary every 2000 ticks (about
-  33 s), idle ones too; a household with no grain shows "no grain" and stops
+  33 s), idle ones too; a household with no grain is stuck with "no grain" and stops
   working unless it is a farmer household, which keeps working (see Eating). A
   house whose trees run out later still stalls with "no trees within 6 tiles".
 - **Historical basis**: most people lived in open, unfortified settlements
@@ -108,12 +108,12 @@ even when the element is documented.
 
 ## Woods
 
-- **In game**: built (STEP-5, STEP-6, STEP-7, STEP-66, STEP-70). Among the forest tiles with
+- **In game**: built (STEP-5, STEP-6, STEP-7, STEP-66, STEP-70, STEP-71). Among the forest tiles with
   wood within 6 tiles (Manhattan) of his house, the woodcutter walks to the
   one nearest to himself, chops for 480 ticks (8 s), carries one log to the
   stronghold and starts again. So after each delivery he goes to the one nearest
   the stronghold, and his house says so when selected. With no forest he can reach
-  in range, the house shows "no trees within 6 tiles".
+  in range, the house gets a "!" and, when selected, says "no trees within 6 tiles".
 - **Historical basis**: people felled and gathered wood in the woods near their
   settlement for building, fencing and fuel. Felling with iron axes is well
   attested.
@@ -181,13 +181,13 @@ even when the element is documented.
 
 ## Stronghold duty
 
-- **In game**: built (STEP-47). The player gives a household stronghold duty as its
+- **In game**: built (STEP-47, STEP-71). The player gives a household stronghold duty as its
   job. Its worker takes 2 logs from the stronghold, carries them to the next tile of
   the palisade ring and raises it in 600 ticks (10 s), then starts again. He
   takes logs only if 5 logs, the price of a house, stay in the stronghold;
-  otherwise the house shows "needs 7 logs in stock: 5 kept for a house". With
-  every tile raised or in the hands of another household it shows "no wall to
-  build". When the household gets another job, he first brings the logs he
+  otherwise the house gets a "!" and, when selected, says "needs 7 logs in stock: 5
+  kept for a house". With every tile raised or in the hands of another household it
+  says "no wall to build". When the household gets another job, he first brings the logs he
   carries back to the stronghold.
 - **Historical basis**: people had to build and repair strongholds for the ruler.
   It was a duty beside their own farming, not a craft. K. Modzelewski derives it
@@ -241,22 +241,22 @@ even when the element is documented.
 
 ## Field
 
-- **In game**: built (STEP-17, STEP-31, STEP-34, STEP-57, STEP-70). The player places a field
+- **In game**: built (STEP-17, STEP-31, STEP-34, STEP-57, STEP-70, STEP-71). The player places a field
   with a right click on any free grass tile outside the stronghold and its
   palisade ring, at no cost. A field has one farmer at a time. The farmer of a
   household works the nearest free field to his house for 1800 ticks (30 s) per
   harvest and carries each harvest of 4 grain to the stronghold, so one farmer
   feeds about two households; a field becomes free when its
-  household gets another job. The number over the field is the harvests
-  left; after 3 harvests it turns back to grass. A farmer works the free fields
+  household gets another job. A left click on a field selects it, and
+  the panel shows its harvests left; after 3 harvests it turns back to grass. A farmer works the free fields
   already placed before tilling a new one. When he wears out a field and no free
   field stands, his household tills a new one by itself on the free grass tile
   nearest to its house, other than the tile just worn out. When a field wears
   out the screen announces it and the tile of the new field; a selected
   farmer house says that each farmer works one placed field and worn-out fields
   renew automatically.
-  Fields belong to no house. When no free field is left the farmer's house shows
-  "no free field left: place one; any farmer works any field".
+  Fields belong to no house. When no free field is left the farmer's house gets
+  a "!" and, when selected, says "no free field left: place one; any farmer works any field".
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
   few years, then left to rest or go back to bush while new land was cleared,
   sometimes by burning.
@@ -288,10 +288,11 @@ even when the element is documented.
 
 ## Eating
 
-- **In game**: built (STEP-18, STEP-47, STEP-53, STEP-65, STEP-70). Every household takes
+- **In game**: built (STEP-18, STEP-47, STEP-53, STEP-65, STEP-70, STEP-71). Every household takes
   1 grain from the stronghold granary every 2000 ticks (about 33 s), including
-  one with no job. With no grain a household shows "no grain" and stops working
-  until it can eat again, unless it is a farmer household, which keeps working.
+  one with no job. With no grain a household stops working until it can eat again,
+  and its house gets a "!" and, when selected, says "no grain", unless it is a farmer
+  household, which keeps working.
   A selected house states that each household eats 1 grain every 2000 ticks. The
   screen says, during a shortage, how many households are idle with no grain. The stronghold
   starts with 10 grain, so the first households can eat until the first harvest.
@@ -301,7 +302,7 @@ even when the element is documented.
   diet from skeletons in 10th-century cemeteries.
 - **Invented or simplified**: households eat only grain; they eat from the
   shared granary; the 2000 ticks (about 33 s) and the 1-grain portion; the 10 grain
-  at the start; an idle household still eats and shows "no grain" when hungry; any other
+  at the start; an idle household still eats and is stuck with "no grain" when hungry; any other
   hungry household stops at once, while a hungry farmer household works on at full
   speed, so that the player can always end a shortage.
 - **Confidence**: inferred.
