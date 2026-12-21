@@ -51,6 +51,13 @@ func TestControls(t *testing.T) {
 	}
 }
 
+func TestWoodcutterHelp(t *testing.T) {
+	want := fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house", sim.WorkRange)
+	if !strings.Contains(controls, want) {
+		t.Errorf("want %q in\n%s", want, controls)
+	}
+}
+
 func TestPlay(t *testing.T) {
 	g := &game{w: sim.NewWorld(1)}
 	if err := g.play(strings.NewReader("house 34 35\njob 34 35\nwait 5000\nhouse 35 35\njob 35 35\njob 35 35\nfield 33 35\nhouse 33 34\njob 33 34\njob 33 34\njob 33 34\nwait 80000\n")); err != nil {
