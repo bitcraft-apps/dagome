@@ -259,9 +259,10 @@ even when the element is documented.
   already placed before tilling a new one. When he wears out a field and no free
   field stands, his household tills a new one by itself on the free grass tile
   nearest to its house, other than the tile just worn out. When a field wears
-  out the screen announces it and the tile of the new field; a selected
-  farmer house, and the panel while Field is picked, says that each farmer
-  works one placed field and worn-out fields renew automatically.
+  out the screen announces it and the field the farmer moves to or the tile of
+  the new field; a selected farmer house, and the panel while Field is picked,
+  says that each farmer works any free placed field first and a worn-out field
+  renews only when no placed field is free.
   Fields belong to no house. When no free field is left the farmer's house gets
   a "!" and, when selected, says "no free field left: place one; any farmer works any field".
 - **Historical basis**: fields were tilled with an ard (radło) and used for a
