@@ -210,10 +210,38 @@ FFFFFFFFFF
 	tickUntil(t, w, "the woodcutter household to chop wood again after eating", func() bool { return totalWood(w.Map) < beforeWood })
 }
 
-// TestFarmerFeedRatio checks that one farmer beside the palisade ring feeds
-// about two households: his own and one on stronghold duty stay fed, while
-// with a third, a woodcutter household, one of the three goes hungry.
-func TestFarmerFeedRatio(t *testing.T) {
+// TestFarmerYieldsThreeGrain checks that one harvest adds 3 grain to the
+// granary, and that one farmer beside the palisade ring feeds about two
+// households: his own and one on stronghold duty stay fed, while with a third,
+// a woodcutter household, one of the three goes hungry.
+func TestFarmerYieldsThreeGrain(t *testing.T) {
+	t.Run("one harvest adds 3 grain", func(t *testing.T) {
+		m, err := Parse(`
+........
+........
+........
+........
+`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		house, field := Point{4, 3}, Point{4, 2}
+		w := &World{Map: m, Stronghold: Stronghold{Tile: Point{0, 0}, Logs: 2 * HouseCost}}
+		if err := w.PlaceHouse(house); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PlaceField(field); err != nil {
+			t.Fatal(err)
+		}
+		if !w.SetJob(house, Farmer) {
+			t.Fatal("switching the house to farming failed")
+		}
+		tickUntil(t, w, "one harvest to reach the granary", func() bool { return w.Stronghold.Grain > 0 })
+		if got := w.Stronghold.Grain; got != 3 {
+			t.Errorf("%d grain after one harvest, want 3", got)
+		}
+	})
+
 	const ticks = 60000
 	for _, n := range []int{2, 3} {
 		w := NewWorld(seed)

@@ -137,9 +137,9 @@ Scripted players play the scenario without graphics on many generated maps, as
 for 90000 ticks, 25 minutes at 1x, and prints the report; CI prints it too. The
 players are:
 
-- **sensible** builds two woodcutters near trees, then a farmer, stronghold duty and a second farmer
+- **sensible** builds two woodcutters near trees, then a farmer, stronghold duty and two more farmers
 - **late** plays the same, but waits 5000 ticks before the first house
-- **woodcutters** builds two woodcutters and two farmers, then waits until he can pay for the whole ring before giving out stronghold duty
+- **woodcutters** builds two woodcutters and two farmers, then waits until he can pay for the whole ring before giving out stronghold duty and switching the second woodcutter to farmer
 - **fast** builds as fast as the stock allows, one farmer in about three houses, and ignores the trees
 
 The report measures the palisade ring: the share of maps where it was finished,

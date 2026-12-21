@@ -241,8 +241,8 @@ func TestPlay(t *testing.T) {
 	if err := g.play(strings.NewReader("house 34 35\njob 34 35 woodcutter\nwait 5000\nhouse 35 35\njob 35 35 farmer\nfield 33 35\nhouse 33 34\njob 33 34 duty\nwait 80000\n")); err != nil {
 		t.Fatal(err)
 	}
-	if got := g.w.PalisadeStatus(); !strings.HasPrefix(got, "palisade 12/12 ") || g.w.Stronghold.Logs != 21 {
-		t.Errorf("%s and %d logs, want the full ring and 21 logs", got, g.w.Stronghold.Logs)
+	if got := g.w.PalisadeStatus(); !strings.HasPrefix(got, "palisade 12/12 ") || g.w.Stronghold.Logs != 12 {
+		t.Errorf("%s and %d logs, want the full ring and 12 logs", got, g.w.Stronghold.Logs)
 	}
 	if err := g.play(strings.NewReader("house 99 99\n")); err != nil || g.msg == "" {
 		t.Errorf("a refused house gives error %v and message %q, want only a message", err, g.msg)
@@ -255,7 +255,7 @@ func TestPlay(t *testing.T) {
 }
 
 // winScript plays map 1 to the win.
-const winScript = "house 34 35\njob 34 35 woodcutter\nwait 5000\nhouse 35 35\njob 35 35 farmer\nfield 33 35\nhouse 33 34\njob 33 34 duty\nwait 80000\nhouse 34 36\njob 34 36 farmer\nfield 33 36\nwait 20000\n"
+const winScript = "house 34 35\njob 34 35 woodcutter\nwait 5000\nhouse 35 35\njob 35 35 farmer\nfield 33 35\nhouse 33 34\njob 33 34 duty\nwait 80000\nhouse 34 36\njob 34 36 farmer\nfield 33 36\njob 34 35 farmer\nfield 33 37\nwait 20000\n"
 
 func TestWindowShowsWinStatus(t *testing.T) {
 	g := &game{w: sim.NewWorld(1)}
@@ -312,7 +312,7 @@ func TestPanelLayout(t *testing.T) {
 
 func TestPanelFits(t *testing.T) {
 	g := newGame(sim.NewWorld(1))
-	const noFarmers = "job 35 35 none\njob 34 36 none\nselect 33 34\n"
+	const noFarmers = "job 35 35 none\njob 34 36 none\njob 34 35 none\nselect 33 34\n"
 	if err := g.play(strings.NewReader(winScript + noFarmers)); err != nil {
 		t.Fatal(err)
 	}
