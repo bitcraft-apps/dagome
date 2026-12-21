@@ -158,6 +158,7 @@ func TestWinStatus(t *testing.T) {
 func TestHelp(t *testing.T) {
 	for _, want := range []string{
 		fmt.Sprintf("house for %d logs", sim.HouseCost),
+		sim.FieldRule,
 		"job X Y JOB", "none, woodcutter, farmer or duty",
 		"select X Y",
 		"n house with no job",

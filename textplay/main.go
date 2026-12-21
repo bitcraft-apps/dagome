@@ -20,7 +20,8 @@ import (
 
 var help = fmt.Sprintf(`commands:
   house X Y    build a house for %d logs
-  field X Y    place a field
+  field X Y    place a field;
+               %s
   job X Y JOB  give the house a job: none, woodcutter, farmer or duty (at the stronghold)
   select X Y   show the job of the house, why it is stuck and the rules for it,
                or the harvests left on the field
@@ -28,7 +29,7 @@ var help = fmt.Sprintf(`commands:
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
      w woodcutter house, f farmer house, d house on duty at the stronghold,
      n house with no job, = field
-`, sim.HouseCost)
+`, sim.HouseCost, sim.FieldRule)
 
 var terrain = map[sim.Terrain]byte{sim.Grass: '.', sim.Forest: 'F', sim.Water: '~'}
 

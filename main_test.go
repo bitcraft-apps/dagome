@@ -2,10 +2,12 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/ebitenui/ebitenui/event"
+	"github.com/ebitenui/ebitenui/widget"
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/bitcraft-apps/dagome/sim"
@@ -41,15 +43,102 @@ func TestPlaceMessage(t *testing.T) {
 	}
 }
 
-func TestControls(t *testing.T) {
-	for _, want := range []string{
-		"left click", "right click", "Space", "1, 2, 3",
-		"on a house or field: select it", "Esc",
-		fmt.Sprintf("house for %d logs", sim.HouseCost),
-	} {
-		if !strings.Contains(controls, want) {
-			t.Errorf("want %q in\n%s", want, controls)
+// press clicks a panel button.
+func press(b *widget.Button) {
+	b.Click()
+	event.ExecuteDeferred()
+}
+
+// clickTile clicks b on the map tile p.
+func clickTile(g *game, b ebiten.MouseButton, p sim.Point) {
+	g.click(b, p.X*tileSize, p.Y*tileSize)
+}
+
+func TestBuildMode(t *testing.T) {
+	const left, right = ebiten.MouseButtonLeft, ebiten.MouseButtonRight
+	const house, field = 0, 1 // in buildings
+	g := newGame(sim.NewWorld(1))
+	check := func(when string, houses, fields int, picked *building) {
+		t.Helper()
+		if len(g.w.Houses) != houses || len(g.w.Fields) != fields || g.picked != picked {
+			t.Fatalf("%s: %d houses, %d fields and %v picked, want %d, %d and %v", when, len(g.w.Houses), len(g.w.Fields), g.picked, houses, fields, picked)
 		}
+		g.setPanel()
+		if got := strings.Contains(g.facts.Label, "right click or Esc cancels"); got != (picked != nil) {
+			t.Errorf("%s: the panel says how to cancel: %v", when, got)
+		}
+		for i, b := range buildings {
+			if got := strings.Contains(g.facts.Label, b.rule); got != (b == picked) {
+				t.Errorf("%s: the panel shows the rule of %s: %v:\n%s", when, b.name, got, g.facts.Label)
+			}
+			if got := g.builds[i].Image() == currentImage; got != (b == picked) {
+				t.Errorf("%s: the button %s shows as picked: %v", when, b.name, got)
+			}
+		}
+	}
+	at, next := sim.Point{X: 34, Y: 35}, sim.Point{X: 33, Y: 35}
+	i := slices.Index(g.w.Map.Tiles, sim.Forest)
+	forest := sim.Point{X: i % g.w.Map.W, Y: i / g.w.Map.W}
+	clickTile(g, left, at)
+	clickTile(g, right, at)
+	check("clicks with nothing picked", 0, 0, nil)
+
+	press(g.builds[house])
+	check("House picked", 0, 0, buildings[house])
+	if want := fmt.Sprintf("costs %d logs", sim.HouseCost); !strings.Contains(g.facts.Label, want) {
+		t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
+	}
+	clickTile(g, left, forest)
+	check("a refused house", 0, 0, buildings[house])
+	if want := "cannot build on forest"; !strings.Contains(g.facts.Label, want) {
+		t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
+	}
+	clickTile(g, left, at)
+	check("a placed house", 1, 0, nil)
+	clickTile(g, left, next)
+	check("a click after the house", 1, 0, nil)
+
+	press(g.builds[field])
+	clickTile(g, left, at)
+	check("a field on a house", 1, 0, buildings[field])
+	if g.w.Selected != nil {
+		t.Error("a refused placement selects the house")
+	}
+	clickTile(g, left, next)
+	check("a placed field", 1, 1, nil)
+
+	free := sim.Point{X: 35, Y: 35}
+	press(g.builds[house])
+	clickTile(g, right, free)
+	check("a right click", 1, 1, nil)
+	clickTile(g, left, at) // select the house
+	press(g.builds[field])
+	g.escape() // as Esc does
+	check("Esc", 1, 1, nil)
+	if g.w.SelectedHouse() == nil {
+		t.Error("Esc in build mode clears the selection too")
+	}
+	if g.escape(); g.w.Selected != nil {
+		t.Error("Esc outside build mode does not clear the selection")
+	}
+}
+
+func TestSpeedButtons(t *testing.T) {
+	g := newGame(sim.NewWorld(1))
+	for i, want := range []sim.Speed{sim.Paused, sim.Speed1x, sim.Speed2x, sim.Speed4x, sim.Paused} {
+		press(g.speeds[i%len(g.speeds)])
+		g.setPanel()
+		if g.w.Speed != want {
+			t.Errorf("the button %s sets the speed %s", speedLabels[want], speedLabels[g.w.Speed])
+		}
+		for j, b := range g.speeds {
+			if got := b.Image() == currentImage; got != (speeds[j] == want) {
+				t.Errorf("at speed %s the button %s shows as current: %v", speedLabels[want], speedLabels[speeds[j]], got)
+			}
+		}
+	}
+	if g.resume != sim.Speed4x {
+		t.Errorf("after the pause button Space goes back to %s, want 4x", speedLabels[g.resume])
 	}
 }
 
@@ -107,20 +196,23 @@ func TestPanelLayout(t *testing.T) {
 			t.Errorf("panel text starts at x = %d, want %d or more", x, mapW)
 		}
 	}
+	for _, b := range slices.Concat(g.builds, g.speeds) {
+		if r := b.GetWidget().Rect; r.Empty() || r.Min.X < mapW {
+			t.Errorf("a build or speed button is drawn at %v, want it in the panel", r)
+		}
+	}
 	if g.facts.Label != g.panelText() {
 		t.Errorf("the panel draws %q, want %q", g.facts.Label, g.panelText())
 	}
-	x, y := 34*tileSize, 35*tileSize // free grass
-	for _, b := range []ebiten.MouseButton{ebiten.MouseButtonLeft, ebiten.MouseButtonRight} {
-		g.click(b, mapW, y)
-		if len(g.w.Houses) != 0 || len(g.w.Fields) != 0 || g.msgLeft != 0 {
-			t.Errorf("a click in the panel gives %d houses, %d fields and message %q, want nothing", len(g.w.Houses), len(g.w.Fields), g.msg)
+	for _, b := range buildings {
+		g.picked = b
+		g.click(ebiten.MouseButtonLeft, mapW, 35*tileSize)
+		if len(g.w.Houses) != 0 || len(g.w.Fields) != 0 || g.msgLeft != 0 || g.picked != b {
+			t.Errorf("a click in the panel gives %d houses, %d fields, message %q and %v picked, want no change", len(g.w.Houses), len(g.w.Fields), g.msg, g.picked)
 		}
-	}
-	g.click(ebiten.MouseButtonLeft, x, y)
-	g.click(ebiten.MouseButtonRight, x-tileSize, y)
-	if len(g.w.Houses) != 1 || len(g.w.Fields) != 1 {
-		t.Errorf("clicks on the map give %d houses and %d fields, want 1 of each", len(g.w.Houses), len(g.w.Fields))
+		if g.click(ebiten.MouseButtonRight, mapW, 35*tileSize); g.picked != nil {
+			t.Errorf("a right click in the panel does not cancel %s", b.name)
+		}
 	}
 }
 
@@ -139,8 +231,9 @@ func TestPanelFits(t *testing.T) {
 	g.w.AddStressWalkers()
 	g.w.FieldNotice = "field 33,35 wore out; new field tilled at 33,36"
 	g.show(fmt.Errorf("not enough wood: a house needs %d wood in range or %d logs in stock", sim.HouseCost, 2*sim.HouseCost))
+	g.picked = buildings[1] // the longer rule
 	g.setPanel()
-	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "palisade 12/12", "goal:", "hold 0/", "hold reset", "idle", "win:", "selected house", g.w.FieldNotice, g.msg} {
+	for _, want := range []string{"FPS", "speed 1x", "logs", "grain", "palisade 12/12", "goal:", "hold 0/", "hold reset", "idle", "win:", "selected house", g.w.FieldNotice, g.picked.rule, g.msg} {
 		if !strings.Contains(g.facts.Label, want) {
 			t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
 		}
@@ -168,28 +261,28 @@ func TestSelectHouse(t *testing.T) {
 	rules := []string{"waits until you give it one", "a woodcutter chops the wood nearest", "each farmer works one placed field", onDuty}
 	g.setPanel()
 	for _, rule := range append(rules, eating, "no job") {
-		if text := g.facts.Label + controls; strings.Contains(text, rule) {
-			t.Errorf("with no house selected the panel shows %q:\n%s", rule, text)
+		if strings.Contains(g.facts.Label, rule) {
+			t.Errorf("with no house selected the panel shows %q:\n%s", rule, g.facts.Label)
 		}
 	}
 	if g.jobs.GetWidget().IsVisible() {
 		t.Error("the job buttons show with no house selected")
 	}
-	click := func(p sim.Point) { g.click(ebiten.MouseButtonLeft, p.X*tileSize, p.Y*tileSize) }
 	first, second := sim.Point{X: 34, Y: 35}, sim.Point{X: 35, Y: 35}
-	click(first)
-	click(second)
-	if len(g.w.Houses) != 2 || g.w.Selected != nil {
-		t.Fatalf("clicks on empty land give %d houses and selection %v, want 2 and none", len(g.w.Houses), g.w.Selected)
+	for _, p := range []sim.Point{first, second} {
+		press(g.builds[0])
+		clickTile(g, ebiten.MouseButtonLeft, p)
 	}
-	click(first)
+	if len(g.w.Houses) != 2 || g.w.Selected != nil {
+		t.Fatalf("placing houses gives %d houses and selection %v, want 2 and none", len(g.w.Houses), g.w.Selected)
+	}
+	clickTile(g, ebiten.MouseButtonLeft, first)
 	h := &g.w.Houses[0]
 	if g.w.SelectedHouse() != h || h.Kind != sim.NoJob {
 		t.Fatalf("a click on a house selects %v and gives it the job %v, want the house with no job", g.w.Selected, h.Kind)
 	}
 	for _, job := range []sim.HouseKind{sim.Duty, sim.Farmer, sim.Woodcutter, sim.NoJob} {
-		g.buttons[job].Click()
-		event.ExecuteDeferred()
+		press(g.buttons[job])
 		g.setPanel()
 		if h.Kind != job || g.w.Houses[1].Kind != sim.NoJob {
 			t.Errorf("the button %v gives the jobs %v and %v, want only the selected house changed", job, h.Kind, g.w.Houses[1].Kind)
@@ -199,13 +292,12 @@ func TestSelectHouse(t *testing.T) {
 				t.Errorf("the panel does not show %q:\n%s", want, g.facts.Label)
 			}
 		}
-		if !g.jobs.GetWidget().IsVisible() || g.buttons[job].Image() != currentJobImage {
+		if !g.jobs.GetWidget().IsVisible() || g.buttons[job].Image() != currentImage {
 			t.Errorf("the button %v does not show as the current job", job)
 		}
 	}
 	g.w.Selected = nil // as Esc does
-	g.buttons[sim.Farmer].Click()
-	event.ExecuteDeferred()
+	press(g.buttons[sim.Farmer])
 	if h.Kind != sim.NoJob {
 		t.Errorf("a button with no house selected gives the job %v", h.Kind)
 	}
@@ -214,13 +306,13 @@ func TestSelectHouse(t *testing.T) {
 func TestSelectField(t *testing.T) {
 	g := newGame(sim.NewWorld(1))
 	field := sim.Point{X: 33, Y: 35}
-	click := func(b ebiten.MouseButton) { g.click(b, field.X*tileSize, field.Y*tileSize) }
-	click(ebiten.MouseButtonRight)
+	press(g.builds[1])
+	clickTile(g, ebiten.MouseButtonLeft, field)
 	const want = "selected field 33,35: harvests left 3"
 	if g.setPanel(); strings.Contains(g.facts.Label, want) {
 		t.Errorf("placing a field selects it:\n%s", g.facts.Label)
 	}
-	click(ebiten.MouseButtonLeft)
+	clickTile(g, ebiten.MouseButtonLeft, field)
 	if g.setPanel(); !strings.Contains(g.facts.Label, want) || g.msgLeft != 0 {
 		t.Errorf("after a click on the field the panel does not show %q, or shows the message %q:\n%s", want, g.msg, g.facts.Label)
 	}
