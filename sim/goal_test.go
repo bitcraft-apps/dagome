@@ -110,6 +110,37 @@ func TestGoalLineWaitsForRing(t *testing.T) {
 	}
 }
 
+func TestHoldResetNotice(t *testing.T) {
+	w := goalWorld(t)
+	hunger := func(i int) { // household i finds no grain in the next tick
+		w.Stronghold.Grain = 0
+		w.Houses[i].eat = EatTicks - 1
+		w.Tick()
+	}
+	for range 10 {
+		w.Tick()
+	}
+	if got := w.Status(); strings.Contains(got, "hold reset") {
+		t.Fatalf("status shows a reset while the hold runs:\n%s", got)
+	}
+	hunger(0)
+	if got := w.GoalHold(); got != 0 {
+		t.Fatalf("hold %d with a hungry household, want 0", got)
+	}
+	want := fmt.Sprintf("\nhold reset at tick 11: no grain, fed %d (need %d)", GoalHouseholds-1, GoalHouseholds)
+	hunger(1) // the hold is 0 already, so this is no new reset
+	for range FieldNoticeTicks - 2 {
+		w.Tick()
+	}
+	if got := w.Status(); !strings.Contains(got, want) {
+		t.Errorf("status %d ticks after the reset does not show %q:\n%s", FieldNoticeTicks-1, want, got)
+	}
+	w.Tick()
+	if got := w.Status(); strings.Contains(got, "hold reset") {
+		t.Errorf("status still shows the reset after %d ticks:\n%s", FieldNoticeTicks, got)
+	}
+}
+
 func TestHoldResetsBeforeWin(t *testing.T) {
 	for name, stop := range map[string]func(*World){
 		"hungry household": func(w *World) { starve(t, w) },
