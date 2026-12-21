@@ -92,7 +92,7 @@ palisade 2/12 tiles, 2 logs each
 tick 0
 goal: households fed 6 (need %d)
 hold 0/%d ticks
-the hold waits for the full palisade
+the hold needs the full palisade and %d fed households at once and resets to 0 if either condition fails
    00000000
    01234567
  0 F.#.n.=.
@@ -112,7 +112,7 @@ worker 4,0: carries nothing
 worker 5,2: carries grain
 worker 5,4: carries a log
 worker 6,3: carries 2 logs
-`, sim.GoalHouseholds, sim.GoalHoldTicks, stall, dutyStall)
+`, sim.GoalHouseholds, sim.GoalHoldTicks, sim.GoalHouseholds, stall, dutyStall)
 	if got := screen(w); got != want {
 		t.Errorf("screen is\n%swant\n%s", got, want)
 	}

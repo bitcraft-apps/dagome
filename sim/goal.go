@@ -65,8 +65,8 @@ func (w *World) Status() string {
 	s := fmt.Sprintf("logs %d\ngrain %d\n%s\ntick %d\ngoal: households fed %d (need %d)\nhold %d/%d ticks",
 		w.Stronghold.Logs, w.Stronghold.Grain, w.PalisadeStatus(), w.Ticks,
 		w.FedHouseholds(), GoalHouseholds, w.hold, GoalHoldTicks)
-	if w.PalisadeLeft() != 0 {
-		s += "\nthe hold waits for the full palisade"
+	if !w.Won() {
+		s += fmt.Sprintf("\nthe hold needs the full palisade and %d fed households at once and resets to 0 if either condition fails", GoalHouseholds)
 	}
 	if n := w.idleWithoutGrain(); n > 0 {
 		unit := "households"

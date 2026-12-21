@@ -316,16 +316,16 @@ even when the element is documented.
 
 ## Scenario goal
 
-- **In game**: built (STEP-56, STEP-61, STEP-63, STEP-64). The scenario is won
+- **In game**: built (STEP-56, STEP-61, STEP-63, STEP-64, STEP-77). The scenario is won
   once the palisade ring is complete and GoalHouseholds households (households
   that are not hungry) have stayed fed for GoalHoldTicks ticks in a row. Fewer fed
   households or an incomplete ring clear the hold, but a win stays. The screen
   shows the tick count, the fed household count, the hold progress and, after the
-  win, a message with the tick of the first win. While the ring is incomplete, a
-  line under the goal says that the hold waits for the full palisade. When hunger
-  clears a hold that has started, a notice gives the tick and the fed count for 20
-  s. STEP-57 set the goal from balance runs: 4 households fed for 10800 ticks (3
-  minutes).
+  win, a message with the tick of the first win. While the game is not won, a line
+  under the hold says "the hold needs the full palisade and 4 fed households at once
+  and resets to 0 if either condition fails". When hunger clears a hold that has
+  started, a notice gives the tick and the fed count for 20 s. STEP-57 set the goal
+  from balance runs: 4 households fed for 10800 ticks (3 minutes).
 - **Historical basis**: none. A finished palisade and fed households are a game
   frame for a peaceful settlement, not a historical event or institution.
 - **Evidence**: no historical source; this is a game rule.

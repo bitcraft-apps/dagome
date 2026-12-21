@@ -114,21 +114,46 @@ func TestGoalStatus(t *testing.T) {
 	}
 }
 
+func TestHoldRuleShown(t *testing.T) {
+	rule := fmt.Sprintf("the hold needs the full palisade and %d fed households at once and resets to 0 if either condition fails", GoalHouseholds)
+	check := func(when string, w *World, shown bool) {
+		t.Helper()
+		status := w.Status()
+		if got := strings.Contains(status, rule); got != shown {
+			t.Errorf("%s: status shows the hold rule = %v, want %v:\n%s", when, got, shown, status)
+		}
+	}
+	w := goalWorld(t)
+	w.Tick()
+	check("hold running", w, true)
+	w.Palisade = w.Palisade[1:]
+	w.Tick()
+	check("ring incomplete", w, true)
+	w = goalWorld(t)
+	starve(t, w)
+	check("too few fed", w, true)
+	w = goalWorld(t)
+	for range GoalHoldTicks {
+		w.Tick()
+	}
+	check("after the win", w, false)
+}
+
 func TestGoalLineWaitsForRing(t *testing.T) {
 	w := goalWorld(t)
 	ring := w.Palisade
+	rule := fmt.Sprintf("\nthe hold needs the full palisade and %d fed households at once and resets to 0 if either condition fails", GoalHouseholds)
 	for _, tt := range []struct {
 		palisade []Point
 		hold     int
-		note     string
 	}{
-		{ring[1:], 0, "\nthe hold waits for the full palisade"},
-		{ring, 1, ""},
+		{ring[1:], 0},
+		{ring, 1},
 	} {
 		w.Palisade = tt.palisade
 		w.Tick()
 		want := fmt.Sprintf("goal: households fed %d (need %d)\nhold %d/%d ticks%s",
-			GoalHouseholds, GoalHouseholds, tt.hold, GoalHoldTicks, tt.note)
+			GoalHouseholds, GoalHouseholds, tt.hold, GoalHoldTicks, rule)
 		if got := w.Status(); !strings.HasSuffix(got, want) {
 			t.Errorf("with %d of %d palisade tiles: status does not end with %q:\n%s", len(tt.palisade), len(ring), want, got)
 		}
