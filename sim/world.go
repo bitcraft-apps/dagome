@@ -57,6 +57,8 @@ type World struct {
 	Ticks            int     // ticks the world has run
 	Palisade         []Point // built palisade tiles around the stronghold
 	hold             int     // ticks the goal conditions have held
+	resetAt          int     // tick when too few fed households last cleared a started hold, 0 before that
+	resetFed         int     // households fed at resetAt
 	wonAt            int     // tick the goal was first met, 0 before that
 	rng              *rand.Rand
 	ring             []Point // all palisade tiles, built or not; nil until palisadeRing computes it

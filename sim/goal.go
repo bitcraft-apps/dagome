@@ -31,7 +31,11 @@ func (w *World) Won() bool { return w.wonAt > 0 }
 // updateGoal advances the hold while the ring is complete and enough households
 // are fed. Too few fed households or an incomplete ring clear the hold, not a win.
 func (w *World) updateGoal() {
-	if w.PalisadeLeft() != 0 || w.FedHouseholds() < GoalHouseholds {
+	fed := w.FedHouseholds()
+	if w.PalisadeLeft() != 0 || fed < GoalHouseholds {
+		if w.hold > 0 && fed < GoalHouseholds {
+			w.resetAt, w.resetFed = w.Ticks, fed
+		}
 		w.hold = 0
 		return
 	}
@@ -44,13 +48,16 @@ func (w *World) updateGoal() {
 }
 
 // Status returns the stock, grain eating rate, palisade, tick, goal and win lines
-// that the window shows.
+// and the notices that the window shows.
 func (w *World) Status() string {
 	s := fmt.Sprintf("logs %d\ngrain %d\neach household eats 1 grain every %d ticks\n%s\ntick %d\ngoal: households fed %d (need %d), hold %d/%d ticks",
 		w.Stronghold.Logs, w.Stronghold.Grain, EatTicks, w.PalisadeStatus(), w.Ticks,
 		w.FedHouseholds(), GoalHouseholds, w.hold, GoalHoldTicks)
 	if w.PalisadeLeft() != 0 {
 		s += "\nthe hold waits for the full palisade" // on its own line, to fit the window
+	}
+	if w.resetAt > 0 && w.Ticks < w.resetAt+FieldNoticeTicks {
+		s += fmt.Sprintf("\nhold reset at tick %d: no grain, fed %d (need %d)", w.resetAt, w.resetFed, GoalHouseholds)
 	}
 	if w.Won() {
 		s += fmt.Sprintf("\nwin: goal met at tick %d; you can keep building", w.wonAt)

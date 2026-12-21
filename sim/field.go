@@ -15,7 +15,7 @@ const HarvestTicks = 1800
 // working fields a few tiles out then feeds about two households.
 const HarvestGrain = 4
 
-// FieldNoticeTicks is how long a field renewal notice stays on screen: 20 s at 1x.
+// FieldNoticeTicks is how long a field renewal or hold reset notice stays on screen: 20 s at 1x.
 const FieldNoticeTicks = 20 * TicksPerSecond
 
 // Field is a tilled tile. The terrain under it stays grass.
