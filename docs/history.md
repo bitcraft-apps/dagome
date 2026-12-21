@@ -285,13 +285,13 @@ even when the element is documented.
 
 ## Eating
 
-- **In game**: built (STEP-18, STEP-47, STEP-53). Every household takes 1 grain
-  from the stronghold granary every 2000 ticks (about 33 s), including one with
-  no job. With no grain a household shows "no grain" and stops working until it
-  can eat again, unless it is a farmer household, which keeps working. The
-  screen states that each household eats 1 grain every 2000 ticks. The
-  stronghold starts with 10 grain, so the first households can eat until the
-  first harvest.
+- **In game**: built (STEP-18, STEP-47, STEP-53, STEP-65). Every household takes
+  1 grain from the stronghold granary every 2000 ticks (about 33 s), including
+  one with no job. With no grain a household shows "no grain" and stops working
+  until it can eat again, unless it is a farmer household, which keeps working.
+  The screen states that each household eats 1 grain every 2000 ticks and,
+  during a shortage, how many households are idle with no grain. The stronghold
+  starts with 10 grain, so the first households can eat until the first harvest.
 - **Historical basis**: cereals, eaten as porridge and bread, were the bulk of
   the diet, with meat, fish, milk and gathered food on the side.
 - **Evidence**: plant remains and animal bones from settlements; studies of the
