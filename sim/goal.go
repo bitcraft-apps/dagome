@@ -21,6 +21,18 @@ func (w *World) FedHouseholds() int {
 	return n
 }
 
+// idleWithoutGrain returns how many households do no work because they are
+// hungry. A hungry farmer household keeps working.
+func (w *World) idleWithoutGrain() int {
+	n := 0
+	for _, h := range w.Houses {
+		if h.hungry && h.Kind != Farmer {
+			n++
+		}
+	}
+	return n
+}
+
 // GoalHold returns how many ticks the goal conditions have held so far.
 func (w *World) GoalHold() int { return w.hold }
 
@@ -47,14 +59,21 @@ func (w *World) updateGoal() {
 	}
 }
 
-// Status returns the stock, grain eating rate, palisade, tick, goal and win lines
-// and the notices that the window shows.
+// Status returns the stock, grain eating rate, palisade, tick, goal, idle household
+// and win lines and the notices that the window shows.
 func (w *World) Status() string {
 	s := fmt.Sprintf("logs %d\ngrain %d\neach household eats 1 grain every %d ticks\n%s\ntick %d\ngoal: households fed %d (need %d), hold %d/%d ticks",
 		w.Stronghold.Logs, w.Stronghold.Grain, EatTicks, w.PalisadeStatus(), w.Ticks,
 		w.FedHouseholds(), GoalHouseholds, w.hold, GoalHoldTicks)
 	if w.PalisadeLeft() != 0 {
 		s += "\nthe hold waits for the full palisade" // on its own line, to fit the window
+	}
+	if n := w.idleWithoutGrain(); n > 0 {
+		unit := "households"
+		if n == 1 {
+			unit = "household"
+		}
+		s += fmt.Sprintf("\n%d %s idle with no grain", n, unit)
 	}
 	if w.resetAt > 0 && w.Ticks < w.resetAt+FieldNoticeTicks {
 		s += fmt.Sprintf("\nhold reset at tick %d: no grain, fed %d (need %d)", w.resetAt, w.resetFed, GoalHouseholds)
