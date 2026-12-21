@@ -107,11 +107,12 @@ even when the element is documented.
 
 ## Woods
 
-- **In game**: built (STEP-5, STEP-6, STEP-7). Among the forest tiles with
+- **In game**: built (STEP-5, STEP-6, STEP-7, STEP-66). Among the forest tiles with
   wood within 6 tiles (Manhattan) of his house, the woodcutter walks to the
   one nearest to himself, chops for 480 ticks (8 s), carries one log to the
-  stronghold and starts again. With no forest he can reach in range, the house shows
-  "no trees within 6 tiles".
+  stronghold and starts again. So after each delivery he goes to the one nearest
+  the stronghold, and the help says so. With no forest he can reach in range, the
+  house shows "no trees within 6 tiles".
 - **Historical basis**: people felled and gathered wood in the woods near their
   settlement for building, fencing and fuel. Felling with iron axes is well
   attested.

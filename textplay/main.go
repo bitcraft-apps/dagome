@@ -26,8 +26,9 @@ var help = fmt.Sprintf(`commands:
 map: . grass, F forest, ~ water, S stronghold, # palisade, G gate,
      w woodcutter house, f farmer house, d house on duty at the stronghold,
      n house with no job, = field
+woodcutters: after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house
 fields: each farmer works one placed field; worn-out fields renew automatically
-`, sim.HouseCost)
+`, sim.HouseCost, sim.WorkRange)
 
 var terrain = map[sim.Terrain]byte{sim.Grass: '.', sim.Forest: 'F', sim.Water: '~'}
 

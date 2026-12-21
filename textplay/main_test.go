@@ -182,6 +182,13 @@ func TestHelp(t *testing.T) {
 	}
 }
 
+func TestWoodcutterHelp(t *testing.T) {
+	want := fmt.Sprintf("after each delivery a woodcutter chops the wood nearest the stronghold within %d tiles of his house", sim.WorkRange)
+	if !strings.Contains(help, want) {
+		t.Errorf("want %q in\n%s", want, help)
+	}
+}
+
 func TestFieldRenewalNotice(t *testing.T) {
 	w := &sim.World{
 		Map: parse(t, `
