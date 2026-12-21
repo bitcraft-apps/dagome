@@ -44,7 +44,7 @@ func TestPlaceHouse(t *testing.T) {
 			if len(w.Houses) != want {
 				t.Fatalf("%d houses, want %d", len(w.Houses), want)
 			}
-			if tt.ok && w.Houses[1] != (House{Kind: NoJob, Tile: tt.p, Stall: "no job"}) {
+			if tt.ok && w.Houses[1] != (House{Kind: NoJob, Tile: tt.p, Stall: "no job", unfed: true}) {
 				t.Errorf("new house is %v, want a house with no job at %v", w.Houses[1], tt.p)
 			}
 		})
