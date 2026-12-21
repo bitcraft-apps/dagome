@@ -49,6 +49,9 @@ func (w *World) Status() string {
 	s := fmt.Sprintf("logs %d\ngrain %d\neach household eats 1 grain every %d ticks\n%s\ntick %d\ngoal: households fed %d (need %d), hold %d/%d ticks",
 		w.Stronghold.Logs, w.Stronghold.Grain, EatTicks, w.PalisadeStatus(), w.Ticks,
 		w.FedHouseholds(), GoalHouseholds, w.hold, GoalHoldTicks)
+	if w.PalisadeLeft() != 0 {
+		s += "\nthe hold waits for the full palisade" // on its own line, to fit the window
+	}
 	if w.Won() {
 		s += fmt.Sprintf("\nwin: goal met at tick %d; you can keep building", w.wonAt)
 	}
