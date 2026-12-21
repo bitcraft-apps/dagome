@@ -304,16 +304,16 @@ even when the element is documented.
 
 ## Scenario goal
 
-- **In game**: built (STEP-56). The scenario is won while the palisade ring is
-  complete and GoalHouseholds households (households that are not hungry) have
-  stayed fed for GoalHoldTicks ticks in a row. A household going hungry or an
-  incomplete ring clears the win and the hold. The screen shows the tick count,
-  the fed household count, the hold progress and a win message. STEP-57 set
-  the goal from balance runs: 4 households fed for 10800 ticks (3 minutes).
+- **In game**: built (STEP-56, STEP-61). The scenario is won once the palisade ring
+  is complete and GoalHouseholds households (households that are not hungry) have
+  stayed fed for GoalHoldTicks ticks in a row. Fewer fed households or an
+  incomplete ring clear the hold, but a win stays. The screen shows the tick
+  count, the fed household count, the hold progress and, after the win, a message
+  with the tick of the first win. STEP-57 set the goal from balance runs: 4
+  households fed for 10800 ticks (3 minutes).
 - **Historical basis**: none. A finished palisade and fed households are a game
   frame for a peaceful settlement, not a historical event or institution.
 - **Evidence**: no historical source; this is a game rule.
 - **Invented or simplified**: the whole goal and win state, the two numbers, the
-  hold time and losing the win if the households go hungry or the ring becomes
-  incomplete.
+  hold time and keeping the win when the households go hungry later.
 - **Confidence**: invented.

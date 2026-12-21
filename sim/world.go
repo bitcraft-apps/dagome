@@ -57,6 +57,7 @@ type World struct {
 	Ticks            int     // ticks the world has run
 	Palisade         []Point // built palisade tiles around the stronghold
 	hold             int     // ticks the goal conditions have held
+	wonAt            int     // tick the goal was first met, 0 before that
 	rng              *rand.Rand
 	ring             []Point // all palisade tiles, built or not; nil until palisadeRing computes it
 	wall             []Point // raised non-gate palisade tiles that block all units

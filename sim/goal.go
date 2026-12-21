@@ -24,12 +24,12 @@ func (w *World) FedHouseholds() int {
 // GoalHold returns how many ticks the goal conditions have held so far.
 func (w *World) GoalHold() int { return w.hold }
 
-// Won reports whether the scenario goal is met: the ring is complete and
-// GoalHouseholds households have stayed fed for GoalHoldTicks.
-func (w *World) Won() bool { return w.hold == GoalHoldTicks }
+// Won reports whether the scenario goal has been met: the ring was complete and
+// GoalHouseholds households stayed fed for GoalHoldTicks. A win is never lost.
+func (w *World) Won() bool { return w.wonAt > 0 }
 
 // updateGoal advances the hold while the ring is complete and enough households
-// are fed. A hungry household or an incomplete ring clears the hold and the win.
+// are fed. Too few fed households or an incomplete ring clear the hold, not a win.
 func (w *World) updateGoal() {
 	if w.PalisadeLeft() != 0 || w.FedHouseholds() < GoalHouseholds {
 		w.hold = 0
@@ -37,6 +37,9 @@ func (w *World) updateGoal() {
 	}
 	if w.hold < GoalHoldTicks {
 		w.hold++
+	}
+	if w.hold == GoalHoldTicks && !w.Won() {
+		w.wonAt = w.Ticks
 	}
 }
 
@@ -47,7 +50,7 @@ func (w *World) Status() string {
 		w.Stronghold.Logs, w.Stronghold.Grain, EatTicks, w.PalisadeStatus(), w.Ticks,
 		w.FedHouseholds(), GoalHouseholds, w.hold, GoalHoldTicks)
 	if w.Won() {
-		s += "\nwin: the ring is complete and the households stay fed"
+		s += fmt.Sprintf("\nwin: goal met at tick %d; you can keep building", w.wonAt)
 	}
 	if w.FieldNotice != "" {
 		s += "\n" + w.FieldNotice
