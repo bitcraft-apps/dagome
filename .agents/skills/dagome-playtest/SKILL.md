@@ -45,17 +45,22 @@ include design notes, code, task IDs, or our reasons for any rule.
 > uses another map.
 >
 > Play the scenario: complete the palisade ring around the stronghold and keep
-> a growing number of households fed. The game shows the palisade count but
-> not the target number of households fed.
+> a growing number of households fed. The screen shows the goal status, such
+> as `goal: households fed 3 (need 4)`, and the palisade count.
+>
+> You do not have to keep the same pace as a human player. You may append a
+> batch of commands at once, and use large waits of many thousands of ticks to
+> skip slow stretches. Try at least two seeds. Log incrementally: append to
+> `player-log.md` between runs as you go, not only at the end.
 >
 > Do not read any file outside this folder, do not open the game's source,
 > tests, or design docs, and do not use outside knowledge of the rules.
 >
-> Log as you go in `player-log.md`: for each stretch, the tick, what you
-> tried, what you expected, what the screen showed, and what confused you.
-> Keep playing until the economy has run for a while after your goal (a few
-> thousand ticks), or until you are stuck. End the log with the commands you
-> used and the seeds you tried. Do not judge fun, pace or looks.
+> Log in `player-log.md`: for each stretch, the tick, what you tried, what you
+> expected, what the screen showed, and what confused you. Keep playing until
+> the economy has run for a while after your goal (a few thousand ticks), or
+> until you are stuck. End the log with the commands you used and the seeds
+> you tried. Do not judge fun, pace or looks.
 
 The player must not review its own play or read `docs/design.md`.
 
